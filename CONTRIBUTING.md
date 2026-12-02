@@ -74,3 +74,5 @@ Do not commit generated reports, model files or tool-specific assistant configur
 ## Conduct and security
 
 See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md).
+
+Questions are welcome in Discussions; you do not need to be sure something is a bug to ask.

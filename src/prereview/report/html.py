@@ -326,7 +326,7 @@ def render(ctx: Context, findings: List[Finding], title: Optional[str] = None) -
                              f"likely to draw a review comment — check or document them.")
     else:
         verdict = ("pass", "No issues found in the checks prereview runs. See the list of what was checked below.")
-    edition = {"2010": "ASHRAE 90.1-2010 Appendix G (LEED v4)", "2016": "ASHRAE 90.1-2016 Appendix G (LEED v4.1)"}
+    edition = {ctx.edition: f"{ctx.pack.title} ({ctx.pack.leed})"}
     now = _dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     out = [f"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" "
            f"content=\"width=device-width,initial-scale=1\"><title>{_e(name)} — prereview</title>"

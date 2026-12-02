@@ -5,7 +5,7 @@ import os
 import pytest
 
 from prereview.model import ModelRun
-from prereview.rules import baseline2010, consistency, unmet
+from prereview.rules import baseline, consistency, unmet
 from prereview.rules.base import Context, ProjectInfo
 
 from synth import SynthSql, err_text, facility_series, write
@@ -122,7 +122,7 @@ def test_failed_run_is_left_to_health(tmp_path):
 def test_rotations(tmp_path, rot, expected):
     p = make_run(str(tmp_path), "p", 0, 0, north=rot[0])
     bl = [make_run(str(tmp_path), f"b{i}", 0, 0, north=r) for i, r in enumerate(rot)]
-    f = baseline2010._orientation_finding(ctx(p, bl))
+    f = baseline._orientation_finding(ctx(p, bl))
     assert f.status == expected
 
 
@@ -138,7 +138,7 @@ def test_rotations(tmp_path, rot, expected):
     ("2016", "retail", 2, 60000, "fossil", 3),
 ])
 def test_expected_system(edition, btype, floors, ft2, heat, num):
-    assert baseline2010.expected_system(edition, btype, floors, ft2, heat)[0] == num
+    assert baseline.expected_system(edition, btype, floors, ft2, heat)[0] == num
 
 
 def test_cli_check_writes_reports(tmp_path):
@@ -221,27 +221,27 @@ def test_ip_units_are_converted(tmp_path):
 
 
 def test_2016_system_type_follows_climate_zone(tmp_path):
-    from prereview.rules import baseline2010
+    from prereview.rules import baseline
     p = make_run(str(tmp_path), "p", 0, 0)
     for cz, warm in (("2A", True), ("1A", True), ("3A", True), ("3B", False), ("4C", False), ("5A", False)):
         c = ctx(p, [], edition="2016", climate_zone=cz)
-        col, basis, firm = baseline2010._climate_zone(c)
+        col, basis, firm = baseline._climate_zone(c)
         assert firm and col == ("warm" if warm else "cold"), cz
     c = ctx(p, [], edition="2016", climate_zone="3")
-    assert baseline2010._climate_zone(c)[0] is None
+    assert baseline._climate_zone(c)[0] is None
 
 
 def test_heating_source_inferred_from_equipment(tmp_path):
     from prereview.idf import Idf
-    from prereview.rules import baseline2010
+    from prereview.rules import baseline
     p = make_run(str(tmp_path), "p", 0, 0)
     p.idf = Idf("Coil:Heating:Fuel, Furnace 1, Always On, NaturalGas, 0.8, autosize;\n"
                 "Coil:Heating:Electric, Reheat 1, Always On, 1.0, autosize;")
-    src, basis, firm = baseline2010._heating_source(ctx(p, []))
+    src, basis, firm = baseline._heating_source(ctx(p, []))
     assert src == "fossil" and not firm and "hybrid" in basis
     p.idf = Idf("Boiler:HotWater, B1, Electricity, autosize, 1.0;")
-    assert baseline2010._heating_source(ctx(p, []))[0] == "electric"
-    assert baseline2010._heating_source(ctx(p, [], heating_source="fossil"))[:3:2] == ("fossil", True)
+    assert baseline._heating_source(ctx(p, []))[0] == "electric"
+    assert baseline._heating_source(ctx(p, [], heating_source="fossil"))[:3:2] == ("fossil", True)
 
 
 @pytest.mark.parametrize("types,terms,reheats,nz,expected", [
@@ -255,8 +255,8 @@ def test_heating_source_inferred_from_equipment(tmp_path):
      ["NONE", "NONE"], 2, None),
 ])
 def test_system_classifier(types, terms, reheats, nz, expected):
-    from prereview.rules import baseline2010
-    assert baseline2010._classify_loop(types, terms, reheats, nz)[0] == expected
+    from prereview.rules import baseline
+    assert baseline._classify_loop(types, terms, reheats, nz)[0] == expected
 
 
 def test_files_are_paired_by_name(tmp_path):

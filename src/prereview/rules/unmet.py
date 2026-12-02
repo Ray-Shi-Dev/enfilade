@@ -637,7 +637,7 @@ def _fmt(v: Optional[float]) -> str:
 
 
 def _model_finding(model: ModelRun, stats: UnmetStats, edition: str) -> Finding:
-    clause = CLAUSES.get(edition, CLAUSES["2010"])
+    clause = (CLAUSES.get(edition) or CLAUSES["2016"].replace("90.1-2016", f"90.1-{edition}"))
     rs = stats.reported_sum
     evidence = [
         {"Metric": "Occupied heating not met (EnergyPlus, facility)", "Hours": _fmt(stats.reported_heating)},

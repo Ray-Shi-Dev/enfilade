@@ -264,7 +264,7 @@ def _schedule_series(model: ModelRun) -> Dict[str, List[float]]:
 def _infiltration(ctx: Context) -> Finding:
     p = ctx.proposed
     status_diff = REVIEW  # a lower proposed rate is allowed with testing/justification
-    clause = CL_INFIL.get(ctx.edition, CL_INFIL["2010"])
+    clause = ctx.clause(CL_INFIL)
     sched_compared = 0
     pa = _nominal_by_zone(p, "NominalInfiltration", "DesignLevel")
     psched = _nominal_schedules(p, "NominalInfiltration")
@@ -301,7 +301,7 @@ def _infiltration(ctx: Context) -> Finding:
                     objs.append(pk)
     if rows:
         msg = f"Infiltration differs in {len(objs)} zone{'s' if len(objs) != 1 else ''}."
-        if ctx.edition == "2016":
+        if ctx.pack.fixed_baseline:
             msg += (" Under 90.1-2016 the baseline uses a fixed rate; a lower proposed rate needs envelope "
                     "testing or documented justification.")
         else:
@@ -320,7 +320,7 @@ def _infiltration(ctx: Context) -> Finding:
 
 def _lighting_schedules(ctx: Context) -> Finding:
     p = ctx.proposed
-    cl_light = CL_LIGHT.get(ctx.edition, CL_LIGHT["2010"])
+    cl_light = ctx.clause(CL_LIGHT)
     if _comparable(ctx):
         return Finding("CONS-LSCHED", "Lighting schedules the same", SKIPPED, f"Lighting schedules "
                        f"{_comparable(ctx)}.", clause=cl_light)
@@ -353,7 +353,7 @@ def _lighting_schedules(ctx: Context) -> Finding:
                 if pk not in objs:
                     objs.append(pk)
     if rows:
-        if ctx.edition == "2016":
+        if ctx.pack.fixed_baseline:
             msg = (f"Lighting schedules differ in {len(objs)} zone{'s' if len(objs) != 1 else ''}. Under 90.1-2016 "
                    f"the proposed schedule may be reduced for occupancy sensors and other controls (Table G3.7); "
                    f"check every difference is such a reduction, at the table's rates.")

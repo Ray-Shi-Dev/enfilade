@@ -1,44 +1,88 @@
-# eplus-prereview — overnight build plan (2026-11-26, approved by Ray)
+# Plan (v0.2 onward)
 
-Goal: a pre-submission reviewer for EnergyPlus-based LEED / ASHRAE 90.1 Appendix G
-energy models. It reads simulation outputs (eplusout.sql, eplusout.err, the IDF) for
-the proposed model and the baseline rotations and produces review-comment style
-findings: what a reviewer would flag, the evidence, the clause, and how to fix it.
+## What this project is
 
-Positioning: PNNL's Ruleset Checking Tool already covers 90.1-2019/2022 via ASHRAE 229
-RPD files. We do what it does not: work directly on EnergyPlus outputs, target the
-editions LEED v4 (90.1-2010) and v4.1 (90.1-2016) projects still use until 2033, and
-diagnose *why* a model fails (unmet hours root cause, err triage, baseline/proposed drift).
+A free, offline companion for energy modelers who document EnergyPlus-family models (EnergyPlus,
+OpenStudio, DesignBuilder, Honeybee) under ASHRAE 90.1 Appendix G for LEED. It keeps one traceable
+chain per requirement:
 
-## Tier 1 — must be perfect tonight
-1. Unmet load hours: reported (facility occupied heating/cooling) and exact union of
-   hours; <=300 per model; proposed - baseline <= 50; per-zone root cause
-   (capacity-limited / hard-sized below design / system off / never delivers /
-   morning recovery / design days do not match the weather file).
-2. Baseline vs proposed must-match diff (Table G3.1 items that must be identical):
-   zones and conditioned area, occupancy and schedules, plug/process loads,
-   thermostat setpoints, infiltration, lighting schedules, outdoor air, weather/run period.
-3. Simulation health and err triage: completion, severe/fatal, warmup convergence,
-   grouped warnings with a knowledge base of causes and fixes.
+    clause  →  EnergyPlus input (object, field)  →  simulated output  →  submittal figure  →  evidence
 
-## Tier 2 — only after Tier 1 meets the bar
-90.1-2010 baseline checks: fenestration (min(proposed, 40%), same proportion per face),
-skylights (min(proposed, 5%)), four rotations, baseline HVAC system type (Table G3.1.1A).
+and uses that chain in both directions: forward, to produce the submittal figures with their sources;
+backward, to walk from a symptom (a failed check, unmet hours, a reviewer comment) to its cause.
 
-## Quality bar
-- Seeded-fault lab on DOE prototypes with Taipei TMYx weather: every seeded fault is
-  detected by the right rule, pointing at the right zone and cause.
-- Clean pairs: zero FAIL findings.
-- Every finding: clause/source, numeric evidence, affected objects, fix steps.
-- Prefer EnergyPlus's own reported numbers over re-computation.
-- Unit tests in CI; integration fault lab runnable locally.
-- Independent fresh-eyes review at the end; fix what it finds.
+Every statement the tool makes carries its evidence: the clause it relies on (paraphrased), the object
+and field, and the number. Where it cannot be sure, it says so and reports REVIEW, never a guess.
+There is no machine-learning model in the judgment path: findings come from rules and calculations that
+are tested against models with known answers.
 
-## Guardrails
-- Private repo, no public release, no use of Ray's name publicly.
-- No Arup or client data (A21EnergyPlus repo is off limits). Knowledge base is generic.
-- No money, no messages sent on Ray's behalf.
+## Why this scope
 
-## Schedule (Taipei time)
-22:45 setup · 23:15 reading layer · 00:45 core checks · 03:15 fault lab ·
-04:45 tier 2 · 05:30 report/CLI/docs · 06:15 independent review · 06:45 handoff.
+The modeler's cost is the trial-and-error loop: a problem is noticed late (at the calculator, or in a
+review comment), its cause sits several steps earlier, and each attempt costs a full set of runs. The
+factors, by weight:
+
+| Factor | Weight | What the project does about it |
+|---|---|---|
+| Symptom cannot be traced to its cause | Highest | Diagnosis rules with evidence (unmet hours, .err triage, baseline/proposed drift) |
+| Clause cannot be mapped to an input field, nor an output to a submittal figure | Highest | The traceability map (`docs/TRACE.md`), fix pointers per modeling tool, the submittal package |
+| Each loop costs a full simulation set | High | `prereview precheck`: input-only checks before simulating; corrected baseline IDFs for errors with one right answer |
+| The tool cannot be installed on a locked-down company computer | High, and decisive for adoption | Pure Python, no dependencies, one file (`prereview.pyz`) that runs with a Python already on the machine; nothing is uploaded |
+| Design changes force re-checking everything | Medium | Re-running is cheap; reports are comparable between versions (planned: change report) |
+| Reviewer comments are vague and local practice is unfamiliar to them | Medium | The package states each figure's source; a safe way to share anonymised comments feeds new rules |
+| Drawings are hard to read and versions conflict | Medium, later | Planned as a separate, tool-independent module that lists uncertain items as questions instead of guessing |
+
+## Decisions that differ from the first idea
+
+1. **Scope extends forward to the inputs, not only "after the run".** Most errors start at "which field
+   do I fill in", so input-only checks and the clause-to-field map come first. Reading drawings stays
+   out for now: it cannot yet be done to the "no guessing" standard.
+2. **The project does not generate baselines.** OpenStudio Standards already generates Appendix G
+   baselines, but only from an OpenStudio model; workflows that produce an IDF directly cannot use it
+   without losing their HVAC. An independent checker serves both camps, and a generator should not
+   check itself. prereview does write corrected IDFs for the few baseline items that have exactly one
+   right answer (fan power, opaque constructions, building-area lighting power).
+3. **Distribution is a single file, not a new app.** A web page, even an offline one, is blocked on
+   many company networks, and installers need IT approval. A dependency-free Python file runs inside
+   software those companies already approve (the Python shipped with Ladybug Tools, Rhino 8 or
+   OpenStudio). The browser version and the OpenStudio measure stay as convenience channels.
+4. **Editions are rule packs.** The engine is edition-neutral; one pack per 90.1 edition supplies the
+   numbers and clause labels. A pack whose tables were not compared with the edition's text reports
+   REVIEW where it would report FAIL. See `docs/STANDARDS.md`.
+5. **PNNL's Ruleset Checking Tool is complementary.** It checks 90.1-2019 through ASHRAE 229 project
+   descriptions exported by the modeling software. prereview reads EnergyPlus results directly, covers
+   the editions LEED v4 and v4.1 projects still use, and explains causes.
+
+## Ground truth
+
+A model that passed review is not treated as correct. Expected answers come from the standard's text,
+from EnergyPlus's documented behaviour, and from the seeded-fault lab: prototype models into which one
+known error is placed at a time. Every rule ships with a lab case or a unit test, and clean sets must
+produce no FAIL.
+
+## Licence and contributions
+
+AGPL-3.0-or-later, the licence family the Ladybug Tools core libraries use, so it is already familiar
+in this industry. Contributors sign a contributor licence agreement automatically on their first pull
+request; it leaves them their copyright and lets the maintainer also offer the code under other terms.
+Reports and issues need no agreement.
+
+## Stages
+
+- **0.2 (this release):** rule packs (2010, 2016, 2019); baseline fan power, pump power, roof and wall
+  U-factors, lighting power density; per-tool fix pointers; `precheck`; `fix`; the submittal package
+  (Excel and HTML) with sign-off; single-file build; OpenStudio measure; open-source setup.
+- **0.3:** fenestration U-factor and SHGC, baseline equipment efficiencies, economizers; verification
+  of the 2016 and 2019 packs against the text; change report between two versions of a model; browser
+  version brought to parity.
+- **Later:** schedule extraction from drawings and equipment schedules with source references and a
+  question list; cross-credit consistency (ventilation figures shared with indoor air quality credits).
+
+## Risks
+
+1. **A misread clause** (highest). The lab cannot catch it, because its answers come from the same
+   reading. Mitigation: paraphrased clause on every finding, unverified packs capped at REVIEW, and an
+   issue template for disputed rules.
+2. **Too few real review comments** to prioritise rules. Mitigation: the anonymised comment template.
+3. **Maintainer time.** Mitigation: rules are small, independent and tested, so they suit first-time
+   contributors.

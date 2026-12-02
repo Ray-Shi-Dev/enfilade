@@ -16,7 +16,6 @@ SKIPPED = "SKIPPED"  # could not be checked (missing data)
 
 STATUS_ORDER = {FAIL: 0, REVIEW: 1, SKIPPED: 2, INFO: 3, PASS: 4}
 
-EDITIONS = ("2010", "2016")  # ASHRAE 90.1 Appendix G editions (LEED v4, v4.1)
 
 
 @dataclass
@@ -51,6 +50,10 @@ class ProjectInfo:
     heating_source: Optional[str] = None     # fossil (incl. hybrid, purchased heat) | electric — 90.1-2010
     climate_zone: Optional[str] = None       # ASHRAE 169 zone, e.g. "2A", "4C" — 90.1-2016 system type
     rotation_exception: bool = False         # orientation dictated by site (rating authority approval)
+    lighting_building_type: Optional[str] = None  # Building Area Method type, e.g. "office", "retail"
+    bpf: Optional[float] = None              # building performance factor for the PCI target (2016 and later)
+    rates: Dict[str, float] = field(default_factory=dict)  # currency per kWh by fuel, e.g. {"electricity": 0.12}
+    currency: str = ""                       # label for costs, e.g. "USD", "TWD"
     notes: List[str] = field(default_factory=list)
 
 
@@ -82,6 +85,19 @@ class Context:
     @property
     def edition(self) -> str:
         return self.project.edition
+
+    @property
+    def pack(self):
+        """The rule pack of the project's 90.1 edition."""
+        from ..rulesets import get_pack
+        return get_pack(self.project.edition)
+
+    def clause(self, table: Dict[str, str]) -> str:
+        return self.pack.clause(table)
+
+    def firm(self, status: str) -> str:
+        """FAIL becomes REVIEW when the pack's tables are not yet verified against the edition's text."""
+        return REVIEW if (status == FAIL and not self.pack.verified) else status
 
 
 def worst(statuses: List[str]) -> str:

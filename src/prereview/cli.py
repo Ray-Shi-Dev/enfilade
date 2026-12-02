@@ -39,8 +39,10 @@ def _load_toml(path: str) -> Dict:
 
 
 def project_from(path: Optional[str], args: argparse.Namespace) -> ProjectInfo:
-    d: Dict = _load_toml(path) if path else {}
-    d = d.get("project", d)
+    raw: Dict = _load_toml(path) if path else {}
+    d = dict(raw.get("project", raw))
+    if "rates" in raw and "rates" not in d:
+        d["rates"] = raw["rates"]
     pj = ProjectInfo(
         name=d.get("name", "Untitled project"),
         edition=str(d.get("edition", "2010")),
@@ -49,6 +51,10 @@ def project_from(path: Optional[str], args: argparse.Namespace) -> ProjectInfo:
         heating_source=d.get("heating_source"),
         climate_zone=str(d["climate_zone"]) if d.get("climate_zone") is not None else None,
         rotation_exception=bool(d.get("rotation_exception", False)),
+        lighting_building_type=d.get("lighting_building_type"),
+        bpf=float(d["bpf"]) if d.get("bpf") is not None else None,
+        rates={str(k).lower(): float(v) for k, v in (d.get("rates") or {}).items()},
+        currency=str(d.get("currency", "")),
     )
     if getattr(args, "edition", None):
         pj.edition = args.edition
@@ -58,8 +64,9 @@ def project_from(path: Optional[str], args: argparse.Namespace) -> ProjectInfo:
         v = getattr(args, key, None)
         if v is not None:
             setattr(pj, key, v)
-    if pj.edition not in ("2010", "2016"):
-        raise SystemExit(f"edition must be 2010 or 2016, not {pj.edition}")
+    from .rulesets import editions
+    if pj.edition not in editions():
+        raise SystemExit(f"edition must be one of {', '.join(editions())}, not {pj.edition}")
     return pj
 
 
@@ -129,7 +136,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     def common(p: argparse.ArgumentParser) -> None:
         p.add_argument("--project", help="project.toml with building facts (edition, floors, heating source…)")
-        p.add_argument("--edition", choices=["2010", "2016"], help="ASHRAE 90.1 edition (default 2010 = LEED v4)")
+        p.add_argument("--edition", choices=["2010", "2016", "2019"],
+                       help="ASHRAE 90.1 edition: 2010 (LEED v4, default), 2016 (LEED v4.1), 2019 (LEED v5)")
         p.add_argument("--name", help="project name for the report")
         p.add_argument("--building-type", dest="building_type",
                        choices=["nonresidential", "residential", "heated_only_storage", "retail", "public_assembly",

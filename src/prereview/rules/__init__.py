@@ -8,9 +8,12 @@ from .base import Context, Finding
 
 
 def run_all(ctx: Context) -> List[Finding]:
-    from . import health, unmet, consistency, baseline2010
+    """Run the rule modules that the project's rule pack lists, then attach per-tool fix guidance."""
+    from importlib import import_module
 
     findings: List[Finding] = []
-    for module in (health, unmet, consistency, baseline2010):
-        findings.extend(module.check(ctx))
+    for name in ctx.pack.modules:
+        findings.extend(import_module(f"{__name__}.{name}").check(ctx))
+    from ..guidance import attach
+    attach(findings)
     return findings

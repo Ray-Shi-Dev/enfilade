@@ -1,5 +1,5 @@
-"""Baseline rules of ASHRAE 90.1-2010 Appendix G (LEED v4), with 90.1-2016 (LEED v4.1) where they
-differ: orientation runs, fenestration, skylights, baseline HVAC system type, and LEED's process-energy
+"""Baseline rules of ASHRAE 90.1 Appendix G that every rule pack shares; the pack decides the 2010 or the
+fixed-baseline (2016 and later) variant: orientation runs, fenestration, skylights, baseline HVAC system type, and LEED's process-energy
 threshold.
 
 Where a check depends on a fact the models cannot state for certain (heating source, climate zone,
@@ -95,21 +95,21 @@ def _rotation_from_windows(p: ModelRun, b: ModelRun) -> Optional[int]:
 
 
 def _orientation_finding(ctx: Context) -> Finding:
-    clause = CL_ROT.get(ctx.edition, CL_ROT["2010"])
+    clause = ctx.clause(CL_ROT)
     p = ctx.proposed
     pr = _rotation(p)
     if ctx.project.rotation_exception:
         return Finding("BASE-ROTATION", "Four baseline orientations", INFO,
                        "Orientation exception declared in the project file (e.g. orientation dictated by the site); "
                        "keep the rating authority's acceptance with the submittal.", clause=clause)
-    if ctx.edition == "2016":
+    if ctx.pack.fixed_baseline:
         areas = _orientation_areas(p)
         if areas and max(areas) > 0:
             spread = (max(areas) - min(areas)) / max(areas)
             if spread < 0.05:
                 return Finding("BASE-ROTATION", "Four baseline orientations", INFO,
                                f"Vertical fenestration area varies by {spread:.1%} between orientations (< 5%), so "
-                               f"90.1-2016 allows a single baseline orientation.", clause=clause)
+                               f"90.1-{ctx.edition} allows a single baseline orientation.", clause=clause)
     rows = []
     rel: List[Optional[float]] = []
     inferred = False
@@ -154,7 +154,7 @@ def _orientation_finding(ctx: Context) -> Finding:
 
 # ----------------------------------------------------------------------------- fenestration
 def _wwr_findings(ctx: Context) -> List[Finding]:
-    clause = CL_WWR.get(ctx.edition, CL_WWR["2010"])
+    clause = ctx.clause(CL_WWR)
     p = ctx.proposed
     pw = _wwr_table(p)
     ptot = pw.get("Above Ground Window-Wall Ratio", {}).get("Total")
@@ -201,12 +201,12 @@ def _wwr_findings(ctx: Context) -> List[Finding]:
                            "proposed.", clause=clause, evidence=rows,
                            fixes=["Scale the proposed windows uniformly on every façade (keep their position and "
                                   "share by orientation) to reach the baseline ratio."]))
-    if ctx.edition == "2016":
-        msg = (f"Baseline WWR {', '.join(sorted({r['Baseline WWR'] for r in rows}))}. Under 90.1-2016, building types "
+    if ctx.pack.fixed_baseline:
+        msg = (f"Baseline WWR {', '.join(sorted({r['Baseline WWR'] for r in rows}))}. Under 90.1-{ctx.edition}, building types "
                f"listed in Table G3.1.1-1 take their WWR from the table (for example offices of 5,000–50,000 ft²: "
                f"31%); other types use the proposed or 40%, whichever is smaller ({target:.1f}% here). Confirm "
                f"which applies.")
-        out.append(Finding("BASE-WWR-2016", "Baseline WWR under 90.1-2016", REVIEW, msg, clause=clause,
+        out.append(Finding("BASE-WWR-2016", f"Baseline WWR under 90.1-{ctx.edition}", REVIEW, msg, clause=clause,
                            evidence=rows))
     elif bad:
         got = ", ".join(sorted({r["Baseline WWR"] for r in rows if r["OK"] == "NO"} or
@@ -224,8 +224,8 @@ def _wwr_findings(ctx: Context) -> List[Finding]:
 
 
 def _skylight_findings(ctx: Context) -> List[Finding]:
-    clause = CL_SKY.get(ctx.edition, CL_SKY["2010"])
-    cap = 5.0 if ctx.edition == "2010" else 3.0
+    clause = ctx.clause(CL_SKY)
+    cap = float(ctx.pack.param("skylight_cap_pct", 5.0))
 
     def srr(m: ModelRun) -> Optional[float]:
         return m.sql.tab_float("InputVerificationandResultsSummary", "Skylight-Roof Ratio", "Skylight-Roof Ratio",
@@ -453,9 +453,9 @@ def expected_system(edition: str, building_type: str, floors: int, area_ft2: flo
 
 
 def _system_finding(ctx: Context) -> Finding:
-    clause = CL_SYS.get(ctx.edition, CL_SYS["2010"])
+    clause = ctx.clause(CL_SYS)
     pj = ctx.project
-    if ctx.edition == "2016":
+    if ctx.pack.fixed_baseline:
         col, basis_txt, firm = _climate_zone(ctx)
         heat = None if col is None else ("fossil" if col == "cold" else "electric")
     else:
@@ -466,7 +466,7 @@ def _system_finding(ctx: Context) -> Finding:
     if pj.floors_above_grade is None:
         missing.append("the number of floors above grade")
     if heat is None:
-        missing.append("the climate zone" if ctx.edition == "2016" else "the heating source")
+        missing.append("the climate zone" if ctx.pack.fixed_baseline else "the heating source")
     if area_m2 is None:
         missing.append("the conditioned area (from the results)")
     if missing:
@@ -474,12 +474,12 @@ def _system_finding(ctx: Context) -> Finding:
                        "Needs " + " and ".join(missing) + " (project facts: the web form or project.toml)." +
                        (f" {_sentence(basis_txt)}." if basis_txt else ""), clause=clause)
     btype = (pj.building_type or "nonresidential").lower()
-    if ctx.edition == "2016" and btype in ("public_assembly", "hospital"):
+    if ctx.pack.fixed_baseline and btype in ("public_assembly", "hospital"):
         return Finding("BASE-SYSTEM", "Baseline HVAC system type", REVIEW,
-                       f"90.1-2016 has special rows for {btype.replace('_', ' ')}; check Table G3.1.1-3 by hand.",
+                       f"90.1-{ctx.edition} has special rows for {btype.replace('_', ' ')}; check Table G3.1.1-3 by hand.",
                        clause=clause)
     area_ft2 = area_m2 * FT2_PER_M2
-    num, why = expected_system(ctx.edition, btype, int(pj.floors_above_grade), area_ft2, heat)
+    num, why = expected_system(ctx.pack.clause_family, btype, int(pj.floors_above_grade), area_ft2, heat)
     rows, bad, partial, unverified = [], False, False, False
     for b in ctx.baselines:
         systems = classify_systems(b)

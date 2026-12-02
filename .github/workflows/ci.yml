@@ -1,7 +1,11 @@
 name: tests
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
+permissions:
+  contents: read
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -15,3 +19,24 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
       - run: pytest -q
+      - name: The single-file build runs without installing anything
+        run: |
+          python tools/build_dist.py
+          python -I dist/prereview.pyz --version
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: unit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python tools/build_dist.py
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/prereview.pyz
+            dist/prereview_report.zip

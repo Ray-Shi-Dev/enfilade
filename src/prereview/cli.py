@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Command line: `prereview run` (simulate, then review) and `prereview check` (review existing runs)."""
 
 from __future__ import annotations
@@ -60,7 +62,8 @@ def project_from(path: Optional[str], args: argparse.Namespace) -> ProjectInfo:
         pj.edition = args.edition
     if getattr(args, "name", None):
         pj.name = args.name
-    for key in ("building_type", "floors_above_grade", "heating_source", "climate_zone"):
+    for key in ("building_type", "floors_above_grade", "heating_source", "climate_zone",
+                "lighting_building_type", "bpf"):
         v = getattr(args, key, None)
         if v is not None:
             setattr(pj, key, v)
@@ -71,7 +74,8 @@ def project_from(path: Optional[str], args: argparse.Namespace) -> ProjectInfo:
 
 
 def review(proposed: str, baselines: List[str], project: ProjectInfo, out_html: Optional[str],
-           out_json: Optional[str], labels: Optional[List[str]] = None) -> int:
+           out_json: Optional[str], labels: Optional[List[str]] = None, package_dir: Optional[str] = None,
+           fix_dir: Optional[str] = None) -> int:
     from .api import review as _review, to_json
     try:
         ctx, findings = _review(proposed, baselines, project, labels)
@@ -87,6 +91,10 @@ def review(proposed: str, baselines: List[str], project: ProjectInfo, out_html: 
         os.makedirs(os.path.dirname(os.path.abspath(out_json)), exist_ok=True)
         with open(out_json, "w", encoding="utf-8") as fh:
             json.dump(to_json(ctx, findings), fh, indent=1, default=str)
+    if package_dir:
+        write_package(ctx, findings, package_dir)
+    if fix_dir:
+        write_fixes(ctx, findings, fix_dir)
     n_fail = sum(1 for f in findings if f.status == FAIL)
     n_rev = sum(1 for f in findings if f.status == REVIEW)
     for f in sorted(findings, key=lambda f: {"FAIL": 0, "REVIEW": 1}.get(f.status, 2)):
@@ -95,6 +103,46 @@ def review(proposed: str, baselines: List[str], project: ProjectInfo, out_html: 
             print(f"{f.status:6} {f.rule_id:16} {f.title}{where}: {f.message}")
     print(f"\n{n_fail} FAIL, {n_rev} REVIEW, {len(findings) - n_fail - n_rev} other findings."
           + (f" Report: {out_html}" if out_html else ""))
+    return 1 if n_fail else 0
+
+
+def write_package(ctx, findings, out_dir: str) -> None:
+    from . import package
+    os.makedirs(out_dir, exist_ok=True)
+    pkg = package.build(ctx, findings)
+    package.to_xlsx(pkg, os.path.join(out_dir, "submittal.xlsx"))
+    with open(os.path.join(out_dir, "submittal.html"), "w", encoding="utf-8") as fh:
+        fh.write(package.to_html(pkg))
+    with open(os.path.join(out_dir, "signoff-template.json"), "w", encoding="utf-8") as fh:
+        json.dump({"project": pkg["project"], "items": pkg["signoff"]}, fh, indent=1)
+    print(f"Submittal package: {out_dir} (submittal.xlsx, submittal.html, signoff-template.json); "
+          f"{len(pkg['flags'])} item(s) need attention.")
+
+
+def write_fixes(ctx, findings, out_dir: str) -> None:
+    from . import fix
+    changes, skipped, written = fix.apply(ctx, findings, out_dir)
+    if not changes and not skipped:
+        print("Corrected IDFs: nothing to correct (no fixable finding).")
+        return
+    with open(os.path.join(out_dir, "changes.json"), "w", encoding="utf-8") as fh:
+        json.dump({"changes": [c.to_dict() for c in changes], "by_hand": skipped, "files": written}, fh, indent=1)
+    print(f"Corrected IDFs: {len(written)} file(s) in {out_dir}, {len(changes)} change(s) listed in changes.json; "
+          f"originals untouched. Re-run the corrected baselines before using their results.")
+    for line in skipped[:10]:
+        print(f"  by hand: {line}")
+
+
+def cmd_precheck(a: argparse.Namespace) -> int:
+    from .precheck import check_files
+    findings = check_files(a.idf)
+    for f in findings:
+        if f.status in (FAIL, REVIEW) or a.verbose:
+            print(f"{f.status:6} {f.rule_id:15} [{f.model}] {f.message}")
+            for x in f.fixes:
+                print(f"         → {x}")
+    n_fail = sum(1 for f in findings if f.status == FAIL)
+    print(f"\n{len(a.idf)} file(s): {n_fail} FAIL, {sum(1 for f in findings if f.status == REVIEW)} REVIEW.")
     return 1 if n_fail else 0
 
 
@@ -115,12 +163,12 @@ def cmd_run(a: argparse.Namespace) -> int:
             print(f"  {out}: {'ok' if rc == 0 else 'EnergyPlus exit code ' + str(rc)} ({t:.0f} s)", flush=True)
     project = project_from(a.project, a)
     return review(jobs[0][2], [j[2] for j in jobs[1:]], project, a.html or os.path.join(a.out, "prereview.html"),
-                  a.json or os.path.join(a.out, "prereview.json"))
+                  a.json or os.path.join(a.out, "prereview.json"), package_dir=a.package, fix_dir=a.fix)
 
 
 def cmd_check(a: argparse.Namespace) -> int:
     project = project_from(a.project, a)
-    return review(a.proposed, a.baseline or [], project, a.html, a.json)
+    return review(a.proposed, a.baseline or [], project, a.html, a.json, package_dir=a.package, fix_dir=a.fix)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -146,6 +194,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                        help="ASHRAE 169 climate zone, e.g. 2A (90.1-2016 baseline system type)")
         p.add_argument("--floors", dest="floors_above_grade", type=int, help="floors above grade")
         p.add_argument("--heating", dest="heating_source", choices=["fossil", "electric"])
+        p.add_argument("--lighting-type", dest="lighting_building_type",
+                       help="Building Area Method type for the baseline lighting check, e.g. office, retail")
+        p.add_argument("--bpf", type=float, help="building performance factor for the PCI target (2016 and later)")
+        p.add_argument("--package", metavar="DIR", help="write the submittal package (Excel, HTML, sign-off) here")
+        p.add_argument("--fix", metavar="DIR", help="write corrected baseline IDFs here for findings with one "
+                                                    "right answer (fan power, opaque constructions, lighting)")
         p.add_argument("--html", help="write the HTML report here")
         p.add_argument("--json", help="write findings as JSON here")
 
@@ -166,8 +220,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     common(c)
     c.set_defaults(func=cmd_check)
 
+    pc = sub.add_parser("precheck", help="check IDF files before simulating (run period, design days, outputs)")
+    pc.add_argument("idf", nargs="+", help="IDF file(s)")
+    pc.add_argument("-v", "--verbose", action="store_true", help="also list the checks that passed")
+    pc.set_defaults(func=cmd_precheck)
+
     a = ap.parse_args(argv)
-    if a.cmd == "check" and not a.html and not a.json:
+    if a.cmd == "check" and not a.html and not a.json and not a.package and not a.fix:
         a.html = "prereview.html"
     return a.func(a)
 

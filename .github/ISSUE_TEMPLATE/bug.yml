@@ -1,0 +1,18 @@
+name: Bug
+description: A crash, an unreadable file, a broken report.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach project files. If a results file cannot be read, the error text and the EnergyPlus version are enough to start."
+  - type: input
+    id: version
+    attributes: {label: "prereview version and how you ran it", placeholder: "0.2.0, prereview.pyz on Windows with Python 3.11"}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "The command and the full error text."}
+    validations: {required: true}
+  - type: textarea
+    id: expected
+    attributes: {label: What you expected}

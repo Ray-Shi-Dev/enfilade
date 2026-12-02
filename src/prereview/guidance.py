@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Where to make a fix in the tool the model was built with.
 
 Findings name EnergyPlus objects and fields. Most modelers do not edit the IDF by hand, so each rule

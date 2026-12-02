@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Parse eplusout.err into structured messages and summary counts."""
 
 from __future__ import annotations

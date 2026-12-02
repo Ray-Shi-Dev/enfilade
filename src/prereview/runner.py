@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Run EnergyPlus with the outputs prereview needs, without changing the physics.
 
 Only output-request objects are added or replaced. Output requests do not change the

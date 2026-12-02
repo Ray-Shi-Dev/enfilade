@@ -1,167 +1,145 @@
 # eplus-prereview
 
-**Find the review comments before the reviewer does.** `prereview` reads EnergyPlus results for an
-ASHRAE 90.1 Appendix G / LEED energy model (one proposed run plus the baseline runs) and reports what a
-reviewer is likely to flag. Each finding comes with the numbers behind it, the clause it relates to, the
-zones and objects involved, and what to change.
+**From finished EnergyPlus runs to a submittal you can defend.** `prereview` reads the results of an
+ASHRAE 90.1 Appendix G / LEED energy model (the proposed run and the baseline runs) and does the part
+between "the simulation finished" and "the package went out":
 
-**Try it in your browser: <https://ray-shi-dev.github.io/tools/eplus-prereview/>.** Drop in the run folders
-you have already simulated. The checker runs inside the browser tab (Python via Pyodide), so model files are
-never uploaded. The command-line version below can also run the simulations for you.
+- **checks** the models the way a reviewer does, and shows the numbers, the objects and the section
+  behind every finding;
+- **explains causes**: why the hours are unmet, which of 40 kinds of error-file messages matter;
+- **points to the fix** in the EnergyPlus IDF, OpenStudio, DesignBuilder or Honeybee, and writes a
+  corrected baseline file for mistakes that have one right answer;
+- **produces the submittal figures** as an Excel workbook and an HTML page, each figure with its
+  EnergyPlus source, with a sign-off list for the person responsible.
 
-It is built for the checks that cost modelers the most time:
+It runs on your computer. **Nothing is uploaded, there is nothing to install and there are no
+dependencies**: one file and any Python 3.9 or later.
 
-1. **Unmet load hours.** prereview measures the time in which *any* zone is unmet (the 90.1 definition, counted
-   at the zone timestep as EnergyPlus counts it) and checks it against the 300-hour limit of G3.1.2.3 for the
-   proposed and each baseline run. Then it explains where the hours come from, zone by zone. It separates a
-   coil or plant that cannot hold its supply temperature from a VAV box stuck at maximum airflow, a system that
-   is switched off while people are in the building, morning recovery, equipment hard-sized below its design
-   size, and design days that do not match the climate.
-2. **Baseline vs proposed items that must match.** It compares occupancy, plug and process loads, thermostat
-   setpoints, HVAC operating hours, infiltration, lighting schedules, outdoor air, weather, run period and
-   program version hour by hour, using the values EnergyPlus actually simulated.
-3. **Simulation health.** It checks that each run completed and covered a full year. It sorts severe errors
-   and warnings into groups and explains each group from a knowledge base: what the message means, whether
-   it changes results, and how to fix it.
-4. **Baseline rules (90.1-2010, with 2016 differences).** Four orientations, window-to-wall ratio and its
-   distribution, skylights, the baseline HVAC system type (2010: by heating source; 2016: by climate zone), and
-   LEED's 25% process-energy threshold. When a rule depends on a fact the models cannot state for certain
-   (heating source, climate zone), prereview infers it, says so, and reports a mismatch as REVIEW; put the fact
-   in `project.toml` to make the check firm.
+Works with models from EnergyPlus, OpenStudio, DesignBuilder and Honeybee (anything that leaves an
+`eplusout.sql`). Editions: 90.1-2010 (LEED v4), 2016 (LEED v4.1), 2019 (LEED v5); see
+[docs/STANDARDS.md](docs/STANDARDS.md) for what is verified.
 
-```
-FAIL   UMLH-300  Unmet load hours ≤ 300 [Proposed]: 1,192.8 unmet load hours: time with at least one zone
-       outside setpoint while occupied (limit 300 for the proposed and each baseline). Main contributor:
-       PERIMETER_ZN_1 (cooling, 1186 h) — Capacity-limited, and a component serving the zone is hard-sized
-       below its design size. Coil:Cooling:DX:SingleSpeed “PSZ-AC:2 HEAT PUMP DX COOLING COIL” Gross Rated
-       Total Cooling Capacity is 3,432 W, 50% of its design size (6,864).
-FAIL   CONS-PLUG Receptacle loads the same: Electric equipment power (level × schedule) differs between
-       proposed and baseline in 5 zones.
-```
+## 30 seconds
 
-## Quick start
+Download `prereview.pyz` from the [latest release](https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest), then:
 
 ```bash
-pip install -e .            # Python ≥ 3.9, no dependencies
-# simulate (prereview adds the hourly outputs it needs; results are unchanged), then review:
-prereview run --proposed proposed.idf --baseline b000.idf b090.idf b180.idf b270.idf \
-              --weather site.epw --project project.toml --out review/
-# or review runs you already have (folders with eplusout.sql + eplusout.err):
-prereview check --proposed runs/proposed --baseline runs/b000 runs/b090 runs/b180 runs/b270 \
-                --project project.toml --html review.html --json review.json
+python prereview.pyz check --proposed runs/proposed --baseline runs/b000 runs/b090 runs/b180 runs/b270 \
+       --project project.toml --html review.html --package package/
 ```
 
-`project.toml` holds the facts that cannot be read from the models:
+Each run folder holds `eplusout.sql` and `eplusout.err` (and `in.idf` for the checks that read inputs).
+Open `review.html`, then `package/submittal.xlsx`.
+
+No Python of your own? The one installed with Ladybug Tools, Rhino 8 or OpenStudio works. Or try the
+checker in the browser, where the files also stay on your machine:
+<https://ray-shi-dev.github.io/tools/eplus-prereview/> ([sample report](https://ray-shi-dev.github.io/tools/eplus-prereview/sample-report.html)).
+
+```
+FAIL   UMLH-300      Unmet load hours ≤ 300 [Proposed]: 1,192.8 unmet load hours. Main contributor:
+                     PERIMETER_ZN_1 (cooling, 1186 h) — a component serving the zone is hard-sized below its
+                     design size. Coil:Cooling:DX:SingleSpeed “PSZ-AC:2 … COOLING COIL” Gross Rated Total
+                     Cooling Capacity is 3,432 W, 50% of its design size (6,864).
+FAIL   BASE-FAN      Baseline fan power is below the Appendix G formula on 5 of 5 air systems checked.
+                     Lowest: PSZ-AC:2 at 331 W against 521 W (63%).
+FAIL   CONS-PLUG     Electric equipment power (level × schedule) differs between proposed and baseline in 5 zones.
+```
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `prereview precheck model.idf …` | Checks IDF files **before** you spend simulation time: full-year run period, design days, outputs the review needs |
+| `prereview run --proposed p.idf --baseline b0.idf … --weather site.epw` | Simulates the set (adds the output requests the diagnosis needs; never edits the building), then reviews it |
+| `prereview check --proposed DIR --baseline DIR …` | Reviews runs you already have |
+| `… --package DIR` | Also writes the submittal package: `submittal.xlsx`, `submittal.html`, `signoff-template.json` |
+| `… --fix DIR` | Also writes corrected copies of the baseline IDFs, with `changes.json` listing every change |
+
+Installed with pip (`pip install -e .`), the command is `prereview`; with the single file it is
+`python prereview.pyz`.
+
+`project.toml` holds what the models cannot say:
 
 ```toml
-name = "Office tower, Taipei"
-edition = "2010"                 # 90.1-2010 (LEED v4) or 2016 (LEED v4.1)
-building_type = "nonresidential" # nonresidential | residential | retail | heated_only_storage | public_assembly | hospital
+name = "Office tower"
+edition = "2010"                  # 2010 (LEED v4) | 2016 (LEED v4.1) | 2019 (LEED v5)
+building_type = "nonresidential"  # nonresidential | residential | retail | heated_only_storage | public_assembly | hospital
 floors_above_grade = 12
-heating_source = "fossil"        # 2010: fossil (incl. hybrid, purchased heat) | electric; inferred if omitted
-climate_zone = "2A"              # 2016: ASHRAE 169 zone for Table G3.1.1-3; inferred from the weather if omitted
-rotation_exception = false       # true if the rating authority accepted a single orientation
+heating_source = "fossil"         # 2010 baseline system: fossil (incl. hybrid, purchased heat) | electric
+climate_zone = "2A"               # baseline envelope; 2016+ baseline system
+lighting_building_type = "office" # Building Area Method type, to check the baseline lighting power
+bpf = 0.58                        # 2016+: building performance factor for the PCI target
+currency = "USD"
+[rates]                           # per kWh; or model UtilityCost:Tariff in EnergyPlus instead
+electricity = 0.12
+"natural gas" = 0.04
 ```
 
-The exit code is 1 when any finding is FAIL, so the tool can run in a script or in CI.
+A fact that is missing is never guessed into a FAIL: the check is skipped, or the inferred value is
+stated and the finding is REVIEW.
 
-### What `prereview run` adds to your model
+## What it checks
 
-`prereview run` copies each IDF into the output folder and appends output requests. It never edits the
-building, HVAC, schedules or simulation settings. HVACTemplate models are expanded first (ExpandObjects), so
-the outputs can name the real HVAC objects. It adds:
+1. **Simulation health.** Completed, full year, severe errors and warnings grouped and explained.
+2. **Unmet load hours**, counted as the standard defines them (any zone, at the timestep), with the
+   cause per zone: coil or plant that cannot hold its setpoint, terminal at maximum airflow, system off
+   while occupied, morning recovery, equipment hard-sized below design, design days that do not match
+   the climate.
+3. **Baseline against proposed**: occupancy, receptacle loads, thermostats, HVAC hours, infiltration,
+   lighting schedules, outdoor air, weather, compared hour by hour from what EnergyPlus simulated.
+4. **Baseline rules**: four orientations, window-to-wall ratio, skylights, HVAC system type, fan
+   power, pump power, roof and wall U-factors, lighting power density.
 
-- `Output:SQLite` (SimpleAndTabular, SI units in the SQL even when your HTML tables are in IP) and the
-  `AllSummary` reports, keeping any reports you already asked for.
-- Hourly zone variables: unmet time, delivered heating and cooling, setpoints, temperature, occupancy, lights,
-  equipment, VAV damper position, and outdoor dry-bulb and wet-bulb temperature.
-- Facility unmet time at the zone timestep, which gives the exact count of hours with any zone unmet.
-- `Schedule Value` for the schedules that loads, thermostats and HVAC availability refer to.
-- Node temperature and setpoint at each air loop's supply outlet and each plant loop's setpoint node.
+The full list with thresholds is in [docs/RULES.md](docs/RULES.md). How each requirement maps to an
+EnergyPlus input, an output and a submittal figure is in [docs/TRACE.md](docs/TRACE.md).
 
-`prereview check` also works on runs that lack these outputs, and on tabular output in SI or IP units. When
-it uses less exact data, the report says so: for example, it judges unmet hours on EnergyPlus's heating +
-cooling total instead of the any-zone time. A folder must hold one run (eplusout.* or X.sql/X.err/X.idf); for
-a folder with several runs, pass each run's .sql file.
+## Inside the tools you already use
 
-## How the unmet-hours check works
+- **OpenStudio**: a reporting measure (`prereview_report.zip` in the release) reviews the run when the
+  simulation finishes. See [integrations/openstudio](integrations/openstudio).
+- **Honeybee / Grasshopper**: [integrations/honeybee/prereview_after_honeybee.py](integrations/honeybee/prereview_after_honeybee.py)
+  runs from a terminal or as a Rhino 8 Python component.
+- **Scripts and CI**: the exit code is 1 when any finding is FAIL; `--json` gives the findings as data.
 
-90.1-2010 and 2016 (G3.1.2.3) limit unmet load hours to 300 for the proposed design and for each baseline
-run. The 50-hour proposed-minus-baseline rule was in 90.1-2007 (LEED 2009) only; prereview shows the
-difference for information.
+## How it is tested
 
-EnergyPlus reports occupied heating and occupied cooling not-met time separately, and the LEED summary table
-adds the two together, which counts twice any time in which one zone is short of heat while another is short of
-cooling. Under 90.1 an unmet load hour is one in which *one or more zones* is unmet. prereview rebuilds the
-any-zone figure from EnergyPlus's facility-level timestep output, time-weighted exactly as EnergyPlus counts
-(its heating and cooling totals match the tabular values). If the summed figure is over 300 but the any-zone
-figure is not, the finding is REVIEW, so the modeler can report the right figure with an explanation. The
-report also shows, for information, the stricter count of whole clock hours that contain any unmet timestep.
+A checker you cannot measure cannot be trusted. The seeded-fault lab builds proposed and baseline sets
+from the DOE prototype buildings, plants one known error at a time, simulates, and checks that prereview
+reports that error under the right rule (and, for unmet hours, the right zone and cause). Clean sets
+must produce no FAIL.
 
-For the zones that contribute most, the diagnosis uses hourly data to show why each zone is unmet:
+LAB_RESULTS
 
-| Cause | Evidence used |
-|---|---|
-| No heating/cooling delivered | the zone's peak delivered heating/cooling is near zero or < 10% of its design load |
-| System off while occupied | no delivery during most unmet hours, even though the system delivers at other times |
-| Hard-sized below design | a capacity or flow field of equipment serving the zone (coils, terminals, unitary systems, chillers, boilers) is user-specified below EnergyPlus's design size (ComponentSizes), or below the zone design load when no design size is reported |
-| Coil can't hold supply-air setpoint | the air loop's supply-outlet temperature misses its setpoint during the unmet hours |
-| Plant can't hold supply-water setpoint | the chilled- or hot-water loop serving the zone's coils (followed through heat exchangers) misses its setpoint |
-| Terminal at maximum airflow | the VAV damper is fully open; also notes when the zone was sized for a colder supply-air temperature than the system supplies |
-| Weather beyond design day | outdoor dry-bulb or wet-bulb is beyond the sizing design day during the unmet hours |
-| Morning recovery | most unmet hours fall in the first two occupied hours of the day |
-| Small misses / controls | the zone misses setpoint by less than 0.5 K, or delivery is below peak with no system limit |
+A model that passed review is not used as a reference: expected answers come from the standard and
+from EnergyPlus's documented behaviour. See [docs/FAULTLAB.md](docs/FAULTLAB.md).
 
-## Quality bar: the seeded-fault lab
+## Limits (read before relying on a result)
 
-`tools/faultlab` builds proposed/baseline sets from the DOE prototype buildings that ship with EnergyPlus.
-For each fault, it seeds one error into one model, simulates the set, and checks that prereview reports that
-error with the correct rule and, for unmet hours, the correct zone and cause. The clean sets must produce no
-FAIL findings.
+- A pre-submission aid, not a certification. Sections are paraphrased; your rating authority's
+  interpretation decides. If you read a section differently, please open a "rule reading" issue.
+- The lab proves the code does what a rule says, not that the rule reads the standard correctly.
+- 2016 and 2019: table-based rules report REVIEW, not FAIL, until the tables are checked against those
+  editions' text. The window-to-wall table by building type is not computed.
+- Not checked yet: fenestration U-factor and SHGC, equipment efficiencies, economizers, energy
+  recovery, service water heating, boiler and chiller counts, exceptional calculations.
+- The envelope check covers nonresidential conditioned spaces; the lighting check covers the Building
+  Area Method only.
+- Energy cost uses flat rates from the project file or EnergyPlus's tariff results. For the Performance
+  Cost Index, unregulated energy is taken as the equipment end uses and flagged for you to confirm.
+- The package gives values to enter in the rating system's calculator; it does not reproduce the
+  calculator, and cell positions are not given because they change between calculator versions.
+- The fix pointers for OpenStudio, DesignBuilder and Honeybee name the screen or component, not every
+  click; corrections for your version are welcome.
 
-Latest results (EnergyPlus 26.2):
+## Contributing
 
-- Taipei (hot-humid): **35 of 35** cases detected; **0** false FAIL findings on the 3 clean buildings (each
-  with a proposed model and 4 baseline orientations). One FAIL on a clean set is a true finding (the DOE
-  medium office's electric-reheat VAV is not System 5) and is listed separately.
-- Chicago (heating faults): **5 of 5** detected; **0** FAIL findings on the 2 clean buildings.
-- The cases cover health, unmet hours on DX, VAV and chilled-water plant systems, must-match items, baseline
-  rules, and cases taken from the standard's text (a compliant model that must not fail; 90.1-2016 system type
-  and WWR). See `docs/FAULTLAB.md` and the scorecards in `docs/`.
+Try it on a model you have already finished and tell us what was wrong or missing: that is the most
+useful contribution. Reviewer comments, anonymised, decide which checks come next. See
+[CONTRIBUTING.md](CONTRIBUTING.md): no project files, no text from standards, and if you work for a
+consulting firm, read the section about employers before sending code.
 
-```bash
-python -I tools/faultlab/lab.py build LAB clean && python -I tools/faultlab/lab.py run LAB clean
-python -I tools/faultlab/lab.py build LAB faults && python -I tools/faultlab/lab.py run LAB faults
-python -I tools/faultlab/lab.py score LAB          # writes LAB/scorecard.md
-```
+## Licence
 
-## Limitations (read before relying on a result)
-
-- prereview is a pre-submission aid, not a compliance certification. Clauses are paraphrased; your rating
-  authority's interpretation decides.
-- The baseline HVAC check recognises Systems 1–10 from the HVAC topology and the run's IDF (reheat and
-  heating coil types). It does not check fan power, efficiencies, economizers, energy recovery or boiler and
-  chiller counts yet. Special 90.1-2016 categories (public assembly, hospitals) are flagged REVIEW.
-- The window-to-wall check applies the 2010 rule (proposed or 40%, on conditioned walls when EnergyPlus reports
-  them). Under 2016 the building-type table (G3.1.1-1) is not computed: the total is reported as REVIEW with
-  both targets; the distribution by orientation is still checked.
-- The outdoor-air check compares zone design outdoor air and the air systems' minimum intake from
-  Controller:OutdoorAir; DOAS and zone-equipment outdoor air are not added up yet.
-- The schedule checks compare what EnergyPlus simulated, hour by hour. They cannot tell an approved
-  exceptional calculation from a mistake, so they report the difference and leave the judgment to you.
-- Models with GroundHeatTransfer objects are run with EnergyPlus's own `-x` expansion; their HVAC outputs are
-  requested by wildcard only.
-- The rules encode the author's reading of 90.1, checked by an independent review; the fault lab tests that the
-  code does what that reading says, so it cannot catch a misread clause. Please report any rule you disagree
-  with.
-- The LEED process-energy check uses site energy as a proxy for energy cost.
-
-## Layout
-
-```
-src/prereview/   idf.py (IDF parser/editor) · runner.py · sqlout.py · errfile.py · kb.py · topology.py
-                 rules/ (health, unmet, consistency, baseline2010) · report/html.py · cli.py
-tests/           unit tests on synthetic EnergyPlus-like SQLite files
-tools/faultlab/  seeded-fault lab (prepare, mutate, lab, score)
-docs/            PLAN.md · RULES.md · FAULTLAB.md
-```
+[AGPL-3.0-or-later](LICENSE), © Ray Shi. Using the tool, including inside a company, places no
+obligation on your models or reports. To include it in a closed-source product or service, a commercial
+licence is available: contact the maintainer through <https://github.com/Ray-Shi-Dev>.

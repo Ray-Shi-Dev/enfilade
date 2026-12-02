@@ -1,8 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Baseline opaque envelope: roof and above-grade wall U-factors by climate zone.
 
 Appendix G gives the baseline one assembly per surface class (roofs with insulation entirely above deck,
 steel-framed walls) at the U-factor of the climate zone. EnergyPlus reports each surface's U-factor with
-air films in the Envelope Summary, which is what the standard's assembly U-factors include.
+air films in the Envelope Summary, which is what the standard's assembly U-factors include. Only
+surfaces of conditioned zones are checked: a roof deck over an unconditioned attic is not the thermal
+envelope.
 """
 
 from __future__ import annotations
@@ -23,9 +27,23 @@ def climate_zone_number(text: Optional[str]) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
+def conditioned_zones(model: ModelRun) -> Optional[set]:
+    """Upper-case names of conditioned zones from the Zone Summary; None when the table is missing."""
+    t = model.sql.tabular("InputVerificationandResultsSummary", "Zone Summary")
+    out, seen = set(), False
+    for zone, cols in t.items():
+        for col, (val, _) in cols.items():
+            if col.strip().lower().startswith("conditioned"):
+                seen = True
+                if val.strip().lower().startswith("y"):
+                    out.add(zone.strip().upper())
+    return out if seen else None
+
+
 def surface_classes(model: ModelRun) -> Dict[str, List[Dict]]:
     """{"roof": [...], "wall": [...]}: exterior opaque constructions with area and U-factor (W/m2-K)."""
     table = model.sql.tabular("EnvelopeSummary", "Opaque Exterior")
+    conditioned = conditioned_zones(model)
     groups: Dict[tuple, Dict] = {}
     for name, cols in table.items():
         c = {k.strip().lower(): v for k, v in cols.items()}
@@ -35,6 +53,9 @@ def surface_classes(model: ModelRun) -> Dict[str, List[Dict]]:
         units = (c.get("u-factor with film", ("", ""))[1] or "").lower()
         if tilt is None or u is None or not area:
             continue
+        zone = (c.get("zone", ("", ""))[0] or "").strip().upper()
+        if conditioned is not None and zone and zone not in conditioned:
+            continue  # attics, plenums and other unconditioned zones are not the conditioned envelope
         if "btu" in units:
             u = u / IP_PER_SI
         if (c.get("net area", ("", ""))[1] or "").lower() == "ft2":
@@ -92,7 +113,7 @@ def check(ctx: Context) -> List[Finding]:
                 if not ok:
                     bad.append((cls, g, target))
                     data.append({"model": b.label, "class": cls, "construction": g["construction"],
-                                 "u": g["u"], "target_u": target})
+                                 "u": g["u"], "target_u": target, "surfaces": g["surfaces"]})
                 rows.append({"Baseline run": b.label, "Surface class": words[cls],
                              "Construction": g["construction"], "Area (m²)": f"{g['area']:,.0f}",
                              "U with films (W/m²·K)": f"{g['u']:.3f}", "Baseline U (W/m²·K)": f"{target:.3f}",

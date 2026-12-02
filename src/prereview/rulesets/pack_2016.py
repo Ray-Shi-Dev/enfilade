@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """ASHRAE 90.1-2016 Appendix G (referenced by LEED v4.1 and the LEED v4 2024 energy update).
 
 From this edition on the baseline is fixed: its envelope, lighting and motor values stay at the level of

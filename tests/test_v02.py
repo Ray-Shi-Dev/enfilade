@@ -1,0 +1,222 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
+"""Rule packs, baseline power/envelope/lighting rules, precheck, fixes, the Excel writer and the package."""
+
+import io
+import json
+import os
+import zipfile
+
+import pytest
+
+from prereview import fix, guidance, package, precheck, xlsx
+from prereview.idf import Idf
+from prereview.model import ModelRun
+from prereview.rules import envelope, lighting, systems
+from prereview.rules.base import FAIL, INFO, PASS, REVIEW, SKIPPED, Context, Finding, ProjectInfo
+from prereview.rulesets import editions, get_pack
+from prereview.rulesets.tables import MOTOR_EFF_2010, MOTOR_EFF_FIXED
+
+from synth import SynthSql, err_text, write
+
+ABUPS = "AnnualBuildingUtilityPerformanceSummary"
+
+
+def run(tmp, name, role="baseline", north=0.0, roof_u="0.360", wall_u="0.705", lpd_w=968.75, fan_w=None,
+        elec_gj=(100.0, 50.0), attic=False):
+    folder = os.path.join(str(tmp), name)
+    os.makedirs(folder, exist_ok=True)
+    s = SynthSql(os.path.join(folder, "eplusout.sql"), hours=24, timesteps=4)
+    s.general(weather="Lab", hours=8760.0, north=north)
+    s.zone(1, "Z1", 100.0)
+    s.tab(ABUPS, "Building Area", "Net Conditioned Building Area", "Area", "100.00", "m2")
+    s.tab(ABUPS, "Building Area", "Total Building Area", "Area", "100.00", "m2")
+    s.tab(ABUPS, "End Uses", "Interior Lighting", "Electricity", f"{elec_gj[0]}", "GJ")
+    s.tab(ABUPS, "End Uses", "Interior Equipment", "Electricity", f"{elec_gj[1]}", "GJ")
+    s.tab(ABUPS, "End Uses", "Total End Uses", "Electricity", f"{sum(elec_gj)}", "GJ")
+    ivrs = "InputVerificationandResultsSummary"
+    s.tab(ivrs, "Zone Summary", "Z1", "Conditioned (Y/N)", "Yes")
+    s.tab(ivrs, "Zone Summary", "ATTIC", "Conditioned (Y/N)", "No")
+    for surf, cons, zone, u, tilt in (("ROOF1", "ROOFCON", "Z1", roof_u, "0.00"),
+                                      ("WALL1", "WALLCON", "Z1", wall_u, "90.00")) + (
+            (("DECK", "DECKCON", "ATTIC", "2.900", "20.00"),) if attic else ()):
+        for col, val, units in (("Construction", cons, ""), ("Zone", zone, ""), ("U-Factor with Film", u, "W/m2-K"),
+                                ("U-Factor no Film", f"{1 / (1 / float(u) - 0.15):.3f}", "W/m2-K"),
+                                ("Net Area", "50.00", "m2"), ("Tilt", tilt, "deg")):
+            s.tab("EnvelopeSummary", "Opaque Exterior", surf, col, val, units)
+    for col, val, units in (("Zone Name", "Z1", ""), ("Lighting Power Density", f"{lpd_w / 100:.4f}", "W/m2"),
+                            ("Space Area", "100.00", "m2"), ("Total Power", f"{lpd_w}", "W")):
+        s.tab("LightingSummary", "Interior Lighting", "Z1 LIGHTS", col, val, units)
+    if fan_w is not None:
+        for col, val, units in (("Type", "Fan:VariableVolume", ""), ("Max Air Flow Rate", f"{10000 / 2118.88:.5f}", "m3/s"),
+                                ("Rated Electricity Rate", f"{fan_w}", "W"), ("Airloop Name", "VAV1", "")):
+            s.tab("EquipmentSummary", "Fans", "VAV1 FAN", col, val, units)
+    s.close()
+    write(os.path.join(folder, "eplusout.err"), err_text([], completed=True))
+    return ModelRun.load(folder, role, name)
+
+
+def context(tmp, edition="2010", **kw):
+    project = {k: kw.pop(k) for k in list(kw) if k in ProjectInfo.__dataclass_fields__}
+    p = run(tmp, "proposed", role="proposed", lpd_w=700.0, elec_gj=(80.0, 50.0))
+    b = [run(tmp, f"B{r:03d}", north=float(r), **kw) for r in (0, 90, 180, 270)]
+    return Context(p, b, ProjectInfo(edition=edition, **project))
+
+
+# ----------------------------------------------------------------------------- rule packs
+def test_packs_and_review_cap(tmp_path):
+    assert editions() == ("2010", "2016", "2019")
+    assert get_pack("2010").verified and not get_pack("2019").verified
+    with pytest.raises(ValueError):
+        get_pack("2007")
+    table = {"2010": "ASHRAE 90.1-2010 X", "2016": "ASHRAE 90.1-2016 Y"}
+    assert get_pack("2019").clause(table) == "ASHRAE 90.1-2019 Y"
+    c10, c19 = context(tmp_path / "a"), context(tmp_path / "b", edition="2019")
+    assert c10.firm(FAIL) == FAIL and c19.firm(FAIL) == REVIEW and c19.firm(PASS) == PASS
+
+
+# ----------------------------------------------------------------------------- fan power (hand calculations)
+def test_fan_formula_by_hand():
+    # System 5, 10,000 cfm: 0.0013 x 10,000 = 13 bhp -> next motor 15 hp (92.4%) -> 13 x 746 / 0.924
+    w, bhp, motor, eff = systems.baseline_fan_power(10000, 5, MOTOR_EFF_2010)
+    assert (round(bhp, 3), motor, eff) == (13.0, 15, 92.4) and w == pytest.approx(10495.67, abs=0.01)
+    # System 3, 2,000 cfm: 0.00094 x 2,000 = 1.88 bhp -> 2 hp (86.5%)
+    w, bhp, motor, eff = systems.baseline_fan_power(2000, 3, MOTOR_EFF_2010)
+    assert motor == 2 and w == pytest.approx(1.88 * 746 / 0.865, abs=0.01)
+    # the fixed-baseline motor table is less efficient, so the same airflow gets more fan power
+    assert systems.baseline_fan_power(10000, 5, MOTOR_EFF_FIXED)[0] == pytest.approx(13 * 746 / 0.91, abs=0.01)
+    # a brake horsepower exactly at a motor size takes the next size up
+    assert systems.baseline_fan_power(2 / 0.00094, 3, MOTOR_EFF_2010)[2] == 3
+    assert systems.baseline_fan_power(1000, 1, MOTOR_EFF_2010)[0] == pytest.approx(300.0)
+
+
+@pytest.mark.parametrize("fan_w,status", [(10495.7, PASS), (7000.0, FAIL), (14000.0, REVIEW)])
+def test_fan_rule(tmp_path, monkeypatch, fan_w, status):
+    monkeypatch.setattr(systems, "loop_systems", lambda model: {"VAV1": 5})
+    from prereview.rules import baseline
+    monkeypatch.setattr(baseline, "modeled_systems", lambda model: {5: ["Z1"]})
+    f = systems._fan_finding(context(tmp_path, fan_w=fan_w))
+    assert f.status == status
+    if status != PASS:
+        assert f.data["fixable"] and f.data["fans"][0]["target_w"] == pytest.approx(10495.67, abs=0.01)
+    if status == REVIEW:  # the implied adjustment is reported: 14000 x 0.924 / 746 - 13
+        assert f.evidence[0]["Implied adjustment A (bhp)"] == f"{14000 * 0.924 / 746 - 13:.1f}"
+
+
+def test_pump_loop_kind():
+    assert systems._loop_kind(["PUMP:VARIABLESPEED", "CHILLER:ELECTRIC:EIR"]) == "chilled"
+    assert systems._loop_kind(["COOLINGTOWER:SINGLESPEED"]) == "condenser"
+    assert systems._loop_kind(["BOILER:HOTWATER"]) == "hot"
+    assert systems._loop_kind(["WATERHEATER:MIXED"]) is None
+
+
+# ----------------------------------------------------------------------------- envelope
+def test_envelope_rule(tmp_path):
+    c = context(tmp_path / "ok", climate_zone="1A", attic=True)
+    f = envelope.check(c)[0]
+    assert f.status == PASS and all(r["Construction"] != "DECKCON" for r in f.evidence)  # attic deck ignored
+    f = envelope.check(context(tmp_path / "bad", climate_zone="1A", wall_u="0.300"))[0]
+    assert f.status == FAIL and f.objects == ["WALLCON"] and f.data["constructions"][0]["target_u"] == 0.705
+    # zone 4 under 2010 needs U-0.365 walls and U-0.273 roofs, so the zone-1 values fail there
+    assert envelope.check(context(tmp_path / "z4", climate_zone="4A"))[0].status == FAIL
+    # the same wrong wall under an unverified pack is a REVIEW, and without a climate zone nothing is claimed
+    assert envelope.check(context(tmp_path / "p19", edition="2019", climate_zone="1A", wall_u="0.300"))[0].status == REVIEW
+    assert envelope.check(context(tmp_path / "nocz"))[0].status == SKIPPED
+
+
+# ----------------------------------------------------------------------------- lighting
+def test_lighting_rule(tmp_path):
+    # 968.75 W over 100 m2 = 9.6875 W/m2 = 0.900 W/ft2: the 2010 office value
+    assert lighting.check(context(tmp_path / "a", lighting_building_type="office"))[0].status == PASS
+    f = lighting.check(context(tmp_path / "b", lighting_building_type="retail"))[0]
+    assert f.status == FAIL and f.data["target_w_ft2"] == 1.40 and f.data["fixable"]
+    assert lighting.check(context(tmp_path / "c"))[0].status == INFO
+    assert lighting.check(context(tmp_path / "d", lpd_w=700.0))[0].status == REVIEW      # equals the proposed
+    assert lighting.check(context(tmp_path / "e", lighting_building_type="castle"))[0].status == SKIPPED
+    # 2019: office is 1.0 W/ft2 in the fixed baseline, and the pack is unverified
+    assert lighting.check(context(tmp_path / "f", edition="2019", lighting_building_type="office"))[0].status == REVIEW
+
+
+# ----------------------------------------------------------------------------- precheck and fixes
+IDF = """Version,25.2;
+RunPeriod,RP,1,1,,3,31,,Sunday,No,No,No,Yes,Yes,No;
+Timestep,1;
+Lights,L1,Z1,S,Watts/Area,,10.0,,0,0.4,0.2;
+Fan:VariableVolume,VAV1 FAN,S,0.6,1000.0,Autosize;
+"""
+
+
+def test_precheck(tmp_path):
+    f = {x.rule_id: x for x in precheck.check_idf(Idf(IDF), "m.idf")}
+    assert f["PRE-YEAR"].status == FAIL and f["PRE-SQL"].status == REVIEW and f["PRE-TIMESTEP"].status == REVIEW
+    assert f["PRE-DESIGNDAYS"].status == FAIL                      # autosized fan, no design days
+    good = IDF.replace(",3,31,", ",12,31,").replace("Timestep,1;", "Timestep,4;\nOutput:SQLite,SimpleAndTabular;")
+    f = {x.rule_id: x for x in precheck.check_idf(Idf(good))}
+    assert f["PRE-YEAR"].status == PASS and f["PRE-SQL"].status == PASS and "PRE-TIMESTEP" not in f
+
+
+def test_fix_writes_new_file_and_lists_changes(tmp_path):
+    c = context(tmp_path, fan_w=7000.0)
+    for b in c.baselines:
+        b.idf_path = os.path.join(b.path, "in.idf")
+        write(b.idf_path, IDF)
+        b.idf = Idf.from_file(b.idf_path)
+    fan = Finding("BASE-FAN", "t", FAIL, "m", data={"fixable": True, "fans": [
+        {"model": b.label, "loop": "VAV1", "system": 5, "cfm": 10000.0, "modeled_w": 7000.0, "target_w": 10500.0,
+         "fans": ["VAV1 FAN"]} for b in c.baselines]})
+    lpd = Finding("BASE-LPD", "t", FAIL, "m", data={"fixable": True, "target_w_ft2": 0.9, "baseline_w_ft2": 0.6})
+    changes, skipped, written = fix.apply(c, [fan, lpd], str(tmp_path / "fixed"))
+    assert not skipped and len(written) == 4 and len(changes) == 8
+    out = Idf.from_file(written["B000"])
+    assert float(out.find("Fan:VariableVolume", "VAV1 FAN").get(3)) == pytest.approx(1500.0)
+    assert float(out.find("Lights", "L1").get(5)) == pytest.approx(15.0)
+    assert "1000.0" in open(c.baselines[0].idf_path).read()         # the original is untouched
+    assert fix.apply(c, [Finding("X", "t", PASS, "m")], str(tmp_path / "none")) == ([], [], {})
+
+
+def test_guidance_attached_only_to_actionable_findings():
+    f = [Finding("BASE-FAN", "t", FAIL, "m"), Finding("BASE-FAN", "t", PASS, "m"), Finding("CONS-TSTAT-CLG", "t", REVIEW, "m")]
+    guidance.attach(f)
+    assert set(f[0].data["where"]) == set(guidance.TOOLS) and "where" not in f[1].data and "where" in f[2].data
+
+
+# ----------------------------------------------------------------------------- Excel writer and package
+def test_xlsx_is_a_valid_minimal_workbook():
+    buf = io.BytesIO()
+    xlsx.write(buf, [xlsx.Sheet("A/B", [10]).title("T").header(["x"]).row(["<&>", ]).row([1.5]).row([("f", xlsx.FLAG)]),
+                     xlsx.Sheet("a b").table([{"k": 1}])])
+    z = zipfile.ZipFile(buf)
+    assert {"[Content_Types].xml", "xl/workbook.xml", "xl/styles.xml", "xl/worksheets/sheet2.xml"} <= set(z.namelist())
+    sheet = z.read("xl/worksheets/sheet1.xml").decode()
+    assert "&lt;&amp;&gt;" in sheet and "<v>1.5</v>" in sheet and 's="2"' in sheet
+    assert 'name="AB"' in z.read("xl/workbook.xml").decode()
+    import xml.dom.minidom
+    for n in z.namelist():
+        xml.dom.minidom.parseString(z.read(n))
+
+
+def test_package_figures(tmp_path):
+    c = context(tmp_path, rates={"electricity": 0.10}, currency="USD")
+    pkg = package.build(c, [Finding("BASE-X", "Title", FAIL, "msg")])
+    row = next(r for r in pkg["energy"] if r["End use"] == "Interior Lighting")
+    assert row["Baseline average (kWh)"] == pytest.approx(27777.8, abs=0.1) and row["Saving (%)"] == 20.0
+    perf = {r["Figure"]: r for r in pkg["performance"]}
+    # baseline 150 GJ, proposed 130 GJ at 0.10 per kWh
+    assert perf["Baseline energy cost"]["Value"] == pytest.approx(150 * 277.7778 * 0.10, abs=0.01)
+    assert perf["Energy cost saving"]["Value"] == pytest.approx(13.33, abs=0.01)
+    assert pkg["flags"][0].startswith("1 review finding") and pkg["signoff"][0]["id"] == "F001"
+    buf = io.BytesIO()
+    package.to_xlsx(pkg, buf)
+    names = zipfile.ZipFile(buf).read("xl/workbook.xml").decode()
+    assert all(n in names for n in ("Performance", "Energy by end use", "Sign-off", "Calculator map"))
+    assert "exportSignoff" in package.to_html(pkg) and json.dumps(pkg, default=str)
+
+
+def test_package_pci_and_missing_cost(tmp_path):
+    c = context(tmp_path / "a", edition="2019", rates={"electricity": 0.10}, bpf=0.6)
+    perf = {r["Figure"]: r["Value"] for r in package.build(c, [])["performance"]}
+    # PCI = 130/150; target = (50 + 0.6 x 100) / 150 (interior equipment is unregulated)
+    assert perf["Performance Cost Index (PCI)"] == pytest.approx(0.8667, abs=1e-4)
+    assert perf["PCI target"] == pytest.approx(0.7333, abs=1e-4)
+    pkg = package.build(context(tmp_path / "b"), [])
+    assert any("No energy cost" in f for f in pkg["flags"])

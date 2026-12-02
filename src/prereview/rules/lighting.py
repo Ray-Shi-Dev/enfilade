@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Baseline interior lighting power density (Building Area Method).
 
 The space-by-space method needs the space type of every zone, which the models do not state, so this

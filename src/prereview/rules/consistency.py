@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Baseline vs proposed: the inputs Appendix G requires to be the same in both models.
 
 Compared from EnergyPlus's own hourly results (not from IDF text), so it does not matter how

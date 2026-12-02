@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Baseline rules of ASHRAE 90.1 Appendix G that every rule pack shares; the pack decides the 2010 or the
 fixed-baseline (2016 and later) variant: orientation runs, fenestration, skylights, baseline HVAC system type, and LEED's process-energy
 threshold.

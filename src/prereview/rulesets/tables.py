@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Numbers shared by rule packs. Values are data taken from the standards' tables; no table text is
 reproduced. Units are inch-pound where the standard's formulas are written that way."""
 

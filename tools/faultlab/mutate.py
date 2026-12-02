@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Small, explicit IDF edits used to seed faults (and to build Appendix G-style baselines)."""
 
 from __future__ import annotations

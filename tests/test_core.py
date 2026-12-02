@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Unit tests for parsing and the knowledge base (no EnergyPlus needed)."""
 
 from prereview.errfile import group_messages, parse_err, total_count

@@ -1,0 +1,12 @@
+name: Disagree with how a rule reads the standard
+description: The check works as written, but you read the requirement differently.
+labels: ["rule reading"]
+body:
+  - type: input
+    id: rule
+    attributes: {label: Rule code and 90.1 edition}
+    validations: {required: true}
+  - type: textarea
+    id: reading
+    attributes: {label: Your reading, description: "Name the section and, if you can, an official interpretation or user's manual passage by its number. Use your own words."}
+    validations: {required: true}

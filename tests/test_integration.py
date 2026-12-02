@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """End-to-end runs with a real EnergyPlus (skipped when it is not installed)."""
 
 import glob

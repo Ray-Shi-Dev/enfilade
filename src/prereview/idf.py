@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Minimal, dependency-free IDF reader and editor.
 
 EnergyPlus IDF syntax: comma-separated fields, objects end with ';', and '!' starts a

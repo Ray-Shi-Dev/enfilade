@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Unmet load hours: the check reviewers apply, and the diagnosis modelers need.
 
 Definition used by 90.1: an unmet load hour is an hour in which one or more zones is

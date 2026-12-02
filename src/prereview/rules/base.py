@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Findings, statuses and the review context shared by all rules."""
 
 from __future__ import annotations

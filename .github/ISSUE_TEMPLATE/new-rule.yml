@@ -1,0 +1,20 @@
+name: Propose a check
+description: Something a reviewer flags, or a modeling mistake, that prereview should catch.
+labels: ["new rule"]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What should be checked, description: "In your own words. Name the section of the standard; do not paste its text."}
+    validations: {required: true}
+  - type: textarea
+    id: where
+    attributes: {label: Where it shows in EnergyPlus, description: "Which object and field carries the input, and which output table or variable shows the result, if you know."}
+  - type: textarea
+    id: fault
+    attributes: {label: How to reproduce it on a prototype model, description: "For example: in the small office prototype, set field X of object Y to Z. This becomes the fault-lab case."}
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to write it?
+      options:
+        - label: Yes, I would like to try (see CONTRIBUTING.md; note the section about employers)

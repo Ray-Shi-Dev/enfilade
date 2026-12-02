@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Self-contained HTML report (inline CSS and SVG, no external files)."""
 
 from __future__ import annotations
@@ -140,6 +142,10 @@ def _card(f: Finding) -> str:
         parts.append(f'<p class="clause">{_e(f.clause)}</p>')
     if f.fixes:
         parts.append('<ul class="fixes">' + "".join(f"<li>{_e(x)}</li>" for x in f.fixes) + "</ul>")
+    where = f.data.get("where") if isinstance(f.data, dict) else None
+    if where:
+        parts.append("<details><summary>Where to change it (" + _e(", ".join(where)) + ")</summary>" +
+                     _table([{"Tool": k, "Where": v} for k, v in where.items()]) + "</details>")
     if f.objects:
         parts.append('<div class="objs">Objects: ' + _e(", ".join(f.objects[:20])) +
                      (" …" if len(f.objects) > 20 else "") + "</div>")

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Baseline HVAC system power: fan power and pump power.
 
 Both follow formulas in Appendix G, so a baseline has one right answer once the design airflow or water

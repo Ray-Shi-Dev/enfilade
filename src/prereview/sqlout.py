@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Read EnergyPlus SQLite output (Output:SQLite, SimpleAndTabular).
 
 All numbers come from EnergyPlus's own tables wherever possible, so the checks report

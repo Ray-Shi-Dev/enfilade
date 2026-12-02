@@ -1,0 +1,26 @@
+name: False alarm or wrong finding
+description: prereview reported something that is not a problem, or got a number wrong.
+labels: ["false positive"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not attach project files, drawings or text from standards. The rule code and the numbers are enough."
+  - type: input
+    id: rule
+    attributes: {label: Rule code, placeholder: "e.g. BASE-FAN, UMLH-300"}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: "prereview version, 90.1 edition, EnergyPlus version", placeholder: "0.2.0, 2010, 24.1"}
+    validations: {required: true}
+  - type: textarea
+    id: said
+    attributes: {label: What prereview said, description: "Paste the message and the evidence rows that matter. Rename zones or objects if their names identify the project."}
+    validations: {required: true}
+  - type: textarea
+    id: why
+    attributes: {label: Why it is wrong, description: "The section of the standard you rely on, in your own words, or what EnergyPlus actually did."}
+    validations: {required: true}
+  - type: dropdown
+    id: tool
+    attributes: {label: Model built with, options: [EnergyPlus IDF by hand, OpenStudio, DesignBuilder, Honeybee / Ladybug Tools, Other]}

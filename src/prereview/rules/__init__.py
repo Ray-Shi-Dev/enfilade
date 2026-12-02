@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Rule modules. Each exposes check(ctx) -> list[Finding]."""
 
 from __future__ import annotations

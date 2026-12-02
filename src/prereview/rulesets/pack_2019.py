@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """ASHRAE 90.1-2019 Appendix G (LEED v5 projects registered before 2028).
 
 The baseline rules that prereview checks are the fixed-baseline rules introduced in 2016. What changes

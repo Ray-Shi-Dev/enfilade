@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Rule packs: one per ASHRAE 90.1 Appendix G edition.
 
 The engine (loading runs, the rule library in ``prereview.rules``, the reports) knows nothing about a

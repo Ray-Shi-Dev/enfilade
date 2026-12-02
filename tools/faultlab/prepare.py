@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Prepare DOE prototype models for the fault lab.
 
 - one annual RunPeriod (the prototypes ship with three one-month periods)

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Knowledge base of EnergyPlus error and warning messages.
 
 Each entry explains what a message means, whether a reviewer is likely to care, and what to do.

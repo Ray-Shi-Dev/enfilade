@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Simulation health: did the run complete, is it a full year, and what do the errors mean."""
 
 from __future__ import annotations

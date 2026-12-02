@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Score prereview against the seeded-fault lab (see lab.py)."""
 
 from __future__ import annotations
@@ -17,7 +19,8 @@ def _project(d: Dict) -> ProjectInfo:
     return ProjectInfo(name=d.get("name", "lab"), edition=d.get("edition", "2010"),
                        building_type=d.get("building_type"), floors_above_grade=d.get("floors_above_grade"),
                        heating_source=d.get("heating_source"), climate_zone=d.get("climate_zone"),
-                       rotation_exception=d.get("rotation_exception", False))
+                       rotation_exception=d.get("rotation_exception", False),
+                       lighting_building_type=d.get("lighting_building_type"))
 
 
 def _load(path: str, role: str, label: str, cache: Dict[str, ModelRun]) -> ModelRun:

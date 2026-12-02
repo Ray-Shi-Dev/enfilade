@@ -1,0 +1,25 @@
+name: Share a reviewer comment (anonymised)
+description: A comment you received on an energy model. These decide which checks are written next.
+labels: ["review comment"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Remove anything that identifies the project**: names, addresses, client, firm, project IDs, dates, exact floor areas.
+        Paraphrase the comment; do not paste it. If you are not sure you may share it, do not.
+  - type: textarea
+    id: comment
+    attributes: {label: Gist of the comment, description: "What the reviewer asked or objected to, in your own words."}
+    validations: {required: true}
+  - type: dropdown
+    id: stage
+    attributes: {label: Review stage, options: [Preliminary review, Final review, Appeal or clarification, Not sure]}
+  - type: dropdown
+    id: cause
+    attributes: {label: What it turned out to be, options: [A real modeling error, A different reading of the standard, The reviewer missed information that was provided, A documentation gap (drawings or narrative did not show it), Still unresolved]}
+  - type: input
+    id: context
+    attributes: {label: "Context, kept general", placeholder: "Office, hot-humid climate, 90.1-2010, modeled in OpenStudio"}
+  - type: textarea
+    id: resolved
+    attributes: {label: How it was resolved, description: "What you changed or explained."}

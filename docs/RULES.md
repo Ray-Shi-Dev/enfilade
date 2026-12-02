@@ -9,6 +9,14 @@ Statuses:
 
 Clause references are paraphrased.
 
+Rules run for the edition named in the project file (`edition = "2010" | "2016" | "2019"`). The numbers
+and section labels each rule uses come from that edition's rule pack (`src/prereview/rulesets/`). The
+2016 and 2019 packs are not yet verified against their text, so their table-based rules report REVIEW
+where the 2010 pack reports FAIL (see `docs/STANDARDS.md`).
+
+Every FAIL and REVIEW also carries "where to change it" pointers for the EnergyPlus IDF, OpenStudio,
+DesignBuilder and Honeybee (`guidance.py`).
+
 ## Simulation health (`rules/health.py`)
 
 | Rule | Checks | FAIL / REVIEW when |
@@ -55,7 +63,7 @@ Zones are matched by name, then by floor area. Values come from hourly EnergyPlu
 When the runs have different lengths, the hour-by-hour comparisons are SKIPPED and CONS-SITE reports the
 difference.
 
-## Baseline rules (`rules/baseline2010.py`)
+## Baseline rules (`rules/baseline.py`)
 
 | Rule | Checks | Status |
 |---|---|---|
@@ -65,6 +73,41 @@ difference.
 | BASE-SKYLIGHT | Skylight-to-roof ratio = min(proposed, 5% [2010] / 3% [2016]) | FAIL |
 | BASE-SYSTEM | Modeled baseline system (Systems 1–10, from the HVAC topology and the IDF's reheat and heating coil types) against Table G3.1.1A/B (2010, by heating source; hybrids count as fossil) or Table G3.1.1-3 (2016, by climate zone) | FAIL when wrong and the inputs are firm (project.toml); REVIEW when the heating source or climate zone was inferred, when several types are mixed (G3.1.1 exceptions), or when coil types could not be verified |
 | LEED-PROCESS | Process share of baseline energy (site energy as a proxy for cost) | REVIEW < 25% |
+
+## Baseline system power (`rules/systems.py`)
+
+| Rule | Checks | Status |
+|---|---|---|
+| BASE-FAN | Fan power of each baseline air system against the Appendix G formula at the design supply airflow: 0.3 W/cfm for Systems 1–2; for Systems 3–8, brake horsepower from the airflow, divided by the baseline motor efficiency of the next motor size up. Reads fan power and airflow from the Equipment Summary. | FAIL below 95% of the formula (the formula is a required value, and adjustments only add). REVIEW above 105%: correct only with a documented pressure-drop adjustment; the evidence shows the adjustment each system implies. Fixable. |
+| BASE-PUMP | Total pump power on each chilled-water, condenser-water and hot-water loop per unit of loop design flow, against 22, 19 and 19 W/gpm | FAIL outside ±10% when the loop design flow is reported; REVIEW when the flow had to be taken from the largest pump |
+
+## Baseline envelope (`rules/envelope.py`)
+
+| Rule | Checks | Status |
+|---|---|---|
+| BASE-ENVELOPE | U-factor with films of every exterior roof and above-grade wall construction of conditioned zones in the baseline, against the climate zone's baseline value (nonresidential) | FAIL outside ±5%. SKIPPED without a climate zone in the project file, and for residential or heated-only buildings. Fenestration is not checked yet. Fixable. |
+
+## Baseline lighting (`rules/lighting.py`)
+
+| Rule | Checks | Status |
+|---|---|---|
+| BASE-LPD | Whole-building interior lighting power density of the baseline (zone multipliers applied) against the Building Area Method value, when `lighting_building_type` is in the project file | FAIL outside ±2%. Without the type: INFO with both models' values, or REVIEW when baseline and proposed are identical. Fixable. |
+
+## Before simulating (`precheck.py`, command `prereview precheck`)
+
+| Rule | Checks on the IDF alone | Status |
+|---|---|---|
+| PRE-YEAR | One RunPeriod from 1 January to 31 December, and weather-file run periods switched on | FAIL |
+| PRE-DESIGNDAYS | Heating and cooling design days present when anything is autosized | FAIL |
+| PRE-SQL, PRE-REPORTS | Output:SQLite (SimpleAndTabular) and AllSummary reports requested | REVIEW |
+| PRE-TIMESTEP | At least 4 timesteps per hour | REVIEW |
+| PRE-TOL | Unmet-hours reporting tolerance no wider than 1.11 K | REVIEW |
+
+## Corrected baseline IDFs (`fix.py`, option `--fix DIR`)
+
+Written only for findings with exactly one right answer, only for baseline models, always as new files
+with a list of every change (`changes.json`): fan pressure rise (BASE-FAN), one baseline roof and one
+baseline wall construction (BASE-ENVELOPE), lighting level (BASE-LPD). Re-run the corrected models.
 
 ## Error knowledge base (`kb.py`)
 

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """One call from run folders to findings, shared by the command line and the web version."""
 
 from __future__ import annotations

@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<measure>
+  <schema_version>3.1</schema_version>
+  <name>prereview_report</name>
+  <uid>6f0c2f6e-5b7a-4d0e-9a57-0d0f4f1c7a21</uid>
+  <version_id>00000000-0000-0000-0000-000000000000</version_id>
+  <version_modified>2026-12-02T00:00:00Z</version_modified>
+  <xml_checksum>00000000</xml_checksum>
+  <class_name>PrereviewReport</class_name>
+  <display_name>prereview: Appendix G pre-submission review</display_name>
+  <description>Reviews the finished EnergyPlus run the way an ASHRAE 90.1 Appendix G / LEED reviewer would. Runs on this computer; nothing is uploaded.</description>
+  <modeler_description>Reads eplusout.sql, eplusout.err and in.idf of the run and writes prereview.html. Run `openstudio measure --update .` in this folder to refresh this file's argument list and checksums.</modeler_description>
+  <arguments/>
+  <outputs/>
+  <provenances/>
+  <tags>
+    <tag>Reporting.QAQC</tag>
+  </tags>
+  <attributes>
+    <attribute>
+      <name>Measure Type</name>
+      <value>ReportingMeasure</value>
+      <datatype>string</datatype>
+    </attribute>
+    <attribute>
+      <name>Measure Language</name>
+      <value>Python</value>
+      <datatype>string</datatype>
+    </attribute>
+  </attributes>
+  <files>
+    <file>
+      <filename>measure.py</filename>
+      <filetype>py</filetype>
+      <usage_type>script</usage_type>
+      <checksum>00000000</checksum>
+    </file>
+  </files>
+</measure>

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Seeded-fault lab: build clean proposed/baseline sets from DOE prototypes, seed one fault per
 case, simulate, and score whether prereview finds each fault with the right rule, zone and cause.
 
@@ -5,8 +7,15 @@ case, simulate, and score whether prereview finds each fault with the right rule
     python -I tools/faultlab/lab.py run    LAB_DIR   # simulate everything not yet simulated
     python -I tools/faultlab/lab.py score  LAB_DIR   # evaluate and write scorecard.{json,md}
 
+    python -I tools/faultlab/lab.py build  LAB_DIR appg   # after the clean runs: make the baselines
+                                                          # Appendix G-style (fan power, opaque
+                                                          # constructions, lighting), then `run` again
+
+Order: build clean, run clean, build appg, run clean, build faults, run faults, score.
+
 Environment: PREREVIEW_ENERGYPLUS (executable), LAB_EPW (weather), LAB_DDY (design days),
-LAB_PROTOTYPES (folder with ASHRAE901_*_STD2019_Denver.idf).
+LAB_PROTOTYPES (folder with ASHRAE901_*_STD2019_Denver.idf), LAB_CLIMATE_ZONE (ASHRAE zone of the
+weather file, default 2A for Taipei).
 """
 
 from __future__ import annotations
@@ -45,6 +54,7 @@ PROPOSED_ONLY = {"OL"}
 LAB_SET = os.environ.get("LAB_SET", "humid")  # humid (Taipei, default) | cold (heating-side faults)
 if LAB_SET == "cold":
     BUILDINGS = {k: v for k, v in BUILDINGS.items() if k in ("OS", "RS")}
+CLIMATE_ZONE = os.environ.get("LAB_CLIMATE_ZONE", "5A" if LAB_SET == "cold" else "2A")
 ROTATIONS = (0, 90, 180, 270)
 BASELINE_LPD_FACTOR = 1.1  # an allowed difference: baseline lighting power differs from proposed
 
@@ -295,6 +305,20 @@ def faults() -> List[Fault]:
               [Expect("BASE-SYSTEM", "FAIL")], project={"heating_source": "fossil"}),
         Fault("F31", "RS", "none", "Furnace baseline for an electrically heated building", None,
               [Expect("BASE-SYSTEM", "FAIL")], project={"heating_source": "electric"}),
+        # -- baseline system power, envelope and lighting (the baselines are Appendix G-style, see `build appg`)
+        Fault("F40", "OS", B0, "Baseline fan pressure rise −30% (fan power below the formula)",
+              lambda m, x: _scale_fan_pressure(m, 0.7), [Expect("BASE-FAN", "FAIL")]),
+        Fault("F41", "OS", B0, "Baseline fan pressure rise +40% with no pressure-drop adjustment documented",
+              lambda m, x: _scale_fan_pressure(m, 1.4), [Expect("BASE-FAN", "REVIEW")]),
+        Fault("F42", "OS", B0, "Baseline walls better insulated than the baseline assembly (R × 2.5)",
+              lambda m, x: _scale_baseline_wall_insulation(m, 2.5), [Expect("BASE-ENVELOPE", "FAIL")]),
+        Fault("F43", "OS", B0, "Baseline lighting power −40% in one orientation run",
+              lambda m, x: M.scale_level(m, "Lights", 0.6), [Expect("BASE-LPD", "FAIL")]),
+        Fault("F44", "OS", "none", "90.1-2019 project with the baseline lighting left at the 2010 value; the "
+              "2019 pack's tables are unverified, so the finding is capped at REVIEW", None,
+              [Expect("BASE-LPD", "REVIEW")], project={"edition": "2019"}),
+        Fault("F45", "RS", B0, "Baseline rooftop-unit fan pressure rise −30% (System 3)",
+              lambda m, x: _scale_fan_pressure(m, 0.7), [Expect("BASE-FAN", "FAIL")]),
         # -- cases taken from the standard's text (independent review): 90.1-2016 differences
         Fault("F35", "RS", "none", "90.1-2016, climate zone 2A: furnace baseline where Table G3.1.1-3 needs a heat "
               "pump (System 4)", None, [Expect("BASE-SYSTEM", "FAIL")],
@@ -313,10 +337,60 @@ KNOWN_TRUE = {
 }
 
 CLEAN_PROJECT = {
-    "OS": {"heating_source": "electric", "building_type": "nonresidential", "floors_above_grade": 1},
-    "RS": {"heating_source": "fossil", "building_type": "nonresidential", "floors_above_grade": 1},
-    "OM": {"heating_source": "fossil", "building_type": "nonresidential", "floors_above_grade": 3},
+    "OS": {"heating_source": "electric", "building_type": "nonresidential", "floors_above_grade": 1,
+           "lighting_building_type": "office"},
+    "RS": {"heating_source": "fossil", "building_type": "nonresidential", "floors_above_grade": 1,
+           "lighting_building_type": "retail"},
+    "OM": {"heating_source": "fossil", "building_type": "nonresidential", "floors_above_grade": 3,
+           "lighting_building_type": "office"},
 }
+for _p in CLEAN_PROJECT.values():
+    _p["climate_zone"] = CLIMATE_ZONE
+
+
+def _scale_fan_pressure(m: Idf, factor: float) -> Idf:
+    from prereview.fix import FAN_PRESSURE_FIELD
+    for cls, name in [(o.cls, o.name) for o in m.objects if o.key in FAN_PRESSURE_FIELD]:
+        o = m.find(cls, name)
+        i = FAN_PRESSURE_FIELD[o.key]
+        m = m.set_field(o, i, f"{float(o.get(i)) * factor:.2f}")
+    return m
+
+
+def _scale_baseline_wall_insulation(m: Idf, factor: float) -> Idf:
+    o = m.find("Material:NoMass", "PREREVIEW Baseline Wall Insulation")
+    return m.set_field(o, 2, f"{float(o.get(2)) * factor:.4f}")
+
+
+def appendix_g_baselines(lab: str) -> None:
+    """Turn the clean baselines into Appendix G-style baselines with prereview's own corrections (fan
+    power from the formula, baseline roof and wall constructions, Building Area Method lighting), using
+    the sizes from the first clean runs. The earlier runs are kept under pre_B*."""
+    import shutil
+    from faultlab.score import _project
+    from prereview import fix
+    from prereview.model import ModelRun
+    from prereview.rules import run_all
+    from prereview.rules.base import Context
+    for b in BUILDINGS:
+        if b in PROPOSED_ONLY:
+            continue
+        runs = os.path.join(lab, "runs", b)
+        if os.path.isdir(os.path.join(runs, "pre_B000")):
+            continue
+        p = ModelRun.load(os.path.join(runs, "proposed"), "proposed", "proposed")
+        bl = [ModelRun.load(os.path.join(runs, f"B{r:03d}"), "baseline", f"B{r:03d}") for r in ROTATIONS]
+        ctx = Context(p, bl, _project(CLEAN_PROJECT[b]))
+        tmp = os.path.join(lab, "idf", b, "appg")
+        changes, skipped, written = fix.apply(ctx, run_all(ctx), tmp)
+        print(b, f"{len(changes)} changes", *skipped, sep="\n  ")
+        for m in [p] + bl:
+            if m.sql is not None:
+                m.sql.close()
+        paths = _clean_paths(lab, b)
+        for label, path in written.items():
+            shutil.copyfile(path, paths[label])
+            os.rename(os.path.join(runs, label), os.path.join(runs, "pre_" + label))
 
 
 # ----------------------------------------------------------------------------- build / run
@@ -421,7 +495,9 @@ def run(lab: str, stage: str = "clean") -> None:
 if __name__ == "__main__":
     cmd, lab = sys.argv[1], sys.argv[2]
     stage = sys.argv[3] if len(sys.argv) > 3 else "clean"
-    if cmd == "build":
+    if cmd == "build" and stage == "appg":
+        appendix_g_baselines(lab)
+    elif cmd == "build":
         build(lab, stage)
     elif cmd == "run":
         run(lab, stage)

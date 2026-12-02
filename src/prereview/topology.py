@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """Which HVAC components serve which zone, from the HVACTopology tabular report."""
 
 from __future__ import annotations

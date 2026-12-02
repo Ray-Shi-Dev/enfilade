@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Ray Shi
 """ASHRAE 90.1-2010 Appendix G (referenced by LEED v4). Tables encoded from the 2010 text."""
 
 from . import RulePack

@@ -5,8 +5,8 @@ submittal package, when the other runs of the set are named) into the measure's 
 
 1. Download `prereview_report.zip` from the latest release and unzip it into your measures folder
    (`My Measures`). The zip contains prereview itself; nothing else is needed.
-2. Add it to the workflow as a reporting measure. It is a Python measure, so it needs OpenStudio 3.8
-   or later.
+2. Add it to the workflow as a reporting measure. It is a Python measure, so it needs an OpenStudio
+   version that runs Python measures.
 3. Arguments: whether this model is the proposed design or a baseline, the run folders of the other
    models of the set (optional), the 90.1 edition, and an optional `project.toml`.
 

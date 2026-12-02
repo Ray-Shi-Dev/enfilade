@@ -108,7 +108,12 @@ from the DOE prototype buildings, plants one known error at a time, simulates, a
 reports that error under the right rule (and, for unmet hours, the right zone and cause). Clean sets
 must produce no FAIL.
 
-LAB_RESULTS
+- Reference runs of the 0.1 rules (Taipei, hot-humid, and Chicago, cold; EnergyPlus 26.2): **35 of 35** and
+  **5 of 5** seeded errors detected, **0** false FAIL on clean sets.
+- Rules added in 0.2 (fan power, envelope, lighting): **6 of 6** seeded errors detected and **0** FAIL on
+  clean sets. These were run in a substitute climate; the scorecard says what that changes
+  ([docs/scorecard-v0.2-substitute-climate.md](docs/scorecard-v0.2-substitute-climate.md)).
+- 59 unit tests, with hand-calculated expected values for every formula.
 
 A model that passed review is not used as a reference: expected answers come from the standard and
 from EnergyPlus's documented behaviour. See [docs/FAULTLAB.md](docs/FAULTLAB.md).

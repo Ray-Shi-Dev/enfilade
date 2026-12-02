@@ -128,7 +128,7 @@ def check(ctx: Context) -> List[Finding]:
         note = ("" if ctx.pack.verified else " The U-factor table of this rule pack is pending a check against "
                 "the edition's text, so this is reported for review.")
         return [Finding("BASE-ENVELOPE", title, ctx.firm(FAIL),
-                        f"{len(bad)} baseline exterior construction{'s' if len(bad) != 1 else ''} differ from the "
+                        f"{len(bad)} baseline exterior construction{'s differ' if len(bad) != 1 else ' differs'} from the "
                         f"climate zone {zone} baseline U-factor. Largest: {words[cls].lower()} construction "
                         f"“{g['construction']}” at U-{g['u']:.3f} W/m²·K against U-{target:.3f} "
                         f"({g['area']:,.0f} m²). Mass walls, wood framing or the proposed constructions do not carry "

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.10
+
+- Station figures play as short scenes: a file dropped in, values read out, a room clicked and its cause traced; file formats and modelling tools are named on each.
+
 ## 0.3.9
 
 - One small figure per station shows what goes in, what happens and what comes out; on planned pages and in Whole path.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.13
+
+- Scenes drawn as the interfaces people know: a file manager for the runs, the exported workbook filling the calculator's fields, sliders driving a scorecard.
+- Submittal shows the workbook as it will open; pick a sheet to see which calculator tabs it fills.
+
 ## 0.3.12
 
 - Results opens with the runs drawn: the proposed design and each baseline turned to its orientation, with its unmet hours.

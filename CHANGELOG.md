@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.17
+
+- The station rail is a row of buttons, with the current one filled, so it is plain that each can be opened.
+- Project facts opens with how many values still need a person, a bar of the three states, and a filter for the open ones; each row carries its state as a colour.
+
 ## 0.3.16
 
 - More scenes drawn as interfaces: a PDF being read, the facts form, the project table writing the model file, and the diagnosis window itself.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5
+
+- Tablets and narrow windows: the life-cycle rail keeps its names on a row of its own, the building is sized to the space the overlays leave, and portrait screens get a stacked layout.
+
 ## 0.3.4
 
 - "Whole path" view: the nine stations with, line by line, what each one does today and what is planned.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.20
+
+- Submittal opens with one answer and one picture: the saving as a large figure beside the baseline and proposed costs as two bars, then what still stands before the export (to fix, to confirm, to sign off) as a row that leads to the package. Each one opens the place where it is settled.
+
 ## 0.3.19
 
 - The station bar is one strip of nine steps. Each step says its own state in words under its name (4 to confirm, 1 to fix, loaded, planned), so no dot, colour or small number has to be decoded.

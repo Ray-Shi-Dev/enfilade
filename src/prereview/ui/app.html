@@ -150,6 +150,30 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .err{color:var(--fix);font-size:12.5px;margin-top:3px}
 .seg button.on[data-s=confirmed]{background:var(--ok);color:#fff} .seg button.on[data-s=assumed]{background:var(--check);color:#fff} .seg button.on[data-s=to_confirm]{background:var(--ink2);color:var(--paper)}
 .foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;padding:12px 0;margin-top:28px;background:var(--paper);border-top:1px solid var(--hair)}
+/* submittal, first screen: the answer, then what stands between it and the export */
+.subhero{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;margin-top:34px;padding:26px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair)}
+.subhero .big b{display:block;font-size:84px;line-height:.9;font-weight:600;letter-spacing:-.04em} .subhero .big b small{font-size:30px;font-weight:500;color:var(--ink2);margin-left:6px;letter-spacing:0}
+.subhero .big span{display:block;margin-top:12px;color:var(--ink2);font-size:14px}
+.cbs{display:grid;gap:12px;min-width:0}
+.cb{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:14px;font-size:13.5px} .cb span{color:var(--ink2)}
+.cb i{height:22px;background:var(--wash);display:block} .cb u{display:block;height:100%;background:var(--ink3);transform-origin:left;animation:cbg .7s cubic-bezier(.2,.7,.2,1) both}
+.cb.prop u{background:var(--ink)} .cb.prop span{color:var(--ink);font-weight:600}
+.cb b{font-size:17px;font-weight:600;white-space:nowrap;min-width:108px;text-align:right} .cb b small{font-size:12px;font-weight:500;color:var(--ink2)}
+.cbs em{font-style:normal;font-size:12px;color:var(--ink3);margin-left:84px;line-height:1.4}
+@keyframes cbg{from{transform:scaleX(0)}}
+.gates{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr 14px 1fr;align-items:stretch;margin-top:26px}
+.gates>i{align-self:center;justify-self:center;width:8px;height:8px;border-top:1.5px solid var(--ink3);border-right:1.5px solid var(--ink3);transform:rotate(45deg);margin-left:-4px}
+.gate{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px 15px;border:1px solid var(--hair);border-top:3px solid var(--ink3);background:var(--wash);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s}
+.gate:hover{transform:translateY(-2px);border-color:var(--ink3)} .gate:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gate b{font-size:40px;line-height:1;font-weight:600;letter-spacing:-.02em;height:40px;display:flex;align-items:center}
+.gate span{font-size:14.5px;font-weight:600;margin-top:8px} .gate small{font-size:12px;color:var(--ink2);line-height:1.35}
+.gate.fix{border-top-color:var(--fix)} .gate.fix b{color:var(--fix)} .gate.open{border-top-color:var(--check)} .gate.open b{color:var(--check)}
+.gate.ok{border-top-color:var(--ok)} .gate.ok b{color:var(--ok)}
+.gate.end{background:none;border-style:dashed;border-top:1px dashed var(--ink3)} .gate.end b{color:var(--ink2)}
+.gates.ready .gate.end{background:var(--ink);color:var(--paper);border:1px solid var(--ink)} .gates.ready .gate.end b,.gates.ready .gate.end small{color:var(--paper)}
+@media (max-width:760px){.subhero{grid-template-columns:1fr;gap:22px} .subhero .big b{font-size:64px} .cbs em{margin-left:0}
+ .gates{grid-template-columns:1fr 1fr;gap:8px} .gates>i{display:none}}
+@media (prefers-reduced-motion:reduce){.cb u{animation:none}}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--hair);margin-top:36px}
 .kpi div{padding:18px 0 16px} .kpi div+div{padding-left:24px;border-left:1px solid var(--hair)}
 .kpi b{display:block;font-size:40px;line-height:1;font-weight:600;letter-spacing:-.02em}
@@ -662,11 +686,17 @@ function vSubmit(){
   const so=k.signoff.slice().sort((a,b)=>b.needs_attention-a.needs_attention);
   const rows=so.map(i=>`<tr data-so="${esc(i.id)}"><td style="width:14px;padding-right:0"><i class="mk ${i.needs_attention?"REVIEW":"PASS"}" style="margin-top:5px"></i></td><td><b style="font-weight:600">${esc(i.what.replace(/^\[(FAIL|REVIEW)\] /,""))}</b><div class="dim">${esc((i.detail||"").replace("AnnualBuildingUtilityPerformanceSummary › End Uses","EnergyPlus annual summary, end uses").slice(0,200))}</div></td>
    <td style="white-space:nowrap;width:1%"><div class="seg"><button data-d="accept" class="${i.decision==="accept"?"on":""}">Accept</button><button data-d="not adopted" class="${i.decision==="not adopted"?"on":""}">Not adopted</button></div></td><td style="width:240px"><input class="in" placeholder="Reason, if not adopted" value="${esc(i.reason||"")}"></td></tr>`).join("");
-  return `<div class="sheetwrap"><div class="sheet"><h1>The figures to submit</h1>
-  <div class="steps3"><span class="on"><i>1</i>Check the figures</span><u></u><button data-scroll="so"><i>2</i>Decide ${so.filter(i=>i.needs_attention&&!i.decision).length} marked items</button><u></u><span><i>3</i>Export the workbook</span></div>
-  <div class="kpi">${hero.map(r=>`<div><b>${fmt(r.Value,r.Unit==="%"?1:0)}<small>${esc(r.Unit)}</small></b><span>${esc(r.Figure)}</span><em>${esc(String(r["How it was obtained"]).replace("AnnualBuildingUtilityPerformanceSummary › End Uses","EnergyPlus annual summary, end uses"))}</em></div>`).join("")}</div>
-  ${k.flags.map(f=>/FAIL/.test(f)?`<div class="flagl fail"><span>${esc(f.replace(/ at FAIL/,"").replace(/^(\d+) review finding/,"$1 thing must be fixed first"))}</span><button class="btn" data-go="diag">See what to fix</button></div>`:`<div class="flagl">${esc(f)}</div>`).join("")}
-  ${p.assumed.length?`<div class="flagl open"><span>Rests on ${p.assumed.length} values not yet confirmed</span>${p.assumed.map(a=>`<button class="chipb" data-go="facts">${esc((FACT[a.key]||[a.key])[0])} <b>${esc(a.value)}</b></button>`).join("")}</div>`:""}
+  const src=r=>String(r["How it was obtained"]).replace("AnnualBuildingUtilityPerformanceSummary › End Uses","EnergyPlus annual summary, end uses");
+  const nFix=p.summary.FAIL||0, nAs=p.assumed.length, nSo=so.filter(i=>i.needs_attention&&!i.decision).length, left=[nFix,nAs,nSo].filter(Boolean).length;
+  const gate=(n,c,word,sub,attr)=>`<button class="gate ${n?c:"ok"}" ${attr}><b>${n||`<svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`}</b><span>${n?word:"nothing "+word}</span><small>${sub}</small></button>`;
+  const [h0,h1,h2]=hero, top=h1&&h2?Math.max(h1.Value,h2.Value)||1:1;
+  const bar=(r,c)=>`<div class="cb ${c}"><span>${esc(r.Figure.replace(/ energy cost| site energy/,""))}</span><i><u style="width:${(100*r.Value/top).toFixed(1)}%"></u></i><b>${fmt(r.Value,0)} <small>${esc(r.Unit)}</small></b></div>`;
+  return `<div class="sheetwrap"><div class="sheet"><h1 style="max-width:none">${left?["One thing","Two things","Three things"][left-1]+" before you export":"Ready to export"}</h1>
+  ${h0?`<div class="subhero"><div class="big"><b>${fmt(h0.Value,h0.Unit==="%"?1:0)}<small>${esc(h0.Unit)}</small></b><span>${esc(h0.Figure)}</span></div>
+   ${h1&&h2?`<div class="cbs">${bar(h1,"base")}${bar(h2,"prop")}<em>${fmt(Math.abs(h1.Value-h2.Value),0)} ${esc(h1.Unit)} ${h2.Value<=h1.Value?"less":"more"} a year · ${esc(src(h1))}</em></div>`:""}</div>`:""}
+  <div class="gates ${left?"":"ready"}">${gate(nFix,"fix","to fix","a reviewer would send these back",'data-go="diag"')}<i></i>${gate(nAs,"open","to confirm","project values still assumed",'data-go="facts"')}<i></i>${gate(nSo,"open","to sign off","marked items need your decision",'data-scroll="so"')}<i></i><button class="gate end" data-press="exp"><b><svg viewBox="0 0 24 24" width="26" height="26"><path d="M7 3h7l4 4v14H7zM14 3v4h4M9.5 12h6M9.5 15h6M9.5 18h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>Export package</span><small>workbook and report</small></button></div>
+  ${k.flags.filter(f=>!/FAIL/.test(f)).map(f=>`<div class="flagl">${esc(f)}</div>`).join("")}
+  ${nAs?`<div class="flagl open"><span>Still assumed</span>${p.assumed.map(a=>`<button class="chipb" data-go="facts">${esc((FACT[a.key]||[a.key])[0])} <b>${esc(a.value)}</b></button>`).join("")}</div>`:""}
   ${calcMap()}
   <div class="two"><div><h2>Performance</h2><table>${perf}</table></div><div><h2>Energy by end use, MWh a year</h2>${chart(k.energy)}</div></div>
   <h2 id="so">Sign-off</h2><table>${rows}</table>
@@ -690,6 +720,7 @@ function bind(){
   $$(".f>button").forEach(h=>h.onclick=()=>{const id=h.parentElement.dataset.id; S.openF=S.openF===id?"":id; const y=$(".insp").scrollTop; render(); $(".insp").scrollTop=y;});
   $$("[data-sheet]").forEach(b=>b.onclick=()=>{S.sheet=b.dataset.sheet; const y=$(".sheetwrap")&&$(".sheetwrap").scrollTop; render(); if($(".sheetwrap")) $(".sheetwrap").scrollTop=y;});
   $$("[data-ff]").forEach(b=>b.onclick=()=>{S.ff=b.dataset.ff; render();});
+  $$("[data-press]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.press); if(t) t.click();});
   $$("[data-scroll]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.scroll); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});});
   $$("[data-ft]").forEach(b=>b.onclick=()=>{const box=b.closest(".more"); $$("[data-ft]",box).forEach(x=>x.classList.toggle("on",x===b)); $$("[data-ftp]",box).forEach(x=>x.hidden=x.dataset.ftp!==b.dataset.ft);});
   $$("[data-tool]").forEach(b=>b.onclick=()=>{const box=b.closest(".more"); $$("[data-tool]",box).forEach(x=>x.classList.toggle("on",x===b)); $$("[data-toolp]",box).forEach(x=>x.hidden=x.dataset.toolp!==b.dataset.tool);});

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.18
+
+- New check before simulation (PRE-SET, contributed by Mayank Rajput): when several model files are given, the timestep, run period, reporting tolerances, site and zone names are compared with the first file, and each difference is raised for review.
+- Its evidence lists, per file, what that file has and the other lacks.
+- Contributor agreement check: a signing comment with blank lines around it is now recognised.
+
 ## 0.3.17
 
 - The station rail is a row of buttons, with the current one filled, so it is plain that each can be opened.

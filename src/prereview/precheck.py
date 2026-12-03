@@ -132,6 +132,15 @@ def _settings(idf, cls):
     return sorted(rows)
 
 
+def _only(rows, other, limit=30):
+    """The settings one file has and the other lacks, as one readable line."""
+    extra = [r for r in rows if r not in other]
+    if not extra:
+        return "nothing the other file lacks"
+    text = "; ".join(", ".join(r) for r in extra[:limit])
+    return text + (f"; and {len(extra) - limit} more" if len(extra) > limit else "")
+
+
 def _compare_set(models):
     findings = []
     if len(models) < 2:
@@ -147,7 +156,10 @@ def _compare_set(models):
                          f"{cls} differs between {reference_path} and {path}.", objects=[cls],
                          fixes=[f"Compare {cls} in these inputs before running the simulations."])
             finding.model = os.path.basename(path)
-            finding.evidence = [{"File": str(reference_path), cls: expected}, {"File": str(path), cls: actual}]
+            finding.evidence = [
+                {"File": os.path.basename(str(reference_path)), "Only in this file": _only(expected, actual)},
+                {"File": os.path.basename(str(path)), "Only in this file": _only(actual, expected)},
+            ]
             findings.append(finding)
     return findings
 

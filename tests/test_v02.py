@@ -174,6 +174,11 @@ def test_precheck_compares_the_set(tmp_path):
     assert all(f.status == REVIEW and "baseline.idf" in f.message and "proposed.idf" in f.message
                for f in findings)
     assert [f for f in precheck.check_files([first, second]) if f.rule_id == "PRE-SET"] == findings
+    # Evidence is plain text a table can show: what each file has that the other lacks.
+    zone = next(f for f in findings if f.objects[0] == "Zone")
+    assert zone.evidence == [{"File": "baseline.idf", "Only in this file": "b"},
+                             {"File": "proposed.idf", "Only in this file": "nothing the other file lacks"}]
+    assert all(isinstance(v, str) for f in findings for row in f.evidence for v in row.values())
 
 
 def test_fix_writes_new_file_and_lists_changes(tmp_path):

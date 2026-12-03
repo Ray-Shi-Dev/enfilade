@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.16
+
+- More scenes drawn as interfaces: a PDF being read, the facts form, the project table writing the model file, and the diagnosis window itself.
+
 ## 0.3.15
 
 - Fixed: exporting the package from the interface could fail with no message, because results opened while reviewing were read again from another thread. This was the cause of the intermittent test failure.

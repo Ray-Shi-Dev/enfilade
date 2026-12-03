@@ -114,3 +114,92 @@ def test_server_is_local_only_and_needs_the_token(tmp_path):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+# ----------------------------------------------------------------------------- threads and errors
+def _client(tmp_path):
+    p = run(tmp_path, "proposed", role="proposed", lpd_w=700.0, elec_gj=(80.0, 50.0))
+    b = run(tmp_path, "B000")
+    srv, url = server.start(server.Session())
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base, token = url.split("/?t=")
+
+    def call(path, data=None, raw=False):
+        req = urllib.request.Request(base + path, json.dumps(data).encode() if data is not None else None, {"X-Token": token})
+        try:
+            body = urllib.request.urlopen(req).read()
+            return body if raw else json.loads(body)
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read() or b"{}")
+    call("/api/runs", {"proposed": p.path, "baselines": [b.path]})
+    return srv, call
+
+
+def test_review_payload_export_download_from_different_threads_100_times(tmp_path):
+    """The server answers every request on a new thread. A result opened by one request is read by the
+    next ones, so each step here runs on a thread of its own, and several rounds overlap."""
+    srv, call = _client(tmp_path)
+    errors = []
+
+    def step(fn):
+        box = []
+        t = threading.Thread(target=lambda: box.append(fn()))
+        t.start(); t.join()
+        return box[0]
+
+    def one_round(i):
+        try:
+            if i % 10 == 0:                                   # a fresh review now and then replaces the open results
+                assert step(lambda: call("/api/review", {}))["summary"]["PASS"] > 0
+            assert step(lambda: call("/api/payload"))["findings"]
+            assert len(step(lambda: call("/api/export", {}))["files"]) == 4
+            assert step(lambda: call("/api/download?file=submittal.xlsx", raw=True))[:2] == b"PK"
+        except Exception as exc:                              # noqa: BLE001 - collected and reported below
+            errors.append(f"round {i}: {exc!r}")
+    try:
+        step(lambda: call("/api/review", {}))
+        for start in range(0, 100, 4):                        # four rounds at a time, 100 in all
+            threads = [threading.Thread(target=one_round, args=(i,)) for i in range(start, start + 4)]
+            [t.start() for t in threads]
+            [t.join() for t in threads]
+        assert not errors, errors[:3]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_an_unforeseen_error_gets_a_clear_reply_and_a_local_log(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path)); monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    srv, call = _client(tmp_path)
+
+    def broken(*a, **k):
+        raise RuntimeError("disk on fire")
+    try:
+        call("/api/review", {})
+        monkeypatch.setattr(server.package, "to_xlsx", broken)
+        for path, data in (("/api/export", {}), ("/api/download?file=submittal.xlsx", None)):
+            code, body = call(path, data)                    # POST and GET both answer instead of dropping the line
+            assert code == 500 and body["unexpected"] and "RuntimeError: disk on fire" in body["error"]
+            log = open(body["log"], encoding="utf-8").read()
+            assert "Traceback" in log and "disk on fire" in log and str(tmp_path) in body["log"]
+        assert call("/api/fact", {"value": 1}) == (400, {"error": "The request is missing 'key'."})
+        assert call("/api/state")["version"]                 # and the server is still alive
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_climate_zones_follow_the_edition():
+    from enfilade.ui.project import climate_zones
+    z10, z16 = climate_zones("2010"), climate_zones("2016")
+    assert z10[0] == "1A" and "0A" not in z10 and z16[:2] == ["0A", "0B"] and climate_zones("2019") == z16
+    assert z16[-2:] == ["7", "8"] and "6C" not in z16 and "5C" in z16 and len(z10) == 17
+    p = ProjectFile()
+    p.set_fact("climate_zone", "7a")                               # an older file's "7A" is zone 7
+    assert p.value("climate_zone") == "7"
+    with pytest.raises(ValueError, match="zone 0 starts with the 2016 edition"):
+        p.set_fact("climate_zone", "0A")                           # no edition set: 2010
+    p.set_fact("edition", "2016"); p.set_fact("climate_zone", "0A")
+    with pytest.raises(ValueError, match="Change the climate zone first"):
+        p.set_fact("edition", "2010")
+    assert server.Session(p).state()["fact_defs"]["climate_zone"]["choices"] == z16

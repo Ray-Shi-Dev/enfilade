@@ -14,7 +14,10 @@ import os
 import pkgutil
 import secrets
 import string
+import tempfile
 import threading
+import time
+import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional
@@ -23,7 +26,7 @@ from urllib.parse import parse_qs, urlparse
 from .. import __version__, api, package
 from ..rules.base import FAIL, REVIEW, Context, Finding
 from . import geometry, strings
-from .project import FACTS, STATES, ProjectFile
+from .project import FACTS, STATES, ProjectFile, climate_zones
 
 PROJECT_FILE = "project.prj.json"
 
@@ -43,6 +46,7 @@ class Session:
         from ..rulesets import get_pack
         p = self.project
         defs = {k: dict(v) for k, v in FACTS.items()}
+        defs["climate_zone"]["choices"] = climate_zones(p.value("edition", "2010"))
         try:
             defs["lighting_building_type"]["choices"] = sorted(
                 get_pack(p.value("edition", "2010")).param("lpd_building", {}))
@@ -190,6 +194,44 @@ class Session:
         return {"folder": out, "files": ["submittal.xlsx", "submittal.html", "review.html", "signoff.json"]}
 
 
+
+def log_path() -> str:
+    """Where unexpected errors are written: a file on this computer, never sent anywhere."""
+    for folder in (os.path.join(os.path.expanduser("~"), ".enfilade"), tempfile.gettempdir()):
+        try:
+            os.makedirs(folder, exist_ok=True)
+            path = os.path.join(folder, "enfilade.log")
+            with open(path, "a", encoding="utf-8"):
+                pass
+            return path
+        except OSError:
+            continue
+    return ""
+
+
+def log_error(where: str, exc: BaseException) -> str:
+    """Append the full error to the local log and return the log's path ("" when nothing could be written)."""
+    path = log_path()
+    if path:
+        try:
+            if os.path.getsize(path) > 2_000_000:          # keep the file small: start again
+                open(path, "w", encoding="utf-8").close()
+            with open(path, "a", encoding="utf-8") as fh:
+                fh.write(f"\n--- {time.strftime('%Y-%m-%d %H:%M:%S')} enfilade {__version__} {where}\n")
+                fh.write("".join(traceback.format_exception(type(exc), exc, exc.__traceback__)))
+        except OSError:
+            return ""
+    return path
+
+
+def unexpected(where: str, exc: BaseException) -> Dict[str, Any]:
+    """The reply for an error the program did not foresee: what happened, in plain words, and where the details are."""
+    path = log_error(where, exc)
+    text = f"Something went wrong inside enfilade while handling {where}: {type(exc).__name__}: {exc}."
+    text += f" The details are in {path} on this computer; nothing was sent anywhere." if path else ""
+    return {"error": text, "unexpected": True, "log": path}
+
+
 def _north(model) -> float:
     """Degrees the model is turned clockwise from true north (the Building object's North Axis)."""
     try:
@@ -300,6 +342,10 @@ def make_handler(session: Session, token: str):
                                               {"Content-Disposition": f'attachment; filename="{name}"'})
             except ValueError as exc:
                 return self._json({"error": str(exc)}, 400)
+            except (BrokenPipeError, ConnectionError):       # the browser went away; nothing to answer
+                return None
+            except Exception as exc:                          # never drop the connection without a reply
+                return self._json(unexpected(url.path, exc), 500)
             self._json({"error": "not found"}, 404)
 
         def do_POST(self):
@@ -324,8 +370,14 @@ def make_handler(session: Session, token: str):
                     return self._json({"error": "not found"}, 404)
                 with session.lock:
                     return self._json(routes[url.path](d))
-            except (ValueError, KeyError, json.JSONDecodeError) as exc:
+            except (ValueError, json.JSONDecodeError) as exc:
                 return self._json({"error": str(exc)}, 400)
+            except KeyError as exc:
+                return self._json({"error": f"The request is missing {exc}."}, 400)
+            except (BrokenPipeError, ConnectionError):
+                return None
+            except Exception as exc:
+                return self._json(unexpected(url.path, exc), 500)
 
     return Handler
 

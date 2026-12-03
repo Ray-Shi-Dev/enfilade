@@ -1,16 +1,20 @@
 # enfilade
 
-**The whole life of a LEED / ASHRAE 90.1 Appendix G energy model, in one tool.** The aim is one path
-from the first drawing to the reply to the last review comment: the program drafts each step, shows
-where every number came from, and you approve. Nothing enters a model or a document without a source.
+**The program drafts, you approve.** enfilade is a tool for LEED / ASHRAE 90.1 Appendix G energy models.
+Today it drafts three things from finished EnergyPlus runs: the findings a reviewer would raise, a
+corrected baseline file where the standard leaves one answer, and the figures to submit, each with its
+source. You confirm the project values and sign off. Nothing enters a document without a source.
+
+The aim is the same way of working for the whole life of a model, from the first drawing to the reply to
+the last review comment. That part is planned, and everything planned is marked as planned.
 
 The name is an architect's word. An enfilade is a row of rooms whose doors line up, so that from the
 first room you can see through to the last. Here the rooms are the nine stations of a model's life.
 
 It is built in the open, one station at a time. Nine stations make the path: drawings, project facts,
 model, baseline, results, diagnosis, options, submittal, comments. **Six of them have working parts
-today** (project facts, model, baseline, results, diagnosis, submittal), covering 20 of the 43 things
-the path guards against. Drawings, options and comments are planned ([docs/PLAN.md](docs/PLAN.md)).
+today** (project facts, model, baseline, results, diagnosis, submittal): of the 43 things the path
+guards against, 19 work today and 1 works in part. Drawings, options and comments are planned ([docs/PLAN.md](docs/PLAN.md)).
 
 What it does today, starting from finished EnergyPlus runs (the proposed run and the baseline runs):
 

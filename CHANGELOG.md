@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- **Export no longer fails at random.** The interface answers each request on a new thread, and results opened by one request are read by the next. Access is serialised by the session lock and the read-only connection may be used from any thread. A test runs review, payload, export and download on separate threads 100 times, four rounds at a time, and fails without the fix.
+- **An unforeseen error no longer drops the connection.** The interface gets a plain message naming what went wrong, and the full details are appended to `enfilade.log` in `.enfilade` in your home folder (the temporary folder if that cannot be written). Nothing is sent anywhere.
+- **Windows launcher.** Every Python it finds is asked for its version before it is used, so the placeholder that only opens the Microsoft Store is passed over and a Python older than 3.9 is refused. It then looks in the Ladybug Tools and Rhino 8 folders and the usual install folders, and explains in English and Chinese what to do when none is found. The macOS/Linux launcher checks the version the same way. Not yet tried on a Windows machine.
+- **Climate zones follow the edition.** 90.1-2010 offers zones 1 to 8 (Tables 5.5-1 to 5.5-8); zone 0 appears from the 2016 edition (Table 5.5-0). Zones 7 and 8 have no letter; "7A" in an older project file is read as 7.
+- **Claims match what is built.** The whole-path page marks "systems not selected yet" as working in part (project-wide values only), says the one-project-file idea is partly built, and says the program needs Python 3.9 or later. Titles read "the program drafts, you approve" and describe only what works today.
+
 ## 0.4.0
 
 - **The project is now named enfilade** (it was eplus-prereview). An enfilade is a row of rooms whose doors line up, so that from the first you can see through to the last: the nine stations of a model's life. The old name described one step, checking before review; the project covers the whole path.

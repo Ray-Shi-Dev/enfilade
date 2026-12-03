@@ -27,6 +27,18 @@ SCHEMA = 1
 STATES = ("confirmed", "assumed", "to_confirm")
 
 # key -> (kind, choices). The interface builds its form from this.
+def climate_zones(edition: str = "2010") -> List[str]:
+    """The climate zones an edition of 90.1 knows, as its envelope tables name them.
+
+    90.1-2010 Section 5.5.1 refers to Tables 5.5-1 through 5.5-8: zones 1 to 8, no zone 0.
+    90.1-2016 and 2019 add Table 5.5-0, "Climate Zone 0 (A,B)". In every edition zones 1 and 2 come as
+    A and B, zones 3 to 5 as A, B and C, zone 6 as A and B, and zones 7 and 8 have no letter.
+    """
+    letters = {0: "AB", 1: "AB", 2: "AB", 3: "ABC", 4: "ABC", 5: "ABC", 6: "AB", 7: "", 8: ""}
+    first = 1 if str(edition) == "2010" else 0
+    return [f"{n}{l}" for n in range(first, 9) for l in (letters[n] or [""])]
+
+
 FACTS: Dict[str, Dict[str, Any]] = {
     "name": {"kind": "text"},
     "edition": {"kind": "choice", "choices": ["2010", "2016", "2019"]},
@@ -34,8 +46,7 @@ FACTS: Dict[str, Dict[str, Any]] = {
                                                     "hospital", "heated_only_storage"]},
     "floors_above_grade": {"kind": "int"},
     "heating_source": {"kind": "choice", "choices": ["fossil", "electric"]},
-    "climate_zone": {"kind": "choice", "choices": [f"{n}{l}" for n in range(0, 9) for l in "ABC"
-                                                   if not (n in (7, 8) and l != "A") and not (n == 0 and l == "C")]},
+    "climate_zone": {"kind": "choice", "choices": []},              # filled per edition, see climate_zones()
     "lighting_building_type": {"kind": "choice", "choices": []},   # filled from the rule pack
     "bpf": {"kind": "float"},
     "currency": {"kind": "text"},
@@ -80,6 +91,19 @@ class ProjectFile:
             value = float(value)
         else:
             value = str(value)
+        if key == "climate_zone" and value is not None:
+            value = value.strip().upper()
+            if value[:1] in ("7", "8"):
+                value = value[:1]                       # zones 7 and 8 are not divided; "7A" in an older file is zone 7
+        if key in ("climate_zone", "edition") and value is not None:
+            edition = value if key == "edition" else self.value("edition", "2010")
+            zone = value if key == "climate_zone" else self.value("climate_zone")
+            if zone and zone not in climate_zones(edition):
+                why = ("it has zones 1 to 8 only (Tables 5.5-1 to 5.5-8); zone 0 starts with the 2016 edition"
+                       if str(zone).startswith("0") and str(edition) == "2010" else
+                       "its zones are " + ", ".join(climate_zones(edition)))
+                raise ValueError(f"Climate zone {zone} does not exist in ASHRAE 90.1-{edition}: {why}. "
+                                 + ("Change the climate zone first." if key == "edition" else ""))
         source = (source or "").strip()
         if state == "confirmed" and not source:
             raise ValueError("A value can only be confirmed with a source (drawing, sheet, clause or calculation).")

@@ -111,6 +111,10 @@ def check_idf(idf: Idf, label: str = "") -> List[Finding]:
     return out
 
 
+# Tariff objects: what a kilowatt-hour costs. Compared across the set because of G2.1.
+RATE_CLASSES = ("UtilityCost:Tariff", "UtilityCost:Charge:Simple", "UtilityCost:Charge:Block")
+
+
 def _settings(idf, cls):
     """Return comparable settings in a stable order."""
     rows = []
@@ -146,15 +150,24 @@ def _compare_set(models):
     if len(models) < 2:
         return findings
     reference_path, reference = models[0]
-    for cls in ("Timestep", "RunPeriod", "OutputControl:ReportingTolerances", "Site:Location", "Zone"):
+    for cls in ("Timestep", "RunPeriod", "OutputControl:ReportingTolerances", "Site:Location", "Zone") + RATE_CLASSES:
         expected = _settings(reference, cls)
         for path, idf in models[1:]:
             actual = _settings(idf, cls)
             if actual == expected:
                 continue
-            finding = _f("PRE-SET", "Model set consistency", REVIEW,
-                         f"{cls} differs between {reference_path} and {path}.", objects=[cls],
-                         fixes=[f"Compare {cls} in these inputs before running the simulations."])
+            if cls in RATE_CLASSES:
+                # Appendix G, G2.1: proposed and baseline are calculated with the same energy rates.
+                finding = _f("PRE-SET", "Model set consistency", REVIEW,
+                             f"Energy rates ({cls}) differ between {reference_path} and {path}. Proposed and "
+                             f"baseline must be priced with the same rates.",
+                             clause="Appendix G, G2.1 — the same energy rates for proposed and baseline",
+                             objects=[cls], fixes=["Copy the tariff objects from one input to the other so both "
+                                                   "runs are priced identically, then run again."])
+            else:
+                finding = _f("PRE-SET", "Model set consistency", REVIEW,
+                             f"{cls} differs between {reference_path} and {path}.", objects=[cls],
+                             fixes=[f"Compare {cls} in these inputs before running the simulations."])
             finding.model = os.path.basename(path)
             finding.evidence = [
                 {"File": os.path.basename(str(reference_path)), "Only in this file": _only(expected, actual)},

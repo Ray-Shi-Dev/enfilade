@@ -315,3 +315,16 @@ def test_baseline_window_ratio_from_the_building_type_table(tmp_path):
     bad = wwr("c", 40.0, wwr_building_type=office)                                          # 40% is the rule for unlisted types
     assert [f.status for f in bad] == [FAIL] and "31%" in bad[0].message
     assert [f.status for f in wwr("d", 40.0, wwr_building_type="not listed in the table")] == [PASS]
+
+
+def test_precheck_flags_different_energy_rates(tmp_path):
+    """Dictated pain point: the tariff is set by hand in each model. G2.1 asks for the same rates in both."""
+    base = "Timestep,4;\nRunPeriod,Year,1,1,,12,31;\nZone,A;\nUtilityCost:Tariff,T,Electricity:Facility,kWh;\n"
+    first, second, third = (tmp_path / n for n in ("proposed.idf", "baseline.idf", "same.idf"))
+    first.write_text(base + "UtilityCost:Charge:Simple,E,T,totalEnergy,Annual,EnergyCharges,3.1;\n")
+    second.write_text(base + "UtilityCost:Charge:Simple,E,T,totalEnergy,Annual,EnergyCharges,2.8;\n")
+    third.write_text(first.read_text())
+    found = [f for f in precheck.check_set([first, second]) if f.rule_id == "PRE-SET"]
+    assert len(found) == 1 and "G2.1" in found[0].clause and found[0].objects == ["UtilityCost:Charge:Simple"]
+    assert "3.1" in found[0].evidence[0]["Only in this file"] and "2.8" in found[0].evidence[1]["Only in this file"]
+    assert not [f for f in precheck.check_set([first, third]) if f.rule_id == "PRE-SET"]

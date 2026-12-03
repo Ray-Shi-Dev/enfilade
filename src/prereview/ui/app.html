@@ -33,7 +33,7 @@ h1,h2,h3,h4,p{margin:0;font-weight:inherit}
 .turn{font-size:12.5px;color:var(--ink2);background:color-mix(in srgb,var(--paper) 84%,transparent);padding:5px 9px;border:1px solid var(--hair);border-radius:2px}
 .dim{color:var(--ink2)} .faint{color:var(--ink3)}
 /* ---- frame ---- */
-.frame{display:grid;grid-template-rows:56px 1fr;height:100%}
+.frame{display:grid;grid-template-rows:56px auto 1fr;height:100%}
 .top{display:flex;align-items:center;gap:20px;padding:0 20px;border-bottom:1px solid var(--hair);min-width:0}
 .logo{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;letter-spacing:-.01em;flex:none}
 .pname{color:var(--ink2);padding-left:20px;border-left:1px solid var(--hair);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;flex:none}
@@ -156,6 +156,40 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .stn li{position:relative;padding:0 0 11px 13px;font-size:12.5px;line-height:1.4;color:var(--ink2)}
 .stn li:before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%;border:1px dotted var(--ink3)}
 .more p.first{color:var(--ink);font-weight:550}
+/* the finding, short: headline, picture, one tab at a time */
+.cause{margin:12px 0 2px;display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;font-size:12px;color:var(--ink2)}
+.cause i{height:8px;background:var(--ink3);opacity:.5;border-radius:1px} .cause i.hot{background:var(--fix);opacity:1}
+.cause b{color:var(--ink);font-weight:600;text-align:right;font-size:12.5px}
+.cause em{grid-column:1/-1;font-style:normal;color:var(--ink3);font-size:11.5px;margin-top:2px}
+.ftabs{display:flex;gap:2px;margin:16px 0 10px;border:1px solid var(--hair);border-radius:2px;padding:2px;width:max-content;max-width:100%;flex-wrap:wrap}
+.ftabs button{border:0;background:none;padding:4px 9px;font-size:12.5px;color:var(--ink2);cursor:pointer;border-radius:2px;white-space:nowrap}
+.ftabs button.on{background:var(--ink);color:var(--paper)}
+.note.link{display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.note.link:hover{color:var(--ink)} .note.link i{width:7px;height:7px;border-radius:50%;background:var(--check);flex:none}
+/* shows that the model is live, until it is touched */
+.hint{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 12px 6px 9px;border:1px solid var(--hair);border-radius:99px;background:color-mix(in srgb,var(--paper) 84%,transparent);backdrop-filter:blur(10px);font-size:12.5px;color:var(--ink);pointer-events:none;white-space:nowrap}
+.hint svg{animation:sway 1.8s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes nudge{0%{box-shadow:0 0 0 0 var(--check)}100%{box-shadow:0 0 0 14px transparent}}
+.nudge{animation:nudge .8s ease-out 3;border-radius:2px}
+/* the guide on the public demonstration */
+.tour{display:flex;align-items:center;gap:6px 18px;padding:8px 20px;border-bottom:1px solid var(--hair);background:var(--wash);font-size:13px;flex-wrap:wrap}
+.tour>b{font-weight:650;margin-right:2px}
+.tour button{display:flex;align-items:center;gap:7px;border:0;background:none;padding:3px 0;cursor:pointer;color:var(--ink2);font-size:13px}
+.tour button:hover{color:var(--ink)}
+.tour button i{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--ink3);font-style:normal;font-size:10.5px;font-weight:650;color:var(--ink2)}
+.tour button.done{color:var(--ink3)} .tour button.done i{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.tour button.next{color:var(--ink);font-weight:600} .tour button.next i{border-color:var(--check);color:var(--check)}
+.tour span{margin-left:auto;color:var(--ink3);font-size:12.5px}
+/* a planned station: drafted for you, approved by you */
+.loop{display:grid;grid-template-columns:repeat(3,1fr);margin-top:34px;border:1px solid var(--hair)}
+.loop>div{padding:18px 20px 20px;position:relative} .loop>div+div{border-left:1px solid var(--hair)}
+.loop small{display:block;font-size:11.5px;color:var(--ink3)} .loop b{display:block;font-size:16px;font-weight:650;margin-top:8px} .loop span{display:block;color:var(--ink2);font-size:13px;margin-top:4px;line-height:1.45}
+.loop>div+div:before{content:"";position:absolute;left:-5px;top:26px;width:8px;height:8px;border-top:1px solid var(--ink3);border-right:1px solid var(--ink3);transform:rotate(45deg);background:var(--paper)}
+.plan{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--hair)}
+.plan li{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:13.5px}
+.plan li em{font-style:normal;color:var(--ink3)}
+.tagp{display:inline-block;font-size:11.5px;color:var(--ink3);border:1px dotted var(--ink3);border-radius:99px;padding:2px 9px;margin-bottom:14px}
 .more p.then{margin-top:8px}
 .stn li em{display:block;font-style:normal;font-size:11.5px;color:var(--ink3);margin-bottom:1px}
 .stn li.y{color:var(--ink)} .stn li.y:before{background:var(--ok);border:1px solid var(--ok)}
@@ -178,7 +212,7 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 @media (max-width:1420px){.pname{display:none}}
 /* ---- tablets and narrow windows ---- */
 @media (max-width:1500px){
- .frame{grid-template-rows:auto 1fr}
+ .frame{grid-template-rows:auto auto 1fr}
  .top{flex-wrap:wrap;gap:0 14px;padding:0}
  .logo{height:52px;padding-left:18px} .tools{height:52px;padding-right:18px;margin-left:auto}
  .rail{order:5;flex:0 0 100%;height:42px;border-top:1px solid var(--hair);justify-content:space-between;padding:0 8px;overflow-x:auto;scrollbar-width:none}
@@ -209,7 +243,8 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
  .sheetwrap{height:auto;overflow:visible}
  .two{grid-template-columns:1fr} .r.fact,.r.run{grid-template-columns:1fr}
 }
-@media (max-width:620px){.table{grid-template-columns:1fr} .hud.br{grid-column:1;grid-row:3;padding-top:0} .hud.br .panel{width:100%} .by{display:none} .flow{grid-template-columns:1fr 1fr}}
+.loop{}
+@media (max-width:620px){.loop{grid-template-columns:1fr} .loop>div+div{border-left:0;border-top:1px solid var(--hair)} .loop>div+div:before{display:none} .plan li{grid-template-columns:1fr;gap:2px} .hint{top:104px}.table{grid-template-columns:1fr} .hud.br{grid-column:1;grid-row:3;padding-top:0} .hud.br .panel{width:100%} .by{display:none} .flow{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -221,6 +256,7 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
     <div class="tools"><button class="btn" id="map" style="padding:6px 12px">Whole path</button><span class="local" title="Served from this computer to this computer. Nothing is uploaded."><i></i>Local only</span>
       <button class="icon" id="theme" title="Light or dark" aria-label="Switch theme"><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg></button></div>
   </div>
+  <div id="tour"></div>
   <div id="main" style="min-height:0"></div>
 </div>
 <div class="modal" id="modal"><div class="dlg">
@@ -278,7 +314,7 @@ function vMap(){
   <div class="spine"><b>One project file underneath</b><span>Values, sources, states and drawing revisions live in one place. Models and documents are produced from it, so a change recomputes only what depends on it, and every figure traces back to where it came from.</span><span>Runs on your computer. One file, nothing installed.</span></div>
   </div></div>`;}
 const STATE={confirmed:"Confirmed",assumed:"Assumed",to_confirm:"To confirm"};
-let S={rot:0,step:"sim",state:null,pay:null,zone:null,model:null,view:{yaw:-0.62,pitch:1.0},roof:false,busy:false,passed:false,openF:null,exported:null,heat:1};
+let S={did:{},touched:false,rot:0,step:"sim",state:null,pay:null,zone:null,model:null,view:{yaw:-0.62,pitch:1.0},roof:false,busy:false,passed:false,openF:null,exported:null,heat:1};
 /* ---------- frame ---------- */
 function stepState(id){
   const st=S.state,p=S.pay; if(!st) return ["",0];
@@ -295,7 +331,16 @@ function frame(){
   $$("#rail .st").forEach(b=>b.onclick=()=>go(b.dataset.step));
   $("#pname").textContent=S.state?.facts?.name?.value||"";
 }
-function go(step){S.step=step; render();}
+function go(step){S.step=step; if(step==="map") did("path"); render();}
+/* the guide on the public demonstration, and the slow turn that shows the model is live */
+const TOUR=[["turn","Turn the building",".hint, #cv"],["room","Pick a room",".zl"],["base","Compare a baseline",".hud.tl .seg"],["path","See the whole path","#map"]];
+function did(k){ if(!DEMO||S.did[k]) return; S.did[k]=1; tour(); }
+function touch(){ if(S.touched) return; S.touched=true; const h=$("#hint"); if(h) h.remove(); }
+function tour(){ const el=$("#tour"); if(!DEMO){el.innerHTML=""; return;} const nx=TOUR.find(t=>!S.did[t[0]]), n=TOUR.filter(t=>S.did[t[0]]).length;
+  el.innerHTML=`<div class="tour"><b>${nx?"This is the program, live. Try it":"That is the program"}</b>${TOUR.map((t,i)=>`<button data-tour="${t[0]}" class="${S.did[t[0]]?"done":nx&&nx[0]===t[0]?"next":""}"><i>${S.did[t[0]]?"✓":i+1}</i>${t[1]}</button>`).join("")}<span>${n} of ${TOUR.length}</span></div>`;
+  $$("[data-tour]",el).forEach(b=>b.onclick=()=>{const t=TOUR.find(x=>x[0]===b.dataset.tour); if(S.step!=="diag"&&t[0]!=="path"){S.step="diag"; render();}
+    const tg=$(t[2].split(", ").find(q=>$(q))||"#cv"); if(tg){tg.classList.remove("nudge"); void tg.offsetWidth; tg.classList.add("nudge"); setTimeout(()=>tg.classList.remove("nudge"),2600);} }); }
+(function idle(){ if(S.step==="diag"&&S.pay&&!S.touched&&$("#cv")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!new URLSearchParams(location.search).get("still")){S.view.yaw+=.0022; draw();} requestAnimationFrame(idle); })();
 function nextAction(){
   const st=S.state,p=S.pay;
   if(!st.runs.proposed) return ["sim","Choose results"];
@@ -305,8 +350,11 @@ function nextAction(){
 }
 function footer(){const n=nextAction(); return n&&n[0]!==S.step?`<div class="foot"><button class="btn go" data-go="${n[0]}">${n[1]}</button></div>`:"";}
 function render(){
-  frame(); const m=$("#main"), id=S.step;
-  if(LATER[id]) m.innerHTML=`<div class="sheetwrap"><div class="sheet"><h1>${esc(LATER[id][0])}</h1><p class="later-note">${esc(LATER[id][1])}</p><p class="lead" style="font-size:14px">This step is planned and not built yet. It is on the line so the whole path is visible. <a href="#" data-step="map" class="stn" style="display:inline;color:inherit;padding:0">See everything on the path.</a></p>${footer()}</div></div>`;
+  frame(); tour(); const m=$("#main"), id=S.step;
+  if(LATER[id]){const st=MAP.find(x=>x[0]===id)||[id,"","",[]];
+   m.innerHTML=`<div class="sheetwrap"><div class="sheet"><span class="tagp">Planned, not built yet</span><h1>${esc(LATER[id][0])}</h1><p class="lead">${esc(LATER[id][1])}</p>
+   <div class="loop"><div><small>First</small><b>prereview drafts it</b><span>From the project file and the drawings, not from a blank page.</span></div><div><small>Then</small><b>It shows what it did</b><span>Every value with its source, every change against the version before.</span></div><div><small>Last</small><b>You approve or decline</b><span>Nothing is changed without your decision, and declining needs a reason.</span></div></div>
+   <ul class="plan">${st[3].map(([r,q,t])=>`<li><em>${q}</em><span>${t}</span></li>`).join("")}</ul>${footer()}</div></div>`;}
   else if(id==="map") m.innerHTML=vMap();
   else if(id==="sim") m.innerHTML=vRuns();
   else if(id==="facts") m.innerHTML=vFacts();
@@ -338,13 +386,17 @@ function spin(){const to=northOf(S.model); cancelAnimationFrame(spin.id); const 
 const order={FAIL:0,REVIEW:1,INFO:2,SKIPPED:3,PASS:4};
 function finding(f){
   const tools=Object.keys(f.where||{}), open=S.openF===f.id;
+  const ps=String(f.message).split(/ — |(?=Main contributor:)/).map(x=>x.trim()).filter(Boolean);
+  const cap=/is ([\d,.]+) W, (\d+)% of its design size \(([\d,.]+)\)/.exec(f.message), who=/“([^”]+)”/.exec(f.message);
+  const pic=cap?`<div class="cause"><span>Design size</span><i style="width:100%"></i><b>${cap[3]} W</b><span>Entered</span><i class="hot" style="width:${Math.min(100,+cap[2])}%"></i><b>${cap[1]} W</b>${who?`<em>${esc(who[1])}</em>`:""}</div>`:"";
+  const tabs=[["next","Next step",f.fixes.length?`<ul>${f.fixes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""],
+   ["where","Where",tools.length?`<div class="tabs">${tools.map((k,i)=>`<button class="${i?"":"on"}" data-tool="${esc(k)}">${esc(k)}</button>`).join("")}</div>${tools.map((k,i)=>`<p data-toolp="${esc(k)}" ${i?"hidden":""}>${esc(f.where[k])}</p>`).join("")}`:""],
+   ["why","Why",f.why_en?`<p>${esc(f.why_en)}</p>`:""],
+   ["ev","Evidence",(pic&&ps.length>2?`<p style="margin-bottom:10px">${esc(ps.slice(2).join(" "))}</p>`:"")+(f.evidence.length?`<div class="ev">${tbl(f.evidence)}</div>`:"")],
+   ["on","Basis",f.clause?`<p class="dim">${esc(f.clause)}</p>`:""]].filter(t=>t[2]);
   return `<div class="f ${open?"open":""}" data-id="${f.id}"><button><i class="mk ${f.status}"></i><h3>${esc(f.title)}<span>${esc(f.model||"")}</span></h3><span class="code">${esc(f.rule_id)}</span></button>
-  <div class="more">${String(f.message).split(/ — |(?=Main contributor:)/).filter(x=>x.trim()).map((x,i)=>`<p class="${i?"then":"first"}">${esc(x.trim())}</p>`).join("")}
-   ${f.why_en?`<h4>Why it matters</h4><p>${esc(f.why_en)}</p>`:""}
-   ${f.fixes.length?`<h4>What to do</h4><ul>${f.fixes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-   ${tools.length?`<h4>Where to change it</h4><div class="tabs">${tools.map((k,i)=>`<button class="${i?"":"on"}" data-tool="${esc(k)}">${esc(k)}</button>`).join("")}</div>${tools.map((k,i)=>`<p data-toolp="${esc(k)}" ${i?"hidden":""}>${esc(f.where[k])}</p>`).join("")}`:""}
-   ${f.evidence.length?`<h4>Evidence</h4><div class="ev">${tbl(f.evidence)}</div>`:""}
-   ${f.clause?`<h4>Based on</h4><p class="dim">${esc(f.clause)}</p>`:""}
+  <div class="more"><p class="first">${esc((ps[0]||"").replace(/: time with.*$/,""))}</p>${ps[1]?`<p class="then">${esc(ps[1])}</p>`:""}${pic||ps.slice(2).map(x=>`<p class="then">${esc(x)}</p>`).join("")}
+   ${tabs.length?`<div class="ftabs">${tabs.map((t,i)=>`<button class="${i?"":"on"}" data-ft="${t[0]}">${t[1]}</button>`).join("")}</div>${tabs.map((t,i)=>`<div data-ftp="${t[0]}" ${i?"hidden":""}>${t[2]}</div>`).join("")}`:""}
   </div></div>`;}
 function tbl(rows){const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))]; return `<table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${rows.slice(0,60).map(r=>`<tr>${cols.map(c=>`<td>${esc(Array.isArray(r[c])?r[c][0]:r[c])}</td>`).join("")}</tr>`).join("")}</table>`;}
 function vDiag(){
@@ -362,9 +414,10 @@ function vDiag(){
    <div class="hud tr"><div class="seg"><button id="roof" class="${S.roof?"on":""}">Roof on</button></div></div>
    <div class="hud bl"><div class="panel read"><div class="dim" style="font-size:12.5px">${S.zone?esc(S.zone):"Worst zone, "+esc(worst[0])}</div><div class="big">${fmt(S.zone?zh[S.zone]||0:worst[1])}<small>hours outside setpoint</small></div><div class="scale">0<i></i>300 and over</div></div></div>
    <div class="hud br"><div class="panel zl">${zones.map(([z,h])=>{const c=heat(h); return `<button data-zone="${esc(z)}" class="${S.zone===z?"on":""}"><i class="sw" style="background:${c?rgb(mix(hex("--floor"),c,Math.min(1,.22+.78*h/300))):"var(--floor)"}"></i><span>${esc(z)}</span><span class="num">${fmt(h)}</span></button>`}).join("")}</div></div>
+   ${p.geometry.surfaces.length&&!S.touched?`<div class="hint" id="hint"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8V3.2a1.1 1.1 0 0 1 2.2 0V7m0-.6a1.1 1.1 0 0 1 2.2 0V7m0-.2a1.1 1.1 0 0 1 2.2 0v3.4c0 2.3-1.6 4-3.9 4-1.7 0-2.7-.7-3.6-2.1L2.9 9.400a1 1 0 0 1 1.700-1L5.500 9.600"/></svg>Drag to turn. Click a room.</div>`:""}
    ${p.geometry.surfaces.length?"":`<div class="wait" style="position:absolute;inset:0">No 3-D view: the input file (in.idf) is not in the results folder.</div>`}</div>
   <aside class="insp"><header><div class="verdict">${verdict}</div><div class="tally"><span><b>${s.FAIL}</b>to fix</span><span><b>${s.REVIEW}</b>to check</span><span><b>${s.PASS}</b>passed</span></div>
-   ${p.assumed.length?`<div class="note">Rests on values not yet confirmed: ${p.assumed.map(a=>`<u>${esc((FACT[a.key]||[a.key])[0].toLowerCase())} ${esc(a.value)}</u>`).join(", ")}.</div>`:""}
+   ${p.assumed.length?`<button class="note link" data-go="facts" title="${esc(p.assumed.map(a=>(FACT[a.key]||[a.key])[0]+" "+a.value).join(", "))}"><i></i>Rests on ${p.assumed.length} ${p.assumed.length>1?"values":"value"} not yet confirmed</button>`:""}
    ${p.pack_verified?"":`<div class="note">This edition's tables are not yet checked against its text, so table-based findings are shown as "to check".</div>`}</header>
    ${S.zone?`<div class="sub"><span>Only ${esc(S.zone)}</span><button class="btn quiet" id="allz" style="padding:2px 8px">Show all</button></div>`:""}
    ${act.map(finding).join("")||`<div class="sub">Nothing to fix${S.zone?" in this zone":""}.</div>`}
@@ -416,9 +469,9 @@ function draw(){
   const show=Object.entries(zh).filter(([z,h])=>h>=300||z===S.zone).slice(0,4);
   $("#tags").innerHTML=S.roof?"":show.filter(([z])=>cent[z]).map(([z,h])=>{const pts=cent[z], x=pts.reduce((t,p)=>t+p[0],0)/pts.length, y=pts.reduce((t,p)=>t+p[1],0)/pts.length;
     return `<div class="tagz" style="left:${x}px;top:${y}px"><div><b>${fmt(h)} hours</b><span>${esc(z)}</span></div><i></i></div>`}).join("");
-  cv.onpointerdown=e=>{cv._d=[e.clientX,e.clientY]; cv._m=false; cv.setPointerCapture(e.pointerId);};
-  cv.onpointermove=e=>{ if(!cv._d) return; const dx=e.clientX-cv._d[0],dy=e.clientY-cv._d[1]; if(Math.abs(dx)+Math.abs(dy)>2) cv._m=true; S.view.yaw+=dx*.008; S.view.pitch=Math.max(.35,Math.min(1.45,S.view.pitch+dy*.006)); cv._d=[e.clientX,e.clientY]; draw();};
-  cv.onpointerup=e=>{ if(cv._d&&!cv._m){const r=cv.getBoundingClientRect(), hit=pick(e.clientX-r.left,e.clientY-r.top); S.zone=hit&&S.zone!==hit.zone?hit.zone:null; S.openF=null; cv._d=null; render(); return;} cv._d=null;};
+  cv.onpointerdown=e=>{touch(); cv._d=[e.clientX,e.clientY]; cv._m=false; cv.setPointerCapture(e.pointerId);};
+  cv.onpointermove=e=>{ if(!cv._d) return; const dx=e.clientX-cv._d[0],dy=e.clientY-cv._d[1]; if(Math.abs(dx)+Math.abs(dy)>2){cv._m=true; did("turn");} S.view.yaw+=dx*.008; S.view.pitch=Math.max(.35,Math.min(1.45,S.view.pitch+dy*.006)); cv._d=[e.clientX,e.clientY]; draw();};
+  cv.onpointerup=e=>{ if(cv._d&&!cv._m){const r=cv.getBoundingClientRect(), hit=pick(e.clientX-r.left,e.clientY-r.top); if(hit) did("room"); S.zone=hit&&S.zone!==hit.zone?hit.zone:null; S.openF=null; cv._d=null; render(); return;} cv._d=null;};
 }
 function pick(x,y){for(let i=polys.length-1;i>=0;i--){const p=polys[i].pts; let ins=false; for(let a=0,b=p.length-1;a<p.length;b=a++){if((p[a][1]>y)!==(p[b][1]>y)&&x<(p[b][0]-p[a][0])*(y-p[a][1])/(p[b][1]-p[a][1])+p[a][0]) ins=!ins;} if(ins) return polys[i];} return null;}
 function heatIn(){ if(matchMedia("(prefers-reduced-motion: reduce)").matches||new URLSearchParams(location.search).get("still")){S.heat=1; return;} S.heat=0; const t0=performance.now(); cancelAnimationFrame(anim);
@@ -456,9 +509,10 @@ function bind(){
   $$("[data-pick]").forEach(b=>b.onclick=()=>openPicker(b.dataset.pick,+b.dataset.i));
   $$("[data-rm]").forEach(b=>b.onclick=()=>act(async()=>{const r=S.state.runs; r.baselines.splice(+b.dataset.rm,1); S.state=await api("/api/runs",r); S.pay=null; render();}));
   $$(".f>button").forEach(h=>h.onclick=()=>{const id=h.parentElement.dataset.id; S.openF=S.openF===id?"":id; const y=$(".insp").scrollTop; render(); $(".insp").scrollTop=y;});
+  $$("[data-ft]").forEach(b=>b.onclick=()=>{const box=b.closest(".more"); $$("[data-ft]",box).forEach(x=>x.classList.toggle("on",x===b)); $$("[data-ftp]",box).forEach(x=>x.hidden=x.dataset.ftp!==b.dataset.ft);});
   $$("[data-tool]").forEach(b=>b.onclick=()=>{const box=b.closest(".more"); $$("[data-tool]",box).forEach(x=>x.classList.toggle("on",x===b)); $$("[data-toolp]",box).forEach(x=>x.hidden=x.dataset.toolp!==b.dataset.tool);});
-  $$("[data-zone]").forEach(d=>d.onclick=()=>{S.zone=S.zone===d.dataset.zone?null:d.dataset.zone; S.openF=null; render();});
-  $$("[data-model]").forEach(d=>d.onclick=()=>{S.model=d.dataset.model; render(); spin();});
+  $$("[data-zone]").forEach(d=>d.onclick=()=>{touch(); did("room"); S.zone=S.zone===d.dataset.zone?null:d.dataset.zone; S.openF=null; render();});
+  $$("[data-model]").forEach(d=>d.onclick=()=>{touch(); did("base"); S.model=d.dataset.model; render(); spin();});
   const on=(id,fn)=>{const e=$(id); if(e) e.onclick=fn;};
   $$(".stn").forEach(d=>d.onclick=()=>go(d.dataset.step)); $("#map").onclick=()=>go(S.step==="map"?(S.back||"diag"):(S.back=S.step,"map")); $("#map").classList.toggle("go",S.step==="map");
   on("#run",runDiag); on("#allz",()=>{S.zone=null; S.openF=null; render();}); on("#tp",()=>{S.passed=!S.passed; render();}); on("#roof",()=>{S.roof=!S.roof; render();});

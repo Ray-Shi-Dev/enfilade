@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.7
+
+- Diagnosis reads at a glance: headline, a picture of the cause, and one tab of detail at a time.
+- The model turns slowly until it is touched, with a hint that it can be dragged and clicked.
+- Planned stations show how they will work: the program drafts, shows what it did, and the person approves or declines.
+
 ## 0.3.6
 
 - Whole path: each line now names what goes wrong and what the program does about it; 42 lines, 20 working.

@@ -113,3 +113,15 @@ saying where the number came from.
 - The text of 90.1-2016 and 2019 (to verify those rule packs).
 - A decision on paying for a code-signing certificate (only when a desktop executable is built).
 - Real, anonymised review comments, when colleagues are willing to share them.
+
+## Working principle: the program drafts, the person approves
+
+prereview is not a checker run at the end of work done by hand. At every station the intended order is:
+the program produces the draft (the model, the baselines, the figures, the reply), shows what it did and
+what changed against the version before, and the person approves or declines. A revision to a model is
+always a proposal written as a copy beside the original; nothing is overwritten and nothing is changed
+without a decision, and declining needs a reason.
+
+Where this stands: reading finished runs, diagnosis, the submittal figures and the corrected baseline
+file follow this order today. Generating the proposed model and the baselines, and writing a proposed
+revision of the proposed model for approval, are not built yet.

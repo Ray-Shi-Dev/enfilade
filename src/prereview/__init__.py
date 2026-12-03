@@ -6,4 +6,4 @@ Reads EnergyPlus outputs for a proposed model and its Appendix G baseline runs a
 reports what a LEED / ASHRAE 90.1 reviewer is likely to flag, with evidence and fixes.
 """
 
-__version__ = "0.3.6"
+__version__ = "0.3.7"

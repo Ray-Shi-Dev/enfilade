@@ -2,7 +2,8 @@
 
 The 35 problems this project exists to solve, and where each one stands. A row is **Verified** only when
 its criterion is met, checked by two independent means, and re-checked by someone who did not build it.
-Nothing here is marked Verified yet: 0.2 and 0.3 were built and tested by the same hands.
+Nothing here is marked Verified yet: 0.2 and 0.3 were built and tested by the same hands, and the
+persona walkthroughs of the interface have not been done by outside readers.
 
 | # | Pain point | Approach and feature | Done when | Test | Status |
 |---|---|---|---|---|---|

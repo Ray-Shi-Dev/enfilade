@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+The graphical interface, and the project file behind it.
+
+- `prereview ui`, or a double-click on the launcher: a local interface in English and Traditional
+  Chinese, light and dark, with the whole life cycle as a progress line.
+- Project facts carry a source and a state (confirmed, assumed, to confirm); a value cannot be
+  confirmed without a source, defaults are shown as open, and results list the open values they rest on.
+- Diagnosis screen: what happened, why it matters, what to do, where to change it per modeling tool;
+  3-D view of the building coloured by unmet hours per zone; filter by zone.
+- Submittal screen: headline figures, energy by end use, sign-off with reasons, export.
+- `prereview.zip` download with launchers for Windows, macOS and Linux.
+- The server listens on 127.0.0.1 only, requires a per-session key, and loads nothing from the network.
+
 ## 0.2.0
 
 From finished EnergyPlus runs to a reviewable submittal.

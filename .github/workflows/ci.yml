@@ -45,5 +45,5 @@ jobs:
           fi
           python tools/build_dist.py
           awk -v v="## $VERSION" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
-          gh release create "v$VERSION" dist/prereview.pyz dist/prereview_report.zip \
+          gh release create "v$VERSION" dist/prereview.zip dist/prereview.pyz dist/prereview_report.zip \
             --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md

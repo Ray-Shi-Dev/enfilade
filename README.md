@@ -12,27 +12,46 @@ between "the simulation finished" and "the package went out":
 - **produces the submittal figures** as an Excel workbook and an HTML page, each figure with its
   EnergyPlus source, with a sign-off list for the person responsible.
 
-It runs on your computer. **Nothing is uploaded, there is nothing to install and there are no
-dependencies**: one file and any Python 3.9 or later.
+It runs on your computer and **nothing is uploaded**. It is one file with no dependencies. It needs
+Python 3.9 or later, which it does not install for you (see "What you need" below).
+
+![Diagnosis screen: unmet hours by zone on the building, with what happened, why it matters and where to change it](docs/img/diag-en-light.png)
 
 Works with models from EnergyPlus, OpenStudio, DesignBuilder and Honeybee (anything that leaves an
 `eplusout.sql`). Editions: 90.1-2010 (LEED v4), 2016 (LEED v4.1), 2019 (LEED v5); see
 [docs/STANDARDS.md](docs/STANDARDS.md) for what is verified.
 
-## 30 seconds
+## Start
 
-Download `prereview.pyz` from the [latest release](https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest), then:
+1. Download `prereview.zip` from the [latest release](https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest) and unzip it anywhere. No administrator rights are needed.
+2. Double-click **Start prereview (Windows).bat** (or `start-prereview.command` on macOS and Linux). The
+   interface opens in your browser. It is served from your own computer to your own computer only.
+3. Choose the folders of your finished runs (proposed and baselines), confirm the project facts, and
+   read the diagnosis. Each run folder holds `eplusout.sql` and `eplusout.err`, and `in.idf` for the
+   checks that read inputs and for the 3-D view.
 
-```bash
-python prereview.pyz check --proposed runs/proposed --baseline runs/b000 runs/b090 runs/b180 runs/b270 \
-       --project project.toml --html review.html --package package/
-```
+The interface is in English and Traditional Chinese, light and dark. The whole path from drawings to
+review comments is on the left; steps that are not built yet are marked "planned"
+([docs/PLAN.md](docs/PLAN.md), [docs/PAINPOINTS.md](docs/PAINPOINTS.md)).
 
-Each run folder holds `eplusout.sql` and `eplusout.err` (and `in.idf` for the checks that read inputs).
-Open `review.html`, then `package/submittal.xlsx`.
+| | |
+|---|---|
+| ![Project facts with source and state, in Chinese](docs/img/facts-zh-light.png) | ![Submittal figures and sign-off](docs/img/submit-en-light.png) |
 
-No Python of your own? The one installed with Ladybug Tools, Rhino 8 or OpenStudio works. Or try the
-checker in the browser, where the files also stay on your machine:
+### What you need
+
+Python 3.9 or later, already on the computer. The launcher looks for it in this order:
+
+- a regular Python (`py` or `python` on the PATH);
+- the one installed with Ladybug Tools, typically `C:\Users\<you>\ladybug_tools\python\python.exe`;
+- the one Rhino 8 sets up for its script editor, typically `C:\Users\<you>\.rhinocode\py39-rh8\python.exe`.
+
+These locations are the usual ones and can differ on your machine. If none exists, Python has to be
+installed first; on a managed company computer that is a request to IT. A build that needs no Python
+is planned and depends on a decision about code signing.
+
+Prefer the command line? `python prereview.pyz check --proposed … --baseline … --html review.html --package package/`.
+Or try the checker alone in the browser, where the files also stay on your machine:
 <https://ray-shi-dev.github.io/tools/eplus-prereview/> ([sample report](https://ray-shi-dev.github.io/tools/eplus-prereview/sample-report.html)).
 
 ```
@@ -49,6 +68,7 @@ FAIL   CONS-PLUG     Electric equipment power (level × schedule) differs betwee
 
 | Command | Does |
 |---|---|
+| `prereview ui` (or no arguments) | Opens the graphical interface |
 | `prereview precheck model.idf …` | Checks IDF files **before** you spend simulation time: full-year run period, design days, outputs the review needs |
 | `prereview run --proposed p.idf --baseline b0.idf … --weather site.epw` | Simulates the set (adds the output requests the diagnosis needs; never edits the building), then reviews it |
 | `prereview check --proposed DIR --baseline DIR …` | Reviews runs you already have |
@@ -113,7 +133,8 @@ must produce no FAIL.
 - Rules added in 0.2 (fan power, envelope, lighting): **6 of 6** seeded errors detected and **0** FAIL on
   clean sets. These were run in a substitute climate; the scorecard says what that changes
   ([docs/scorecard-v0.2-substitute-climate.md](docs/scorecard-v0.2-substitute-climate.md)).
-- 59 unit tests, with hand-calculated expected values for every formula.
+- 64 unit tests, with hand-calculated expected values for every formula, and screenshot checks of every
+  screen of the interface in both languages and both themes.
 
 A model that passed review is not used as a reference: expected answers come from the standard and
 from EnergyPlus's documented behaviour. See [docs/FAULTLAB.md](docs/FAULTLAB.md).

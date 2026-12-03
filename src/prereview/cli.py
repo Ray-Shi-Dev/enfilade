@@ -220,11 +220,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     common(c)
     c.set_defaults(func=cmd_check)
 
+    ui = sub.add_parser("ui", help="open the graphical interface in your browser (this computer only)")
+    ui.add_argument("--project", help="a project file (project.prj.json) to open")
+    ui.add_argument("--proposed", help="results folder of the proposed model")
+    ui.add_argument("--baseline", nargs="*", help="results folder(s) of the baseline run(s)")
+    ui.add_argument("--port", type=int, default=0, help="port on 127.0.0.1 (default: any free port)")
+    ui.add_argument("--no-browser", action="store_true", help="print the address without opening a browser")
+    ui.set_defaults(func=lambda a: __import__("prereview.ui.server", fromlist=["serve"]).serve(
+        a.project, a.proposed, a.baseline, a.port, not a.no_browser))
+
     pc = sub.add_parser("precheck", help="check IDF files before simulating (run period, design days, outputs)")
     pc.add_argument("idf", nargs="+", help="IDF file(s)")
     pc.add_argument("-v", "--verbose", action="store_true", help="also list the checks that passed")
     pc.set_defaults(func=cmd_precheck)
 
+    if argv is None and len(sys.argv) == 1:
+        argv = ["ui"]            # started with no arguments (for example by double-click): open the interface
     a = ap.parse_args(argv)
     if a.cmd == "check" and not a.html and not a.json and not a.package and not a.fix:
         a.html = "prereview.html"

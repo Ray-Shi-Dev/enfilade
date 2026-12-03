@@ -43,6 +43,13 @@ def main() -> None:
             for f in files:
                 p = os.path.join(folder, f)
                 z.write(p, os.path.relpath(p, DIST))
+    # the download most people take: the program, two launchers, the licence
+    with zipfile.ZipFile(os.path.join(DIST, "prereview.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(pyz, "prereview/prereview.pyz")
+        for name in sorted(os.listdir(os.path.join(ROOT, "launch"))):
+            z.write(os.path.join(ROOT, "launch", name), "prereview/" + name)
+        for name in ("LICENSE", "NOTICE"):
+            z.write(os.path.join(ROOT, name), "prereview/" + name)
     print(pyz, os.path.getsize(pyz), "bytes")
 
 

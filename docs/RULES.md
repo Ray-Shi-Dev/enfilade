@@ -95,13 +95,14 @@ difference.
 
 ## Before simulating (`precheck.py`, command `prereview precheck`)
 
-| Rule | Checks on the IDF alone | Status |
+| Rule | Checks on the input files | Status |
 |---|---|---|
 | PRE-YEAR | One RunPeriod from 1 January to 31 December, and weather-file run periods switched on | FAIL |
 | PRE-DESIGNDAYS | Heating and cooling design days present when anything is autosized | FAIL |
 | PRE-SQL, PRE-REPORTS | Output:SQLite (SimpleAndTabular) and AllSummary reports requested | REVIEW |
 | PRE-TIMESTEP | At least 4 timesteps per hour | REVIEW |
 | PRE-TOL | Unmet-hours reporting tolerance no wider than 1.11 K | REVIEW |
+| PRE-SET | With multiple IDFs, compare timestep, run periods, reporting tolerances, site coordinates and zone names with the first model | REVIEW |
 
 ## Corrected baseline IDFs (`fix.py`, option `--fix DIR`)
 

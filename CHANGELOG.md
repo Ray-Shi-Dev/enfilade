@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.11
+
+- Results: each run shows its orientation and what was read from it.
+- Submittal: three steps at the top, each figure with how it was obtained, open values as chips, and an action bar that no longer covers the page.
+
 ## 0.3.10
 
 - Station figures play as short scenes: a file dropped in, values read out, a room clicked and its cause traced; file formats and modelling tools are named on each.

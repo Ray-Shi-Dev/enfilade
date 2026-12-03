@@ -137,13 +137,13 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .sheet h2{font-size:15px;font-weight:650;margin:44px 0 10px}
 .rows{border-top:1px solid var(--ink);margin-top:36px}
 .r{display:grid;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
-.r.run{grid-template-columns:170px 1fr auto 84px}
+.r.run{grid-template-columns:170px 1fr 130px auto 84px} .r.run b{display:flex;align-items:center;gap:9px} .r.run .dial{flex:none;color:var(--ink2)} .r.run .read{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);white-space:nowrap}
 .r.fact{grid-template-columns:230px 190px auto 1fr}
 .r b{font-weight:600} .r small{display:block;color:var(--ink3);font-size:12px}
 .path{color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
 .err{color:var(--fix);font-size:12.5px;margin-top:3px}
 .seg button.on[data-s=confirmed]{background:var(--ok);color:#fff} .seg button.on[data-s=assumed]{background:var(--check);color:#fff} .seg button.on[data-s=to_confirm]{background:var(--ink2);color:var(--paper)}
-.foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;padding:16px 0;margin-top:28px;background:linear-gradient(transparent,var(--paper) 40%)}
+.foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;padding:12px 0;margin-top:28px;background:var(--paper);border-top:1px solid var(--hair)}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--hair);margin-top:36px}
 .kpi div{padding:18px 0 16px} .kpi div+div{padding-left:24px;border-left:1px solid var(--hair)}
 .kpi b{display:block;font-size:40px;line-height:1;font-weight:600;letter-spacing:-.02em}
@@ -151,6 +151,13 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .kpi span{color:var(--ink2);font-size:13px;display:block;margin-top:6px}
 .two{display:grid;grid-template-columns:1.2fr 1fr;gap:48px}
 .flagl{border-left:2px solid var(--check);padding:6px 0 6px 14px;margin:8px 0;font-size:13.5px}
+.flagl.fail{border-left-color:var(--fix);display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding:8px 0 8px 14px} .flagl.fail .btn{flex:none}
+.flagl.open{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px} .flagl.open span{margin-right:6px;color:var(--ink2)}
+.chipb{border:1px solid var(--hair);background:none;border-radius:99px;padding:3px 10px;font-size:12.5px;color:var(--ink2);cursor:pointer} .chipb b{color:var(--ink);font-weight:600} .chipb:hover{border-color:var(--ink3)}
+.steps3{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:13.5px;color:var(--ink3)} .steps3 u{flex:0 0 28px;height:1px;background:var(--ink3);opacity:.5}
+.steps3 span,.steps3 button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;color:inherit;font-size:inherit} .steps3 button{cursor:pointer;color:var(--ink2)} .steps3 button:hover{color:var(--ink)}
+.steps3 i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:11px;font-weight:650} .steps3 .on{color:var(--ink);font-weight:600}
+.kpi em{display:block;font-style:normal;font-size:11.5px;color:var(--ink3);margin-top:10px;padding-top:9px;border-top:1px dotted var(--hair);line-height:1.45}
 .chart text{font:12px var(--font);fill:var(--ink2)}
 .later-note{margin-top:36px;border-top:1px solid var(--ink);padding-top:18px;font-size:17px;line-height:1.5;max-width:56ch}
 /* ---- the whole path: what each station does, item by item ---- */
@@ -461,7 +468,11 @@ function render(){
   bind(); if(id==="diag"&&S.pay) draw();
 }
 /* ---------- results ---------- */
-function runRow(label,path,kind,i){return `<div class="r run"><b>${label}</b><div class="path">${esc(path||"")}</div><button class="btn" data-pick="${kind}" data-i="${i??""}">${path?"Change":"Choose folder"}</button>${path&&kind==="b"?`<button class="btn quiet" data-rm="${i}">Remove</button>`:"<span></span>"}</div>`;}
+function runRow(label,path,kind,i){
+  const m=path&&S.pay?(S.pay.models||[])[kind==="p"?0:i+1]:null, g=m&&/^Baseline\s+(\d+)\s*°$/.exec(m.label||"");
+  const f=m&&S.pay.findings.find(x=>x.rule_id==="UMLH-300"&&x.model===m.label), h=f&&(/^([\d,.]+)/.exec(f.message)||[])[1];
+  const dial=kind==="p"?`<svg class="dial" viewBox="0 0 14 14" width="16" height="16"><rect x="2.500" y="4" width="9" height="6.500" fill="none" stroke="currentColor"/></svg>`:`<svg class="dial" viewBox="0 0 14 14" width="16" height="16"><circle cx="7" cy="7" r="5.600" fill="none" stroke="currentColor" opacity=".45"/>${g?`<path d="M7 7V2.200" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" transform="rotate(${+g[1]} 7 7)"/>`:""}</svg>`;
+  return `<div class="r run"><b>${dial}${m&&g?"Baseline "+g[1]+"°":label}</b><div class="path">${esc(path||"")}</div><div class="read">${f?`<i class="pip ${f.status==="FAIL"?"fix":"done"}"></i>${h||""} unmet h`:path?`<i class="pip done"></i>read`:""}</div><button class="btn" data-pick="${kind}" data-i="${i??""}">${path?"Change":"Choose folder"}</button>${path&&kind==="b"?`<button class="btn quiet" data-rm="${i}">Remove</button>`:"<span></span>"}</div>`;}
 function vRuns(){const r=S.state.runs;
   return `<div class="sheetwrap"><div class="sheet"><h1>Bring in the runs you have finished</h1><p class="lead">Choose the results folder of the proposed design and of each baseline run. They are read where they are; nothing is changed, copied or uploaded.</p>
   <div class="rows">${runRow("Proposed design",r.proposed,"p")}${r.baselines.map((b,i)=>runRow("Baseline run "+(i+1),b,"b",i)).join("")}${runRow(r.baselines.length?"Another baseline":"Baseline run","","b",r.baselines.length)}</div>
@@ -589,12 +600,13 @@ function vSubmit(){
   const so=k.signoff.slice().sort((a,b)=>b.needs_attention-a.needs_attention);
   const rows=so.map(i=>`<tr data-so="${esc(i.id)}"><td style="width:14px;padding-right:0"><i class="mk ${i.needs_attention?"REVIEW":"PASS"}" style="margin-top:5px"></i></td><td><b style="font-weight:600">${esc(i.what.replace(/^\[(FAIL|REVIEW)\] /,""))}</b><div class="dim">${esc((i.detail||"").replace("AnnualBuildingUtilityPerformanceSummary › End Uses","EnergyPlus annual summary, end uses").slice(0,200))}</div></td>
    <td style="white-space:nowrap;width:1%"><div class="seg"><button data-d="accept" class="${i.decision==="accept"?"on":""}">Accept</button><button data-d="not adopted" class="${i.decision==="not adopted"?"on":""}">Not adopted</button></div></td><td style="width:240px"><input class="in" placeholder="Reason, if not adopted" value="${esc(i.reason||"")}"></td></tr>`).join("");
-  return `<div class="sheetwrap"><div class="sheet"><h1>The figures to submit</h1><p class="lead">What goes into the rating system's calculator, each figure with where it came from. Decide on the marked items, then export.</p>
-  <div class="kpi">${hero.map(r=>`<div><b>${fmt(r.Value,r.Unit==="%"?1:0)}<small>${esc(r.Unit)}</small></b><span>${esc(r.Figure)}</span></div>`).join("")}</div>
-  ${p.assumed.length?`<div class="flagl" style="margin-top:20px">Rests on values not yet confirmed: ${p.assumed.map(a=>`${esc((FACT[a.key]||[a.key])[0].toLowerCase())} ${esc(a.value)}`).join(", ")}.</div>`:""}
-  ${k.flags.map(f=>`<div class="flagl">${esc(f)}</div>`).join("")}
+  return `<div class="sheetwrap"><div class="sheet"><h1>The figures to submit</h1>
+  <div class="steps3"><span class="on"><i>1</i>Check the figures</span><u></u><button data-scroll="so"><i>2</i>Decide ${so.filter(i=>i.needs_attention&&!i.decision).length} marked items</button><u></u><span><i>3</i>Export the workbook</span></div>
+  <div class="kpi">${hero.map(r=>`<div><b>${fmt(r.Value,r.Unit==="%"?1:0)}<small>${esc(r.Unit)}</small></b><span>${esc(r.Figure)}</span><em>${esc(String(r["How it was obtained"]).replace("AnnualBuildingUtilityPerformanceSummary › End Uses","EnergyPlus annual summary, end uses"))}</em></div>`).join("")}</div>
+  ${k.flags.map(f=>/FAIL/.test(f)?`<div class="flagl fail"><span>${esc(f.replace(/ at FAIL/,"").replace(/^(\d+) review finding/,"$1 thing must be fixed first"))}</span><button class="btn" data-go="diag">See what to fix</button></div>`:`<div class="flagl">${esc(f)}</div>`).join("")}
+  ${p.assumed.length?`<div class="flagl open"><span>Rests on ${p.assumed.length} values not yet confirmed</span>${p.assumed.map(a=>`<button class="chipb" data-go="facts">${esc((FACT[a.key]||[a.key])[0])} <b>${esc(a.value)}</b></button>`).join("")}</div>`:""}
   <div class="two"><div><h2>Performance</h2><table>${perf}</table></div><div><h2>Energy by end use, MWh a year</h2>${chart(k.energy)}</div></div>
-  <h2>Sign-off</h2><table>${rows}</table>
+  <h2 id="so">Sign-off</h2><table>${rows}</table>
   <div class="foot"><button class="btn" id="rest">Accept everything unmarked</button><button class="btn go" id="exp">Export package</button></div>
   ${S.exported?`<p style="margin-top:6px">Saved in ${esc(S.exported.folder)}</p><p style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${S.exported.files.map(f=>`<a class="btn" style="text-decoration:none" href="/api/download?file=${encodeURIComponent(f)}&t=${TOKEN}">${esc(f)}</a>`).join("")}</p>`:""}</div></div>`;
 }
@@ -613,6 +625,7 @@ function bind(){
   $$("[data-pick]").forEach(b=>b.onclick=()=>openPicker(b.dataset.pick,+b.dataset.i));
   $$("[data-rm]").forEach(b=>b.onclick=()=>act(async()=>{const r=S.state.runs; r.baselines.splice(+b.dataset.rm,1); S.state=await api("/api/runs",r); S.pay=null; render();}));
   $$(".f>button").forEach(h=>h.onclick=()=>{const id=h.parentElement.dataset.id; S.openF=S.openF===id?"":id; const y=$(".insp").scrollTop; render(); $(".insp").scrollTop=y;});
+  $$("[data-scroll]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.scroll); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});});
   $$("[data-ft]").forEach(b=>b.onclick=()=>{const box=b.closest(".more"); $$("[data-ft]",box).forEach(x=>x.classList.toggle("on",x===b)); $$("[data-ftp]",box).forEach(x=>x.hidden=x.dataset.ftp!==b.dataset.ft);});
   $$("[data-tool]").forEach(b=>b.onclick=()=>{const box=b.closest(".more"); $$("[data-tool]",box).forEach(x=>x.classList.toggle("on",x===b)); $$("[data-toolp]",box).forEach(x=>x.hidden=x.dataset.toolp!==b.dataset.tool);});
   $$("[data-zone]").forEach(d=>d.onclick=()=>{touch(); did("room"); S.zone=S.zone===d.dataset.zone?null:d.dataset.zone; S.openF=null; render();});

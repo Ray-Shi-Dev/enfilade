@@ -83,7 +83,10 @@ class SqlResults:
             raise FileNotFoundError(path)
         self.path = path
         # read-only URI; as_uri() also handles Windows drive letters, spaces, '#' and '?' in paths
-        self.con = sqlite3.connect(Path(os.path.abspath(path)).as_uri() + "?mode=ro", uri=True)
+        # Read-only, and callers serialise access (the interface holds one lock per session). The
+        # interface answers each request on a new thread, so a result opened while reviewing is read
+        # again from another thread when the package is exported.
+        self.con = sqlite3.connect(Path(os.path.abspath(path)).as_uri() + "?mode=ro", uri=True, check_same_thread=False)
         # up to 64 MB of page cache: the rules re-read the same tables, and in the browser every page
         # read from a mounted file is slow
         self.con.execute("pragma cache_size=-65536")

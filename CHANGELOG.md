@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.15
+
+- Fixed: exporting the package from the interface could fail with no message, because results opened while reviewing were read again from another thread. This was the cause of the intermittent test failure.
+
 ## 0.3.14
 
 - Local server: a refused request is now answered properly. It used to reply before reading the request, which could reset the connection so the caller never saw the answer.

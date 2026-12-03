@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eplus-prereview"
-version = "0.3.3"
+version = "0.3.4"
 description = "From finished EnergyPlus runs to a reviewable LEED / ASHRAE 90.1 Appendix G submittal: checks with evidence, causes, fix pointers and the figures to submit. Offline, no dependencies."
 readme = "README.md"
 requires-python = ">=3.9"

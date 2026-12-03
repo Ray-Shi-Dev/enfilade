@@ -37,6 +37,8 @@ and choosing a room shows what is wrong with it, why it matters and where to cha
 from drawings to review comments is the line across the top; steps that are not built yet are marked as
 planned ([docs/PLAN.md](docs/PLAN.md), [docs/PAINPOINTS.md](docs/PAINPOINTS.md)).
 
+![Whole path: what each of the nine stations does today and what is planned](docs/img/whole-path.png)
+
 ![The same screen in the light theme](docs/img/diagnosis.png)
 
 ![Submittal figures with their sources, and sign-off](docs/img/submittal.png)

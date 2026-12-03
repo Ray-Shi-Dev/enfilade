@@ -140,6 +140,25 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .flagl{border-left:2px solid var(--check);padding:6px 0 6px 14px;margin:8px 0;font-size:13.5px}
 .chart text{font:12px var(--font);fill:var(--ink2)}
 .later-note{margin-top:36px;border-top:1px solid var(--ink);padding-top:18px;font-size:17px;line-height:1.5;max-width:56ch}
+/* ---- the whole path: what each station does, item by item ---- */
+.map{max-width:1560px;margin:0 auto;padding:36px 28px 64px}
+.map h1{font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.02em;max-width:30ch}
+.map .lead{color:var(--ink2);font-size:14.5px;max-width:86ch;margin-top:10px}
+.key{display:flex;gap:18px;margin-top:14px;font-size:12.5px;color:var(--ink2)} .key span{display:flex;align-items:center;gap:7px}
+.flow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin-top:26px;position:relative}
+.flow:before{content:"";position:absolute;left:5px;right:0;top:5px;height:1px;background:var(--ink3);opacity:.6}
+.stn{padding:0 12px 0 0;min-width:0;cursor:pointer}
+.stn>i{display:block;position:relative;width:11px;height:11px;border-radius:50%;background:var(--paper);border:1.5px dotted var(--ink3)}
+.stn.some>i{border:1.5px solid var(--ok)} .stn.all>i{background:var(--ok);border:1.5px solid var(--ok)}
+.stn h3{font-size:14.5px;font-weight:650;margin-top:12px} .stn:hover h3{text-decoration:underline;text-underline-offset:3px}
+.stn .ask{font-size:12px;color:var(--ink3);margin-top:3px;min-height:34px;line-height:1.4}
+.stn ul{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--hair)}
+.stn li{position:relative;padding:0 0 9px 13px;font-size:12.5px;line-height:1.4;color:var(--ink2)}
+.stn li:before{content:"";position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%;border:1px dotted var(--ink3)}
+.stn li.y{color:var(--ink)} .stn li.y:before{background:var(--ok);border:1px solid var(--ok)}
+.spine{margin-top:18px;border:1px solid var(--hair);padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:8px 22px;align-items:baseline;font-size:13px}
+.spine b{font-weight:650} .spine span{color:var(--ink2)}
+@media (max-width:1180px){.flow{grid-template-columns:repeat(3,1fr);row-gap:28px}.flow:before{display:none}.stn .ask{min-height:0}.spine{grid-template-columns:1fr}}
 /* ---- picker ---- */
 .modal{position:fixed;inset:0;background:#0c0e1261;display:none;place-items:center;z-index:10}
 .modal.on{display:grid}
@@ -152,7 +171,8 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .dlg footer{padding:12px 22px;border-top:1px solid var(--hair);display:flex;gap:8px;justify-content:flex-end}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:2px;display:none;z-index:20;max-width:80vw}
 .wait{display:grid;place-items:center;height:100%;color:var(--ink2);font-size:15px}
-@media (max-width:1420px){.pname,.local{display:none}.st{padding:0 9px}.top{gap:14px}}
+@media (max-width:1560px){.local{display:none}.st{padding:0 9px}.top{gap:14px}}
+@media (max-width:1420px){.pname{display:none}}
 @media (max-width:1100px){.stage{grid-template-columns:1fr;grid-template-rows:56vh auto;overflow:auto}.insp{border-left:0;border-top:1px solid var(--hair)}.rail .st span{display:none}.two{grid-template-columns:1fr}.r.fact,.r.run{grid-template-columns:1fr}body{overflow:auto}}
 </style>
 </head>
@@ -162,7 +182,7 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
     <div class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 15.5 11 20l8-4.5V7L11 2.5 3 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7l8 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 11.5 19 7v8.5L11 20z" fill="currentColor"/></svg>prereview<span class="by">by Ray Shi</span></div>
     <div class="pname" id="pname"></div>
     <nav class="rail" id="rail" aria-label="Project life cycle"></nav>
-    <div class="tools"><span class="local" title="Served from this computer to this computer. Nothing is uploaded."><i></i>Local only</span>
+    <div class="tools"><button class="btn" id="map" style="padding:6px 12px">Whole path</button><span class="local" title="Served from this computer to this computer. Nothing is uploaded."><i></i>Local only</span>
       <button class="icon" id="theme" title="Light or dark" aria-label="Switch theme"><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg></button></div>
   </div>
   <div id="main" style="min-height:0"></div>
@@ -203,6 +223,24 @@ const FACT={name:["Project name",""],edition:["ASHRAE 90.1 edition","2010 for LE
  floors_above_grade:["Floors above grade","Decides the baseline HVAC system"],heating_source:["Heating source","2010 edition: fossil or electric"],climate_zone:["Climate zone","Baseline envelope; system type from 2016"],
  lighting_building_type:["Lighting building type","To check the baseline lighting power"],bpf:["Building performance factor","From 2016: for the target index"],currency:["Currency","For example TWD or USD"],
  rate_electricity:["Electricity rate","Per kWh"],rate_natural_gas:["Natural gas rate","Per kWh"]};
+// The whole path. Each line is one concrete thing the tool does (1) or is planned to do (0).
+const MAP=[
+ ["drawings","Drawings","Which number is on which sheet, and which revision?",[[0,"Equipment schedules, rooms, areas and luminaires read from vector PDF and DWG, with their position on the sheet"],[0,"Unclear or contradictory items become a question list for the design team; nothing is guessed"],[0,"A new revision lists the inputs it changes and the checks to repeat"]]],
+ ["facts","Project facts","What is confirmed, and what is only assumed?",[[1,"Every value carries its source and a state: confirmed, assumed, to confirm"],[1,"Systems not selected yet stay labelled as assumed"],[1,"Each result lists the open values it rests on"]]],
+ ["model","Model","Which field does this clause mean?",[[1,"Each checked requirement mapped to its EnergyPlus object and field, per modelling tool"],[0,"One recommended way to model occupancy and daylight sensors; other ways still recognised"],[0,"Change one room and only that room is regenerated"],[0,"Existing IDF, OpenStudio and Honeybee models brought in"]]],
+ ["baseline","Baseline","Is the baseline what Appendix G requires?",[[1,"Your baseline checked: four orientations, system type, fan and pump power, envelope, lighting, window ratio"],[1,"Corrected baseline file written where there is exactly one right answer"],[0,"The four baselines generated, then cross-checked by a second, independent method"]]],
+ ["sim","Results","Is this run worth trusting?",[[1,"Finished runs read where they are; nothing copied or uploaded"],[1,"Inputs checked before a run is wasted: full year, design days, outputs"],[0,"Proposed and four baselines run in parallel, with a time estimate and a cache"]]],
+ ["diag","Diagnosis","What is the real cause?",[[1,"Unmet hours traced to the room, the coil, the schedule or the design day"],[1,"Never solved by widening the tolerance"],[1,"Baseline against proposed, hour by hour: people, plug loads, setpoints, outdoor air"],[1,"Forty kinds of error-file message explained, with the fix"],[0,"Causes ranked by how often they produce this symptom"]]],
+ ["options","Options","Which change is worth making?",[[0,"Which inputs move the result, and which barely matter"],[0,"The shortest route to a threshold when the score is close"],[0,"Early-stage results as a range with the worst case, never one optimistic number"],[0,"The cheapest combination for the same result, with your own unit prices"]]],
+ ["submit","Submittal","Can every number be proven?",[[1,"Every figure names the EnergyPlus table it came from"],[1,"Sign-off list; not adopting an item needs a reason"],[0,"Your own copy of the calculator filled in and re-checked"],[0,"Modelling notes in two languages; tariff and parking-ventilation calculations with their legal basis"]]],
+ ["review","Comments","What will the reviewer ask?",[[0,"A pre-review with a reviewer's expectations, before the first submission"],[0,"Comments sorted: missing drawing, different reading, numbers that do not match"],[0,"Replies drafted with the evidence and the section they rest on"]]]];
+function vMap(){
+  return `<div class="sheetwrap"><div class="map"><h1>One path, from the first drawing to the last review comment</h1>
+  <p class="lead">Each line below is one specific problem from real LEED and Appendix G projects, and what the program does about it. A filled dot works today; a dotted one is planned.</p>
+  <div class="key"><span><i class="pip done"></i>Works today</span><span><i class="pip" style="border-style:dotted"></i>Planned</span></div>
+  <div class="flow">${MAP.map(([id,name,ask,items])=>{const n=items.filter(x=>x[0]).length; return `<div class="stn ${n===items.length?"all":n?"some":""}" data-step="${id}"><i></i><h3>${name}</h3><p class="ask">${ask}</p><ul>${items.map(([r,t])=>`<li class="${r?"y":""}">${t}</li>`).join("")}</ul></div>`}).join("")}</div>
+  <div class="spine"><b>One project file underneath</b><span>Values, sources, states and drawing revisions live in one place. Models and documents are produced from it, so a change recomputes only what depends on it, and every figure traces back to where it came from.</span><span>Runs on your computer. One file, nothing installed.</span></div>
+  </div></div>`;}
 const STATE={confirmed:"Confirmed",assumed:"Assumed",to_confirm:"To confirm"};
 let S={rot:0,step:"sim",state:null,pay:null,zone:null,model:null,view:{yaw:-0.62,pitch:1.0},roof:false,busy:false,passed:false,openF:null,exported:null,heat:1};
 /* ---------- frame ---------- */
@@ -231,7 +269,8 @@ function nextAction(){
 function footer(){const n=nextAction(); return n&&n[0]!==S.step?`<div class="foot"><button class="btn go" data-go="${n[0]}">${n[1]}</button></div>`:"";}
 function render(){
   frame(); const m=$("#main"), id=S.step;
-  if(LATER[id]) m.innerHTML=`<div class="sheetwrap"><div class="sheet"><h1>${esc(LATER[id][0])}</h1><p class="later-note">${esc(LATER[id][1])}</p><p class="lead" style="font-size:14px">This step is planned and not built yet. It is on the line so the whole path is visible.</p>${footer()}</div></div>`;
+  if(LATER[id]) m.innerHTML=`<div class="sheetwrap"><div class="sheet"><h1>${esc(LATER[id][0])}</h1><p class="later-note">${esc(LATER[id][1])}</p><p class="lead" style="font-size:14px">This step is planned and not built yet. It is on the line so the whole path is visible. <a href="#" data-step="map" class="stn" style="display:inline;color:inherit;padding:0">See everything on the path.</a></p>${footer()}</div></div>`;
+  else if(id==="map") m.innerHTML=vMap();
   else if(id==="sim") m.innerHTML=vRuns();
   else if(id==="facts") m.innerHTML=vFacts();
   else if(id==="submit") m.innerHTML=vSubmit();
@@ -380,6 +419,7 @@ function bind(){
   $$("[data-zone]").forEach(d=>d.onclick=()=>{S.zone=S.zone===d.dataset.zone?null:d.dataset.zone; S.openF=null; render();});
   $$("[data-model]").forEach(d=>d.onclick=()=>{S.model=d.dataset.model; render(); spin();});
   const on=(id,fn)=>{const e=$(id); if(e) e.onclick=fn;};
+  $$(".stn").forEach(d=>d.onclick=()=>go(d.dataset.step)); $("#map").onclick=()=>go(S.step==="map"?(S.back||"diag"):(S.back=S.step,"map")); $("#map").classList.toggle("go",S.step==="map");
   on("#run",runDiag); on("#allz",()=>{S.zone=null; S.openF=null; render();}); on("#tp",()=>{S.passed=!S.passed; render();}); on("#roof",()=>{S.roof=!S.roof; render();});
   const save=async(k,patch)=>{const cur=S.state.facts[k]||{value:"",state:"to_confirm",source:""}, f={key:k,...cur,...patch}; $("#e-"+k).textContent="";
     if(f.state==="confirmed"&&!String(f.source||"").trim()){ if(patch.state){$("#e-"+k).textContent="Add a source to confirm this value."; return;} f.state="to_confirm"; }
@@ -405,7 +445,7 @@ window.addEventListener("resize",()=>{if(S.step==="diag"&&S.pay) draw();});
   try{document.documentElement.dataset.theme=q.get("theme")||localStorage.getItem("theme")||"dark";}catch(e){}
   S.state=await api("/api/state"); const want=q.get("step"); let auto=false;
   if(S.state.runs.proposed){S.step=want||"diag"; if(S.state.reviewed){try{S.pay=await api("/api/payload");}catch(e){}} else auto=!!q.get("auto")||!want;}
-  if(want) S.step=want; if(q.get("zone")) S.zone=q.get("zone"); if(q.get("roof")) S.roof=true;
+  if(want) S.step=want; if(location.hash==="#path") S.step="map"; if(q.get("zone")) S.zone=q.get("zone"); if(q.get("roof")) S.roof=true;
   if(DEMO&&DEMO.download) $(".tools").insertAdjacentHTML("afterbegin",`<a class="btn go" style="text-decoration:none;padding:6px 12px" target="_top" href="${esc(DEMO.download)}">Download</a>`);
   if(document.fonts) await document.fonts.ready; render(); if(S.pay&&S.step==="diag"&&!auto) heatIn(); if(auto){const keep=S.step; await runDiag(); S.step=keep; render();}
 })();

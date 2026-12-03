@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4
+
+- "Whole path" view: the nine stations with, line by line, what each one does today and what is planned.
+
 ## 0.3.3
 
 - Choosing a baseline turns the building by its north axis against a fixed compass, with the angle marked.

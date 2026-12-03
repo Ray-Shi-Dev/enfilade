@@ -151,7 +151,8 @@ class Session:
                 "findings": findings, "zone_hours": zone_hours, "problem_zones": problem_zones,
                 "geometry": geometry.building(ctx.proposed.idf), "models": models, "assumed": assumed,
                 "edition": ctx.pack.title, "leed": ctx.pack.leed, "pack_verified": ctx.pack.verified,
-                "package": {k: pkg[k] for k in ("flags", "performance", "energy", "unmet", "signoff", "summary", "ready")}}
+                "package": {k: pkg[k] for k in ("flags", "performance", "energy", "unmet", "signoff", "summary", "ready")},
+                "calculator_map": [list(x) for x in package.CALCULATOR_MAP]}
 
     def signoff(self, d: Dict[str, Any]) -> Dict[str, Any]:
         if self.pkg is None:

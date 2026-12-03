@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.12
+
+- Results opens with the runs drawn: the proposed design and each baseline turned to its orientation, with its unmet hours.
+- Submittal shows which sheet of the exported workbook goes into which tab of the LEED calculator.
+- The Options scene is a concrete case: where the project stands on the points scale and the route to the next point.
+- Whole path gains the planned estimate of hours left.
+
 ## 0.3.11
 
 - Results: each run shows its orientation and what was read from it.

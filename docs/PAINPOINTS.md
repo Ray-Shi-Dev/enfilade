@@ -2,16 +2,21 @@
 
 The 35 problems this project exists to solve, and where each one stands. A row is **Verified** only when
 its criterion is met, checked by two independent means, and re-checked by someone who did not build it.
-Nothing here is marked Verified yet: 0.2 and 0.3 were built and tested by the same hands, and the
-persona walkthroughs of the interface have not been done by outside readers.
+Nothing here is marked Verified yet. Two things have moved since 0.3, and neither is enough on its own:
+the rule tables agree with the standard's text and with an independent source on all 206 rows compared
+([CROSSCHECK.md](CROSSCHECK.md)), and two blind tests by processes that could not see the checker caught
+65% and then 73% of planted mistakes with no allowed change flagged ([BLIND-TEST.md](BLIND-TEST.md)). The
+first shows the numbers are right; the second shows how much the checks still miss. A row becomes Verified
+when its own "done when" is met in a blind test, and none is yet. The persona walkthroughs of the
+interface have not been done by outside readers.
 
 | # | Pain point | Approach and feature | Done when | Test | Status |
 |---|---|---|---|---|---|
 | 1 | Clause cannot be mapped to an input field | Traceability map (docs/TRACE.md); per-tool fix pointers on every finding; planned: clause → field guide used as pre-run check | Every rule names clause, object, field; pre-run guide covers all Table G3.1 rows | tests/test_v02.py guidance test; TRACE.md review | Partly built (14 requirements mapped; guide not built) |
-| 2 | Baseline must be built by hand | IDF/HBJSON → OpenStudio model → openstudio-standards baseline, cross-checked by the independent checker | Generated baselines of the lab buildings pass every baseline rule with 0 FAIL, for each supported edition | Not yet; reverse translation tested on one lab building (geometry, loads, schedules kept; HVAC dropped as expected) | Not started (route tested, stage 0.5) |
+| 2 | Baseline must be built by hand | IDF/HBJSON → OpenStudio model → openstudio-standards baseline, cross-checked by the independent checker | Generated baselines of the lab buildings pass every baseline rule with 0 FAIL, for each supported edition | Not yet; reverse translation tested on one lab building (geometry, loads, schedules kept; HVAC dropped as expected) | Partly built, outside this repository: a first drafter writes four orientations, sizing factors, fan power, envelope, lighting and baseline System 3 or 4 (2010), and lists the rest as questions. Self-consistent; the cross-check against openstudio-standards has not been run |
 | 3 | Several ways to model the same thing (occupancy / daylight sensors) | Recommended modeling pattern per feature; recognisers for the alternatives | Each alternative pattern in the lab is recognised and checked | — | Not started |
 | 4 | Knowledge gap (physics behind the inputs) | 'Why it matters' on every finding, with the reference section; shown in the interface where the work happens | Every rule has a plain-language why in both languages | ui strings test | Partly built (0.3: why for every rule; references to the Engineering Reference pending) |
-| 5 | Outputs cannot be mapped to the calculator | Submittal package with source of every figure; calculator tab map; planned: fill the user's own workbook | Filled workbook reproduces hand-entered values on the lab set; formulas and macros intact | tests/test_v02.py package tests (figures); workbook filling not built | Partly built (figures and sources: built; filling: not started) |
+| 5 | Outputs cannot be mapped to the calculator | Submittal package with source of every figure; calculator tab map; planned: fill the user's own workbook | Filled workbook reproduces hand-entered values on the lab set; formulas and macros intact | tests/test_v02.py package tests (figures); workbook filling not built | Partly built (figures and sources: built; filling the energy tables of the v4 calculator: built outside this repository, not yet opened in Excel) |
 | 6 | The real cause of a run error is several steps earlier | Error-file triage (40 message kinds); planned: cause ranking from fault-lab statistics | Top-ranked cause is the seeded one in ≥ 90% of lab cases, top-3 in 100% | Fault lab | Partly built |
 | 7 | Unmet hours with no findable cause | Unmet-hours diagnosis per zone (capacity, airflow, schedule, recovery, design days); widening the tolerance is flagged, never suggested | Seeded cause identified for every unmet-hours lab case in two climates | Fault lab: 37/41 in the substitute hot-humid climate, 5/5 cold; reference climate run pending | Built, not yet independently verified |
 | 8 | Which parameter matters; results near a threshold | Sensitivity runs and routes to the threshold (stage 0.8) | Ranking matches a brute-force parametric run on the lab buildings | — | Not started |
@@ -36,7 +41,7 @@ persona walkthroughs of the interface have not been done by outside readers.
 | 27 | Mid-level engineers check juniors' work by hand | Review view: open problems and unconfirmed inputs per model | — | — | Partly built (attention list in 0.3) |
 | 28 | Hours cannot be estimated | Estimate from open items and run history | — | — | Not started |
 | 29 | Handover: understanding someone else's model | Automatic model summary: zones, systems, plants, what serves what | A reader answers ten structure questions from the summary alone | — | Partly built (0.3: model overview and 3-D view) |
-| 30 | No reference for 'correct' | Answers from the standard and physics; fault lab; planned: public benchmark ranges | Never uses an approved model as reference; benchmark warnings on the lab buildings | Fault lab | Partly built |
+| 30 | No reference for 'correct' | Answers from the standard and physics; fault lab; planned: public benchmark ranges | Never uses an approved model as reference; benchmark warnings on the lab buildings | Fault lab | Partly built (tables compared with the text and an independent source; two blind tests recorded) |
 | 31 | Owner and consultant positions differ | Consultant chooses what the owner report shows | — | — | Not started |
 | 32 | Company IT blocks installs and websites | Single file, no dependencies, local only; planned: Rhino package, IT review pack | Starts on a locked-down machine with an approved Python; makes no outbound connection | Network test in tests/test_ui.py (binds to 127.0.0.1 only) | Partly built |
 | 33 | How large firms acquire tools | Clear copyright, CLA, modular design | — | — | Built (licence and CLA in place) |

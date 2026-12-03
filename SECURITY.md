@@ -1,6 +1,6 @@
 # Security
 
-prereview reads files you choose on your own computer and writes reports next to them. It makes no
+enfilade reads files you choose on your own computer and writes reports next to them. It makes no
 network connection, and the browser version runs entirely in the page under a content security policy
 that only allows the site itself.
 

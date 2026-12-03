@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Ray Shi
-"""Build tiny EnergyPlus-like SQLite files for unit tests (only the tables prereview reads)."""
+"""Build tiny EnergyPlus-like SQLite files for unit tests (only the tables enfilade reads)."""
 
 from __future__ import annotations
 

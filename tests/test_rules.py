@@ -6,9 +6,9 @@ import os
 
 import pytest
 
-from prereview.model import ModelRun
-from prereview.rules import baseline, consistency, unmet
-from prereview.rules.base import Context, ProjectInfo
+from enfilade.model import ModelRun
+from enfilade.rules import baseline, consistency, unmet
+from enfilade.rules.base import Context, ProjectInfo
 
 from synth import SynthSql, err_text, facility_series, write
 
@@ -146,7 +146,7 @@ def test_expected_system(edition, btype, floors, ft2, heat, num):
 def test_cli_check_writes_reports(tmp_path):
     import json
 
-    from prereview.cli import main
+    from enfilade.cli import main
     occ = ([0.0] * 8 + [10.0] * 10 + [0.0] * 6) * 4
     make_run(str(tmp_path), "p", 0, 350, people={"Z1": occ})
     for i, r in enumerate((0, 90, 180, 270)):
@@ -166,7 +166,7 @@ def test_cli_check_writes_reports(tmp_path):
 
 
 def test_reporting_tolerance(tmp_path):
-    from prereview.idf import Idf
+    from enfilade.idf import Idf
     p = make_run(str(tmp_path), "p", 0, 10)
     b = make_run(str(tmp_path), "b", 0, 10)
     p.idf = Idf("OutputControl:ReportingTolerances, 1.11, 1.11;")
@@ -180,8 +180,8 @@ def test_reporting_tolerance(tmp_path):
 
 
 def test_plant_traversal_follows_heat_exchangers(tmp_path):
-    from prereview.sqlout import SqlResults
-    from prereview.topology import plants_serving
+    from enfilade.sqlout import SqlResults
+    from enfilade.topology import plants_serving
     s = SynthSql(str(tmp_path / "t.sql"), hours=2)
     rows = [("SEC", "Demand", "COIL:COOLING:WATER", "C1"), ("SEC", "Supply", "HEATEXCHANGER:FLUIDTOFLUID", "HX"),
             ("PRI", "Demand", "HEATEXCHANGER:FLUIDTOFLUID", "HX"), ("PRI", "Supply", "CHILLER:ELECTRIC:EIR", "CH1"),
@@ -223,7 +223,7 @@ def test_ip_units_are_converted(tmp_path):
 
 
 def test_2016_system_type_follows_climate_zone(tmp_path):
-    from prereview.rules import baseline
+    from enfilade.rules import baseline
     p = make_run(str(tmp_path), "p", 0, 0)
     for cz, warm in (("2A", True), ("1A", True), ("3A", True), ("3B", False), ("4C", False), ("5A", False)):
         c = ctx(p, [], edition="2016", climate_zone=cz)
@@ -234,8 +234,8 @@ def test_2016_system_type_follows_climate_zone(tmp_path):
 
 
 def test_heating_source_inferred_from_equipment(tmp_path):
-    from prereview.idf import Idf
-    from prereview.rules import baseline
+    from enfilade.idf import Idf
+    from enfilade.rules import baseline
     p = make_run(str(tmp_path), "p", 0, 0)
     p.idf = Idf("Coil:Heating:Fuel, Furnace 1, Always On, NaturalGas, 0.8, autosize;\n"
                 "Coil:Heating:Electric, Reheat 1, Always On, 1.0, autosize;")
@@ -257,12 +257,12 @@ def test_heating_source_inferred_from_equipment(tmp_path):
      ["NONE", "NONE"], 2, None),
 ])
 def test_system_classifier(types, terms, reheats, nz, expected):
-    from prereview.rules import baseline
+    from enfilade.rules import baseline
     assert baseline._classify_loop(types, terms, reheats, nz)[0] == expected
 
 
 def test_files_are_paired_by_name(tmp_path):
-    from prereview.rules import health
+    from enfilade.rules import health
     folder = tmp_path / "shared"
     folder.mkdir()
     for stem in ("Proposed", "Baseline_0"):
@@ -283,7 +283,7 @@ def test_files_are_paired_by_name(tmp_path):
 
 
 def test_completed_run_without_sql_is_flagged_not_crashed(tmp_path):
-    from prereview.rules import health
+    from enfilade.rules import health
     folder = tmp_path / "proposed"
     folder.mkdir()
     write(str(folder / "eplusout.err"), err_text([]))

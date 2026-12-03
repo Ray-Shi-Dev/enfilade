@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Ray Shi
-"""Score prereview against the seeded-fault lab (see lab.py)."""
+"""Score enfilade against the seeded-fault lab (see lab.py)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ import time
 from typing import Dict, List
 
 from faultlab.lab import BUILDINGS, CLEAN_PROJECT, KNOWN_TRUE, ROTATIONS, Expect, faults
-from prereview.model import ModelRun
-from prereview.rules import run_all
-from prereview.rules.base import FAIL, REVIEW, Context, Finding, ProjectInfo
+from enfilade.model import ModelRun
+from enfilade.rules import run_all
+from enfilade.rules.base import FAIL, REVIEW, Context, Finding, ProjectInfo
 
 
 def _project(d: Dict) -> ProjectInfo:

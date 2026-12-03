@@ -43,7 +43,7 @@ The fault lab needs EnergyPlus and is optional for most changes: see `docs/FAULT
 
 Read `docs/ARCHITECTURE.md` first (ten minutes). Then:
 
-1. Pick the module in `src/prereview/rules/` that fits, or add one and list it in
+1. Pick the module in `src/enfilade/rules/` that fits, or add one and list it in
    `rulesets/__init__.py`.
 2. Write a function that takes the `Context` and returns `Finding` objects. A finding needs: a rule
    code, a status, a message with the numbers, the clause in your own words, evidence rows, the

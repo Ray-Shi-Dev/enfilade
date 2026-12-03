@@ -9,13 +9,13 @@ import zipfile
 
 import pytest
 
-from prereview import fix, guidance, package, precheck, xlsx
-from prereview.idf import Idf
-from prereview.model import ModelRun
-from prereview.rules import envelope, lighting, systems
-from prereview.rules.base import FAIL, INFO, PASS, REVIEW, SKIPPED, Context, Finding, ProjectInfo
-from prereview.rulesets import editions, get_pack
-from prereview.rulesets.tables import MOTOR_EFF_2010, MOTOR_EFF_FIXED
+from enfilade import fix, guidance, package, precheck, xlsx
+from enfilade.idf import Idf
+from enfilade.model import ModelRun
+from enfilade.rules import envelope, lighting, systems
+from enfilade.rules.base import FAIL, INFO, PASS, REVIEW, SKIPPED, Context, Finding, ProjectInfo
+from enfilade.rulesets import editions, get_pack
+from enfilade.rulesets.tables import MOTOR_EFF_2010, MOTOR_EFF_FIXED
 
 from synth import SynthSql, err_text, write
 
@@ -93,7 +93,7 @@ def test_fan_formula_by_hand():
 @pytest.mark.parametrize("fan_w,status", [(10495.7, PASS), (7000.0, FAIL), (14000.0, REVIEW)])
 def test_fan_rule(tmp_path, monkeypatch, fan_w, status):
     monkeypatch.setattr(systems, "loop_systems", lambda model: {"VAV1": 5})
-    from prereview.rules import baseline
+    from enfilade.rules import baseline
     monkeypatch.setattr(baseline, "modeled_systems", lambda model: {5: ["Z1"]})
     f = systems._fan_finding(context(tmp_path, fan_w=fan_w))
     assert f.status == status

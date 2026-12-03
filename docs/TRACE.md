@@ -1,6 +1,6 @@
 # Traceability map
 
-One row per requirement prereview covers: where the requirement comes from, which EnergyPlus input
+One row per requirement enfilade covers: where the requirement comes from, which EnergyPlus input
 carries it, which output shows it, and where it lands in a submittal. Clause references name the
 section only; the wording here is the project's own. Section numbers are those of 90.1-2010; where
 2016 and later differ, the difference is noted.

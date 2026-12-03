@@ -5,7 +5,7 @@ scorecards (`scorecard-humid.md`, `scorecard-cold.md`) were not available. They 
 zone 1A) in place of Taipei** and **EnergyPlus 25.2**. Read them with that in mind:
 
 - **New in 0.2 (F40–F45: fan power, envelope, lighting, the unverified-pack cap): 6 of 6 detected.**
-  The clean sets, whose baselines were first made Appendix G-style with prereview's own corrections
+  The clean sets, whose baselines were first made Appendix G-style with enfilade's own corrections
   and simulated again, produce **no FAIL from the new rules**, in Miami and in Chicago.
 - **Chicago (cold set): 5 of 5 detected, 0 FAIL on clean sets.**
 - **Miami: 37 of 41 detected; 5 FAIL on one clean set.** The four misses (F08, F10, F12, F32) and the

@@ -1,10 +1,10 @@
 # OpenStudio reporting measure
 
-`prereview_report` reviews a run when its simulation finishes and writes `prereview.html` (and the
+`enfilade_report` reviews a run when its simulation finishes and writes `enfilade.html` (and the
 submittal package, when the other runs of the set are named) into the measure's run folder.
 
-1. Download `prereview_report.zip` from the latest release and unzip it into your measures folder
-   (`My Measures`). The zip contains prereview itself; nothing else is needed.
+1. Download `enfilade_report.zip` from the latest release and unzip it into your measures folder
+   (`My Measures`). The zip contains enfilade itself; nothing else is needed.
 2. Add it to the workflow as a reporting measure. It is a Python measure, so it needs an OpenStudio
    version that runs Python measures.
 3. Arguments: whether this model is the proposed design or a baseline, the run folders of the other

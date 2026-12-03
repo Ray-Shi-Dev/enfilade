@@ -11,9 +11,9 @@ import urllib.request
 
 import pytest
 
-from prereview.idf import Idf
-from prereview.ui import geometry, server, strings
-from prereview.ui.project import ProjectFile
+from enfilade.idf import Idf
+from enfilade.ui import geometry, server, strings
+from enfilade.ui.project import ProjectFile
 
 from test_v02 import run
 
@@ -67,11 +67,11 @@ def test_every_rule_has_bilingual_title_and_reason():
 
 
 def test_page_is_self_contained():
-    page = pkgutil.get_data("prereview.ui", "app.html").decode("utf-8")
+    page = pkgutil.get_data("enfilade.ui", "app.html").decode("utf-8")
     assert not re.search(r"""(src|href)\s*=\s*["']https?://""", page) and "@import" not in page
     assert re.findall(r"url\(([^)]*)\)", page) == ['"/font.woff2"']          # the only fetch is the bundled typeface
-    assert len(pkgutil.get_data("prereview.ui", "InstrumentSans.woff2")) > 20000
-    assert b"Open Font License" in pkgutil.get_data("prereview.ui", "InstrumentSans-OFL.txt")
+    assert len(pkgutil.get_data("enfilade.ui", "InstrumentSans.woff2")) > 20000
+    assert b"Open Font License" in pkgutil.get_data("enfilade.ui", "InstrumentSans-OFL.txt")
 
 
 # ----------------------------------------------------------------------------- server

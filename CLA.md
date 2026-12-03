@@ -1,6 +1,6 @@
 # Individual Contributor Licence Agreement
 
-Thank you for contributing to eplus-prereview ("the Project"), maintained by Ray Shi ("the
+Thank you for contributing to enfilade, formerly named eplus-prereview ("the Project"), maintained by Ray Shi ("the
 Maintainer"). This agreement records the terms under which you contribute. You keep the copyright in
 your contributions; you give the Maintainer the rights needed to distribute them, including under
 licences other than the Project's open-source licence.

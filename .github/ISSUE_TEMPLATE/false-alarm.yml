@@ -1,5 +1,5 @@
 name: False alarm or wrong finding
-description: prereview reported something that is not a problem, or got a number wrong.
+description: enfilade reported something that is not a problem, or got a number wrong.
 labels: ["false positive"]
 body:
   - type: markdown
@@ -11,11 +11,11 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: "prereview version, 90.1 edition, EnergyPlus version", placeholder: "0.2.0, 2010, 24.1"}
+    attributes: {label: "enfilade version, 90.1 edition, EnergyPlus version", placeholder: "0.2.0, 2010, 24.1"}
     validations: {required: true}
   - type: textarea
     id: said
-    attributes: {label: What prereview said, description: "Paste the message and the evidence rows that matter. Rename zones or objects if their names identify the project."}
+    attributes: {label: What enfilade said, description: "Paste the message and the evidence rows that matter. Rename zones or objects if their names identify the project."}
     validations: {required: true}
   - type: textarea
     id: why

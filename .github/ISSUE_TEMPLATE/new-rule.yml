@@ -1,5 +1,5 @@
 name: Propose a check
-description: Something a reviewer flags, or a modeling mistake, that prereview should catch.
+description: Something a reviewer flags, or a modeling mistake, that enfilade should catch.
 labels: ["new rule"]
 body:
   - type: textarea

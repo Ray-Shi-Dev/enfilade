@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Ray Shi
 """Seeded-fault lab: build clean proposed/baseline sets from DOE prototypes, seed one fault per
-case, simulate, and score whether prereview finds each fault with the right rule, zone and cause.
+case, simulate, and score whether enfilade finds each fault with the right rule, zone and cause.
 
     python -I tools/faultlab/lab.py build  LAB_DIR   # write IDFs
     python -I tools/faultlab/lab.py run    LAB_DIR   # simulate everything not yet simulated
@@ -13,7 +13,7 @@ case, simulate, and score whether prereview finds each fault with the right rule
 
 Order: build clean, run clean, build appg, run clean, build faults, run faults, score.
 
-Environment: PREREVIEW_ENERGYPLUS (executable), LAB_EPW (weather), LAB_DDY (design days),
+Environment: ENFILADE_ENERGYPLUS (executable), LAB_EPW (weather), LAB_DDY (design days),
 LAB_PROTOTYPES (folder with ASHRAE901_*_STD2019_Denver.idf), LAB_CLIMATE_ZONE (ASHRAE zone of the
 weather file, default 2A for Taipei).
 """
@@ -31,7 +31,7 @@ sys.path.insert(0, os.path.dirname(HERE))  # tools/ on the path for `faultlab`
 
 from faultlab import mutate as M  # noqa: E402
 from faultlab.prepare import prepare  # noqa: E402
-from prereview.idf import Idf, format_object  # noqa: E402
+from enfilade.idf import Idf, format_object  # noqa: E402
 
 EPW = os.environ.get("LAB_EPW", os.path.expanduser("~/data/weather_taipei/TWN_NOR_Taipei.589680_TMYx.epw"))
 DDY = os.environ.get("LAB_DDY", os.path.expanduser("~/data/weather_taipei/TWN_NOR_Taipei.589680_TMYx.ddy"))
@@ -41,7 +41,7 @@ ALT_EPW = os.environ.get("LAB_ALT_EPW", os.path.join(os.path.dirname(PROTO), "We
                                                      "USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw"))
 
 # Prototype -> (heating sizing factor, cooling sizing factor) that keeps the clean model under
-# 300 unmet hours in Taipei (found with prereview's own diagnosis: coil-limited, see docs).
+# 300 unmet hours in Taipei (found with enfilade's own diagnosis: coil-limited, see docs).
 BUILDINGS = {
     "OS": ("OfficeSmall", 1.25, 1.4),
     "RS": ("RetailStandalone", 1.25, 1.15),
@@ -349,7 +349,7 @@ for _p in CLEAN_PROJECT.values():
 
 
 def _scale_fan_pressure(m: Idf, factor: float) -> Idf:
-    from prereview.fix import FAN_PRESSURE_FIELD
+    from enfilade.fix import FAN_PRESSURE_FIELD
     for cls, name in [(o.cls, o.name) for o in m.objects if o.key in FAN_PRESSURE_FIELD]:
         o = m.find(cls, name)
         i = FAN_PRESSURE_FIELD[o.key]
@@ -358,20 +358,20 @@ def _scale_fan_pressure(m: Idf, factor: float) -> Idf:
 
 
 def _scale_baseline_wall_insulation(m: Idf, factor: float) -> Idf:
-    o = m.find("Material:NoMass", "PREREVIEW Baseline Wall Insulation")
+    o = m.find("Material:NoMass", "ENFILADE Baseline Wall Insulation")
     return m.set_field(o, 2, f"{float(o.get(2)) * factor:.4f}")
 
 
 def appendix_g_baselines(lab: str) -> None:
-    """Turn the clean baselines into Appendix G-style baselines with prereview's own corrections (fan
+    """Turn the clean baselines into Appendix G-style baselines with enfilade's own corrections (fan
     power from the formula, baseline roof and wall constructions, Building Area Method lighting), using
     the sizes from the first clean runs. The earlier runs are kept under pre_B*."""
     import shutil
     from faultlab.score import _project
-    from prereview import fix
-    from prereview.model import ModelRun
-    from prereview.rules import run_all
-    from prereview.rules.base import Context
+    from enfilade import fix
+    from enfilade.model import ModelRun
+    from enfilade.rules import run_all
+    from enfilade.rules.base import Context
     for b in BUILDINGS:
         if b in PROPOSED_ONLY:
             continue
@@ -418,7 +418,7 @@ def _clean_paths(lab: str, b: str) -> Dict[str, str]:
 
 def _meta(lab: str, b: str) -> Dict:
     """Design sizes from the clean proposed run (needed to hard-size components relative to design)."""
-    from prereview.sqlout import SqlResults
+    from enfilade.sqlout import SqlResults
     sql = os.path.join(lab, "runs", b, "proposed", "eplusout.sql")
     sizes = {}
     if os.path.isfile(sql):
@@ -436,7 +436,7 @@ def build(lab: str, stage: str = "clean") -> None:
             prepare(os.path.join(PROTO, f"ASHRAE901_{proto}_STD2019_Denver.idf"), DDY, prep)
             m = Idf.from_file(prep)
             # the prototypes stop warm-up at 15-25 days; in some climates that leaves severe
-            # warm-up convergence errors (prereview flags them) -- apply the fix it recommends
+            # warm-up convergence errors (enfilade flags them) -- apply the fix it recommends
             bld = m.first("Building")
             m = m.set_field(bld, 6, "50")
             sp = m.by_class("Sizing:Parameters")[0]
@@ -463,7 +463,7 @@ def build(lab: str, stage: str = "clean") -> None:
 
 
 def _job(args):
-    from prereview.runner import run_model
+    from enfilade.runner import run_model
     idf, out, epw = args
     try:
         r = run_model(idf, epw, out)

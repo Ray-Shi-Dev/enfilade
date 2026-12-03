@@ -14,8 +14,8 @@ import os
 import pkgutil
 import sys
 
-from prereview import __version__
-from prereview.ui import server
+from enfilade import __version__
+from enfilade.ui import server
 
 FACTS = [("name", "Sample office", "confirmed", "Sample project"),
          ("floors_above_grade", 1, "confirmed", "A-201 rev B, building section"),
@@ -27,7 +27,7 @@ FACTS = [("name", "Sample office", "confirmed", "Sample project"),
 
 
 def main(argv):
-    download = "https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest/download/prereview.zip"
+    download = "https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest/download/enfilade.zip"
     if "--download" in argv:
         i = argv.index("--download")
         download = argv[i + 1]
@@ -47,18 +47,18 @@ def main(argv):
     for path in sorted({proposed, *baselines, os.path.dirname(proposed), os.path.expanduser("~")}, key=len, reverse=True):
         data = data.replace(json.dumps(path)[1:-1], shown)
     assert os.path.expanduser("~") not in data
-    page = pkgutil.get_data("prereview.ui", "app.html").decode("utf-8")
+    page = pkgutil.get_data("enfilade.ui", "app.html").decode("utf-8")
     page = page.replace("__TOKEN__", "").replace("__VERSION__", __version__).replace('url("/font.woff2")', 'url("font.woff2")')
     csp = ("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; "
            "script-src 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'\">\n"
            "<meta name=\"robots\" content=\"noindex\">\n")
-    page = page.replace("<title>prereview</title>", csp + "<title>prereview by Ray Shi: the whole life of a LEED energy model, live demonstration</title>")
+    page = page.replace("<title>enfilade</title>", csp + "<title>enfilade by Ray Shi: the whole life of a LEED energy model, live demonstration</title>")
     page = page.replace('<script>\n"use strict";', "<script>window.__DEMO__=" + data.replace("</", "<\\/") + ";</script>\n<script>\n\"use strict\";", 1)
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(page)
     with open(os.path.join(out, "font.woff2"), "wb") as fh:
-        fh.write(pkgutil.get_data("prereview.ui", "InstrumentSans.woff2"))
+        fh.write(pkgutil.get_data("enfilade.ui", "InstrumentSans.woff2"))
     print(out, len(page), "bytes")
 
 

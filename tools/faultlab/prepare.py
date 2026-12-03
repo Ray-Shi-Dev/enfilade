@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import sys
 
-from prereview.idf import Idf, format_object
+from enfilade.idf import Idf, format_object
 
 HEATING_DD = "Ann Htg 99.6% Condns DB"
 COOLING_DD = "Ann Clg 1% Condns DB=>MWB"

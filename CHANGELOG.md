@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- **The project is now named enfilade** (it was eplus-prereview). An enfilade is a row of rooms whose doors line up, so that from the first you can see through to the last: the nine stations of a model's life. The old name described one step, checking before review; the project covers the whole path.
+- What changes for you: the package and command are `enfilade`, the download is `enfilade.zip`, the launchers are "Start enfilade", the environment variables start with `ENFILADE_`, and output files are named `enfilade.*`. Files written by earlier versions keep their old names and are not touched.
+- The contributor agreements name the project by both names. Nothing else in them changed.
+
 ## 0.3.21
 
 - The project describes itself by its aim: the whole life of a LEED / Appendix G energy model in one tool, with what works today stated next to it. README, package description and the interface's whole-path page say the same thing.

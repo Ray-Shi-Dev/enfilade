@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Callable, Iterable, Optional
 
-from prereview.idf import Idf, IdfObject, format_object
+from enfilade.idf import Idf, IdfObject, format_object
 
 # field index of the numeric value for each design-level method (0-based, Name = 0)
 _LEVEL_FIELD = {

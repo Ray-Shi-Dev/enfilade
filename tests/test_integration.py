@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from prereview.runner import RunError, find_energyplus
+from enfilade.runner import RunError, find_energyplus
 
 
 def _energyplus():
@@ -22,8 +22,8 @@ pytestmark = pytest.mark.skipif(EXE is None, reason="EnergyPlus not installed")
 
 
 def test_hvactemplate_models_run_in_parallel_with_outputs(tmp_path):
-    from prereview.cli import main
-    from prereview.idf import Idf
+    from enfilade.cli import main
+    from enfilade.idf import Idf
     install = os.path.dirname(os.path.realpath(EXE))
     examples = [os.path.join(install, "ExampleFiles", n) for n in
                 ("HVACTemplate-5ZonePackagedVAV.idf", "HVACTemplate-5ZoneVAVWaterCooled.idf",
@@ -41,4 +41,4 @@ def test_hvactemplate_models_run_in_parallel_with_outputs(tmp_path):
         keys = {(o.get(1), o.get(2)) for o in idf.by_class("Output:Variable")}
         assert any(k == ("System Node Temperature", "Hourly") for k in keys)
         assert os.path.isfile(os.path.join(out, run, "eplusout.sql"))
-    assert os.path.isfile(os.path.join(out, "prereview.html"))
+    assert os.path.isfile(os.path.join(out, "enfilade.html"))

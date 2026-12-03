@@ -2,10 +2,10 @@
 # Copyright (C) 2026 Ray Shi
 """Unit tests for parsing and the knowledge base (no EnergyPlus needed)."""
 
-from prereview.errfile import group_messages, parse_err, total_count
-from prereview.idf import Idf
-from prereview.kb import lookup
-from prereview.runner import _referenced_schedules, inject_outputs
+from enfilade.errfile import group_messages, parse_err, total_count
+from enfilade.idf import Idf
+from enfilade.kb import lookup
+from enfilade.runner import _referenced_schedules, inject_outputs
 
 IDF = """
 ! a comment
@@ -94,7 +94,7 @@ def test_kb_matches_specific_entries():
     curve = next(k for t, k in by_text.items() if t.startswith("GetDXCoils"))
     assert curve.id == "W-CURVE-RATED"  # not the coil-freezing entry despite the word "Defrost"
     gen = next(k for t, k in by_text.items() if t.startswith("The following Report"))
-    assert gen.id == "O-PREREVIEW" and gen.ignore
+    assert gen.id == "O-ENFILADE" and gen.ignore
     warm = next(k for t, k in by_text.items() if t.startswith("CheckWarmup"))
     assert warm.id == "S-WARMUP"
 

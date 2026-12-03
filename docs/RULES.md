@@ -10,7 +10,7 @@ Statuses:
 Clause references are paraphrased.
 
 Rules run for the edition named in the project file (`edition = "2010" | "2016" | "2019"`). The numbers
-and section labels each rule uses come from that edition's rule pack (`src/prereview/rulesets/`). The
+and section labels each rule uses come from that edition's rule pack (`src/enfilade/rulesets/`). The
 2016 and 2019 packs are not yet verified against their text, so their table-based rules report REVIEW
 where the 2010 pack reports FAIL (see `docs/STANDARDS.md`).
 
@@ -93,7 +93,7 @@ difference.
 |---|---|---|
 | BASE-LPD | Whole-building interior lighting power density of the baseline (zone multipliers applied) against the Building Area Method value, when `lighting_building_type` is in the project file | FAIL outside ±2%. Without the type: INFO with both models' values, or REVIEW when baseline and proposed are identical. Fixable. |
 
-## Before simulating (`precheck.py`, command `prereview precheck`)
+## Before simulating (`precheck.py`, command `enfilade precheck`)
 
 | Rule | Checks on the input files | Status |
 |---|---|---|
@@ -125,4 +125,4 @@ not in the knowledge base that occurs 100 times or more is reported as REVIEW, n
   cooling-tower curves outside their range.
 - **Output requests.**
 
-Messages caused by prereview's own output requests are ignored.
+Messages caused by enfilade's own output requests are ignored.

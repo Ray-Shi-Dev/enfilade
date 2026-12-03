@@ -1,8 +1,11 @@
-# eplus-prereview
+# enfilade
 
 **The whole life of a LEED / ASHRAE 90.1 Appendix G energy model, in one tool.** The aim is one path
 from the first drawing to the reply to the last review comment: the program drafts each step, shows
 where every number came from, and you approve. Nothing enters a model or a document without a source.
+
+The name is an architect's word. An enfilade is a row of rooms whose doors line up, so that from the
+first room you can see through to the last. Here the rooms are the nine stations of a model's life.
 
 It is built in the open, one station at a time. Nine stations make the path: drawings, project facts,
 model, baseline, results, diagnosis, options, submittal, comments. **Six of them have working parts
@@ -19,7 +22,7 @@ What it does today, starting from finished EnergyPlus runs (the proposed run and
 - **produces the submittal figures** as an Excel workbook and an HTML page, each figure with its
   EnergyPlus source, with a sign-off list for the person responsible.
 
-**[Try the interface in your browser](https://ray-shi-dev.github.io/prereview/)** on a sample building, then download it.
+**[Try the interface in your browser](https://ray-shi-dev.github.io/enfilade/)** on a sample building, then download it.
 
 It runs on your computer and **nothing is uploaded**. It is one file with no dependencies. It needs
 Python 3.9 or later, which it does not install for you (see "What you need" below).
@@ -32,8 +35,8 @@ Works with models from EnergyPlus, OpenStudio, DesignBuilder and Honeybee (anyth
 
 ## Start
 
-1. Download `prereview.zip` from the [latest release](https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest) and unzip it anywhere. No administrator rights are needed.
-2. Double-click **Start prereview (Windows).bat** (or `start-prereview.command` on macOS and Linux). The
+1. Download `enfilade.zip` from the [latest release](https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest) and unzip it anywhere. No administrator rights are needed.
+2. Double-click **Start enfilade (Windows).bat** (or `start-enfilade.command` on macOS and Linux). The
    interface opens in your browser. It is served from your own computer to your own computer only.
 3. Choose the folders of your finished runs (proposed and baselines), confirm the project facts, and
    read the diagnosis. Each run folder holds `eplusout.sql` and `eplusout.err`, and `in.idf` for the
@@ -62,9 +65,9 @@ These locations are the usual ones and can differ on your machine. If none exist
 installed first; on a managed company computer that is a request to IT. A build that needs no Python
 is planned and depends on a decision about code signing.
 
-Prefer the command line? `python prereview.pyz check --proposed … --baseline … --html review.html --package package/`.
+Prefer the command line? `python enfilade.pyz check --proposed … --baseline … --html review.html --package package/`.
 Or try the checker alone in the browser, where the files also stay on your machine:
-<https://ray-shi-dev.github.io/tools/eplus-prereview/> ([sample report](https://ray-shi-dev.github.io/tools/eplus-prereview/sample-report.html)).
+<https://ray-shi-dev.github.io/tools/enfilade/> ([sample report](https://ray-shi-dev.github.io/tools/enfilade/sample-report.html)).
 
 ```
 FAIL   UMLH-300      Unmet load hours ≤ 300 [Proposed]: 1,192.8 unmet load hours. Main contributor:
@@ -80,15 +83,15 @@ FAIL   CONS-PLUG     Electric equipment power (level × schedule) differs betwee
 
 | Command | Does |
 |---|---|
-| `prereview ui` (or no arguments) | Opens the graphical interface |
-| `prereview precheck model.idf …` | Checks IDF files **before** you spend simulation time: full-year run period, design days, outputs the review needs |
-| `prereview run --proposed p.idf --baseline b0.idf … --weather site.epw` | Simulates the set (adds the output requests the diagnosis needs; never edits the building), then reviews it |
-| `prereview check --proposed DIR --baseline DIR …` | Reviews runs you already have |
+| `enfilade ui` (or no arguments) | Opens the graphical interface |
+| `enfilade precheck model.idf …` | Checks IDF files **before** you spend simulation time: full-year run period, design days, outputs the review needs |
+| `enfilade run --proposed p.idf --baseline b0.idf … --weather site.epw` | Simulates the set (adds the output requests the diagnosis needs; never edits the building), then reviews it |
+| `enfilade check --proposed DIR --baseline DIR …` | Reviews runs you already have |
 | `… --package DIR` | Also writes the submittal package: `submittal.xlsx`, `submittal.html`, `signoff-template.json` |
 | `… --fix DIR` | Also writes corrected copies of the baseline IDFs, with `changes.json` listing every change |
 
-Installed with pip (`pip install -e .`), the command is `prereview`; with the single file it is
-`python prereview.pyz`.
+Installed with pip (`pip install -e .`), the command is `enfilade`; with the single file it is
+`python enfilade.pyz`.
 
 `project.toml` holds what the models cannot say:
 
@@ -127,16 +130,16 @@ EnergyPlus input, an output and a submittal figure is in [docs/TRACE.md](docs/TR
 
 ## Inside the tools you already use
 
-- **OpenStudio**: a reporting measure (`prereview_report.zip` in the release) reviews the run when the
+- **OpenStudio**: a reporting measure (`enfilade_report.zip` in the release) reviews the run when the
   simulation finishes. See [integrations/openstudio](integrations/openstudio).
-- **Honeybee / Grasshopper**: [integrations/honeybee/prereview_after_honeybee.py](integrations/honeybee/prereview_after_honeybee.py)
+- **Honeybee / Grasshopper**: [integrations/honeybee/enfilade_after_honeybee.py](integrations/honeybee/enfilade_after_honeybee.py)
   runs from a terminal or as a Rhino 8 Python component.
 - **Scripts and CI**: the exit code is 1 when any finding is FAIL; `--json` gives the findings as data.
 
 ## How it is tested
 
 A checker you cannot measure cannot be trusted. The seeded-fault lab builds proposed and baseline sets
-from the DOE prototype buildings, plants one known error at a time, simulates, and checks that prereview
+from the DOE prototype buildings, plants one known error at a time, simulates, and checks that enfilade
 reports that error under the right rule (and, for unmet hours, the right zone and cause). Clean sets
 must produce no FAIL.
 

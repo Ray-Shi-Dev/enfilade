@@ -3,8 +3,8 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "eplus-prereview"
-version = "0.3.21"
+name = "enfilade"
+version = "0.4.0"
 description = "The whole life of a LEED / ASHRAE 90.1 Appendix G energy model in one tool, from drawings to review comments. Working today: checks with evidence and causes on finished EnergyPlus runs, and the figures to submit. Offline, no dependencies."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -26,13 +26,13 @@ Homepage = "https://github.com/Ray-Shi-Dev/eplus-prereview"
 Issues = "https://github.com/Ray-Shi-Dev/eplus-prereview/issues"
 
 [project.scripts]
-prereview = "prereview.cli:main"
+enfilade = "enfilade.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-prereview = ["report/*.css", "ui/*.html", "ui/*.woff2", "ui/*.txt"]
+enfilade = ["report/*.css", "ui/*.html", "ui/*.woff2", "ui/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

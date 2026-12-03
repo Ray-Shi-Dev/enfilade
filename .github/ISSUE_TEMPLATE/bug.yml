@@ -7,7 +7,7 @@ body:
       value: "Do not attach project files. If a results file cannot be read, the error text and the EnergyPlus version are enough to start."
   - type: input
     id: version
-    attributes: {label: "prereview version and how you ran it", placeholder: "0.2.0, prereview.pyz on Windows with Python 3.11"}
+    attributes: {label: "enfilade version and how you ran it", placeholder: "0.2.0, enfilade.pyz on Windows with Python 3.11"}
     validations: {required: true}
   - type: textarea
     id: what

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Ray Shi
-"""Build the files people download: dist/prereview.pyz (the whole tool in one file, runs with any
-Python 3.9+, nothing to install) and dist/prereview_report/ (the OpenStudio measure with prereview
+"""Build the files people download: dist/enfilade.pyz (the whole tool in one file, runs with any
+Python 3.9+, nothing to install) and dist/enfilade_report/ (the OpenStudio measure with enfilade
 bundled).
 
     python tools/build_dist.py
@@ -18,7 +18,7 @@ DIST = os.path.join(ROOT, "dist")
 
 
 def _copy_package(dest: str) -> None:
-    shutil.copytree(os.path.join(SRC, "prereview"), os.path.join(dest, "prereview"),
+    shutil.copytree(os.path.join(SRC, "enfilade"), os.path.join(dest, "enfilade"),
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     for name in ("LICENSE", "NOTICE"):
         if os.path.isfile(os.path.join(ROOT, name)):
@@ -30,26 +30,26 @@ def main() -> None:
     stage = os.path.join(DIST, "_stage")
     os.makedirs(stage)
     _copy_package(stage)
-    pyz = os.path.join(DIST, "prereview.pyz")
-    zipapp.create_archive(stage, pyz, interpreter="/usr/bin/env python3", main="prereview.cli:main",
+    pyz = os.path.join(DIST, "enfilade.pyz")
+    zipapp.create_archive(stage, pyz, interpreter="/usr/bin/env python3", main="enfilade.cli:main",
                           compressed=True)
     shutil.rmtree(stage)
-    measure = os.path.join(DIST, "prereview_report")
-    shutil.copytree(os.path.join(ROOT, "integrations", "openstudio", "prereview_report"), measure)
+    measure = os.path.join(DIST, "enfilade_report")
+    shutil.copytree(os.path.join(ROOT, "integrations", "openstudio", "enfilade_report"), measure)
     os.makedirs(os.path.join(measure, "resources"))
     _copy_package(os.path.join(measure, "resources"))
-    with zipfile.ZipFile(os.path.join(DIST, "prereview_report.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(os.path.join(DIST, "enfilade_report.zip"), "w", zipfile.ZIP_DEFLATED) as z:
         for folder, _, files in os.walk(measure):
             for f in files:
                 p = os.path.join(folder, f)
                 z.write(p, os.path.relpath(p, DIST))
     # the download most people take: the program, two launchers, the licence
-    with zipfile.ZipFile(os.path.join(DIST, "prereview.zip"), "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(pyz, "prereview/prereview.pyz")
+    with zipfile.ZipFile(os.path.join(DIST, "enfilade.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(pyz, "enfilade/enfilade.pyz")
         for name in sorted(os.listdir(os.path.join(ROOT, "launch"))):
-            z.write(os.path.join(ROOT, "launch", name), "prereview/" + name)
+            z.write(os.path.join(ROOT, "launch", name), "enfilade/" + name)
         for name in ("LICENSE", "NOTICE"):
-            z.write(os.path.join(ROOT, name), "prereview/" + name)
+            z.write(os.path.join(ROOT, name), "enfilade/" + name)
     print(pyz, os.path.getsize(pyz), "bytes")
 
 

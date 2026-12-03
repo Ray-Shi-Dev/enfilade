@@ -1,6 +1,6 @@
 # Corporate Contributor Licence Agreement
 
-For an organisation whose employees contribute to eplus-prereview ("the Project"), maintained by Ray
+For an organisation whose employees contribute to enfilade, formerly named eplus-prereview ("the Project"), maintained by Ray
 Shi ("the Maintainer"). The organisation keeps the copyright in its contributions and gives the
 Maintainer the rights needed to distribute them, including under licences other than the Project's
 open-source licence.

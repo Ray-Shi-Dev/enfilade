@@ -116,7 +116,7 @@ saying where the number came from.
 
 ## Working principle: the program drafts, the person approves
 
-prereview is not a checker run at the end of work done by hand. At every station the intended order is:
+enfilade is not a checker run at the end of work done by hand. At every station the intended order is:
 the program produces the draft (the model, the baselines, the figures, the reply), shows what it did and
 what changed against the version before, and the person approves or declines. A revision to a model is
 always a proposal written as a copy beside the original; nothing is overwritten and nothing is changed

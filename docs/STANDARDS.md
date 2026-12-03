@@ -24,7 +24,7 @@ of the v5 requirements and of the registration extension.
   level of 90.1-2004 whatever the edition, the baseline system is chosen by climate zone instead of
   heating fuel, building types listed in the standard take their window-to-wall ratio from a table,
   and the result is expressed as a Performance Cost Index.
-- **2016 → 2019.** The baseline rules prereview checks are unchanged in structure. The performance
+- **2016 → 2019.** The baseline rules enfilade checks are unchanged in structure. The performance
   factors change, and LEED v5 replaces them with its own, so the factor is a project fact
   (`bpf` in `project.toml`).
 

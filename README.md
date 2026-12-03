@@ -15,7 +15,7 @@ between "the simulation finished" and "the package went out":
 It runs on your computer and **nothing is uploaded**. It is one file with no dependencies. It needs
 Python 3.9 or later, which it does not install for you (see "What you need" below).
 
-![Diagnosis screen: unmet hours by zone on the building, with what happened, why it matters and where to change it](docs/img/diag-en-light.png)
+![Diagnosis screen: unmet hours by zone on the building, with what happened, why it matters and where to change it](docs/img/diagnosis.png)
 
 Works with models from EnergyPlus, OpenStudio, DesignBuilder and Honeybee (anything that leaves an
 `eplusout.sql`). Editions: 90.1-2010 (LEED v4), 2016 (LEED v4.1), 2019 (LEED v5); see
@@ -30,13 +30,14 @@ Works with models from EnergyPlus, OpenStudio, DesignBuilder and Honeybee (anyth
    read the diagnosis. Each run folder holds `eplusout.sql` and `eplusout.err`, and `in.idf` for the
    checks that read inputs and for the 3-D view.
 
-The interface is in English and Traditional Chinese, light and dark. The whole path from drawings to
-review comments is on the left; steps that are not built yet are marked "planned"
-([docs/PLAN.md](docs/PLAN.md), [docs/PAINPOINTS.md](docs/PAINPOINTS.md)).
+The building is the interface: rooms are coloured by how many hours they spend outside their setpoint,
+and choosing a room shows what is wrong with it, why it matters and where to change it. The whole path
+from drawings to review comments is the line across the top; steps that are not built yet are marked as
+planned ([docs/PLAN.md](docs/PLAN.md), [docs/PAINPOINTS.md](docs/PAINPOINTS.md)).
 
-| | |
-|---|---|
-| ![Project facts with source and state, in Chinese](docs/img/facts-zh-light.png) | ![Submittal figures and sign-off](docs/img/submit-en-light.png) |
+![The same screen in the dark theme](docs/img/diagnosis-dark.png)
+
+![Submittal figures with their sources, and sign-off](docs/img/submittal.png)
 
 ### What you need
 

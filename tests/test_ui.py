@@ -66,13 +66,12 @@ def test_every_rule_has_bilingual_title_and_reason():
     assert strings.for_rule("CONS-TSTAT-CLG") is strings.RULES["CONS-TSTAT"]
 
 
-def test_page_is_self_contained_and_fully_translated():
+def test_page_is_self_contained():
     page = pkgutil.get_data("prereview.ui", "app.html").decode("utf-8")
-    assert not re.search(r"""(src|href)\s*=\s*["']https?://""", page) and "@import" not in page and "url(http" not in page
-    en, zh = page.split("\n en:{", 1)[1].split("\n zh:{", 1)
-    zh = zh.split("\n};", 1)[0]
-    keys = lambda block: set(re.findall(r"[,{\n ]([a-z_0-9]+):\"", " " + block))
-    assert keys(en) == keys(zh) and len(keys(en)) > 60
+    assert not re.search(r"""(src|href)\s*=\s*["']https?://""", page) and "@import" not in page
+    assert re.findall(r"url\(([^)]*)\)", page) == ['"/font.woff2"']          # the only fetch is the bundled typeface
+    assert len(pkgutil.get_data("prereview.ui", "InstrumentSans.woff2")) > 20000
+    assert b"Open Font License" in pkgutil.get_data("prereview.ui", "InstrumentSans-OFL.txt")
 
 
 # ----------------------------------------------------------------------------- server

@@ -240,7 +240,7 @@ def make_handler(session: Session, token: str):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy",
                              "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
-                             "img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'")
+                             "img-src data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'")
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()
@@ -262,6 +262,9 @@ def make_handler(session: Session, token: str):
             q = parse_qs(url.query)
             if not self._local():
                 return self._send(403, b"forbidden", "text/plain")
+            if url.path == "/font.woff2":        # the interface typeface, shipped with the program
+                return self._send(200, pkgutil.get_data("prereview.ui", "InstrumentSans.woff2"), "font/woff2",
+                                  {"Cache-Control": "max-age=86400"})
             if url.path == "/":
                 if not secrets.compare_digest((q.get("t") or [""])[0], token):
                     return self._send(403, b"Open the address printed by prereview (it carries a one-time key).",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Interface redesigned around the building model: an open-top model on a drafting table, floors
+  coloured by hours outside setpoint, call-outs on the zones over the limit, an inspector beside it,
+  and the life cycle as one line across the top.
+- English only for now. The typeface (Instrument Sans, SIL Open Font License) ships with the program.
+
 ## 0.3.0
 
 The graphical interface, and the project file behind it.

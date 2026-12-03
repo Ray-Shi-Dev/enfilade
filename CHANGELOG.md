@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.14
+
+- Local server: a refused request is now answered properly. It used to reply before reading the request, which could reset the connection so the caller never saw the answer.
+
 ## 0.3.13
 
 - Scenes drawn as the interfaces people know: a file manager for the runs, the exported workbook filling the calculator's fields, sliders driving a scorecard.

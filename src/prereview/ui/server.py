@@ -304,11 +304,19 @@ def make_handler(session: Session, token: str):
 
         def do_POST(self):
             url = urlparse(self.path)
+            # Read the body before answering anything. Replying and closing with the request still
+            # unread makes the system reset the connection, and the caller never sees the reply.
+            try:
+                n = max(0, int(self.headers.get("Content-Length") or 0))
+            except ValueError:
+                n = 0
+            raw = self.rfile.read(min(n, 1_000_000)) if n else b""
             if not self._authorised(parse_qs(url.query)):
                 return self._json({"error": "forbidden"}, 403)
+            if n > 1_000_000:
+                return self._json({"error": "request too large"}, 413)
             try:
-                n = int(self.headers.get("Content-Length") or 0)
-                d = json.loads(self.rfile.read(n) or b"{}") if n < 1_000_000 else {}
+                d = json.loads(raw or b"{}")
                 routes = {"/api/fact": session.set_fact, "/api/runs": session.set_runs,
                           "/api/language": session.set_language, "/api/signoff": session.signoff,
                           "/api/review": lambda _: session.review(), "/api/export": lambda _: session.export()}

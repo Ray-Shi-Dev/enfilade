@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.19
+
+- The station bar is one strip of nine steps. Each step says its own state in words under its name (4 to confirm, 1 to fix, loaded, planned), so no dot, colour or small number has to be decoded.
+- The try-it bar drops its numbering and counter; the next thing to try is outlined.
+
 ## 0.3.18
 
 - New check before simulation (PRE-SET, contributed by Mayank Rajput): when several model files are given, the timestep, run period, reporting tolerances, site and zone names are compared with the first file, and each difference is raised for review.

@@ -9,6 +9,8 @@ outputs prereview's diagnosis will be missing.
 
 from __future__ import annotations
 
+import os
+from decimal import Decimal, InvalidOperation
 from typing import List
 
 from .idf import Idf
@@ -109,9 +111,55 @@ def check_idf(idf: Idf, label: str = "") -> List[Finding]:
     return out
 
 
-def check_files(paths: List[str]) -> List[Finding]:
-    import os
-    findings: List[Finding] = []
-    for p in paths:
-        findings.extend(check_idf(Idf.from_file(p), os.path.basename(p)))
+def _settings(idf, cls):
+    """Return comparable settings in a stable order."""
+    rows = []
+    for obj in idf.by_class(cls):
+        if cls == "Zone":
+            rows.append((obj.name.casefold(),))
+            continue
+        fields = obj.fields[1:] if cls in ("RunPeriod", "Site:Location") else obj.fields[:]
+        while fields and not fields[-1]:
+            fields.pop()
+        values = []
+        for field in fields:
+            try:
+                number = Decimal(field)
+                values.append(str(number.normalize()) if number else "0")
+            except InvalidOperation:
+                values.append(field.casefold())
+        rows.append(tuple(values))
+    return sorted(rows)
+
+
+def _compare_set(models):
+    findings = []
+    if len(models) < 2:
+        return findings
+    reference_path, reference = models[0]
+    for cls in ("Timestep", "RunPeriod", "OutputControl:ReportingTolerances", "Site:Location", "Zone"):
+        expected = _settings(reference, cls)
+        for path, idf in models[1:]:
+            actual = _settings(idf, cls)
+            if actual == expected:
+                continue
+            finding = _f("PRE-SET", "Model set consistency", REVIEW,
+                         f"{cls} differs between {reference_path} and {path}.", objects=[cls],
+                         fixes=[f"Compare {cls} in these inputs before running the simulations."])
+            finding.model = os.path.basename(path)
+            finding.evidence = [{"File": str(reference_path), cls: expected}, {"File": str(path), cls: actual}]
+            findings.append(finding)
     return findings
+
+
+def check_set(paths: List[str]) -> List[Finding]:
+    """Report differences across the supplied IDFs before simulation."""
+    return _compare_set([(p, Idf.from_file(p)) for p in paths])
+
+
+def check_files(paths: List[str]) -> List[Finding]:
+    models = [(p, Idf.from_file(p)) for p in paths]
+    findings: List[Finding] = []
+    for path, idf in models:
+        findings.extend(check_idf(idf, os.path.basename(path)))
+    return findings + _compare_set(models)

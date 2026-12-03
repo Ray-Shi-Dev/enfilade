@@ -155,6 +155,27 @@ def test_precheck(tmp_path):
     assert f["PRE-YEAR"].status == PASS and f["PRE-SQL"].status == PASS and "PRE-TIMESTEP" not in f
 
 
+def test_precheck_compares_the_set(tmp_path):
+    first, second = tmp_path / "baseline.idf", tmp_path / "proposed.idf"
+    first.write_text("Timestep,4;\nRunPeriod,Year,1,1,,12,31;\n"
+                     "OutputControl:ReportingTolerances,0.2,0.2;\n"
+                     "Site:Location,Base,40,10,1,100;\nZone,A;\nZone,B;")
+    # Labels, zone order, letter case and equivalent numbers do not change the settings.
+    second.write_text(first.read_text().replace("Year", "Annual").replace("Base,40", "City,40.0")
+                      .replace("Zone,A;\nZone,B;", "Zone,b;\nZone,a;"))
+    assert precheck.check_set([first]) == []
+    assert precheck.check_set([first, second]) == []
+    second.write_text("Timestep,6;\nRunPeriod,Annual,2,1,,12,31;\n"
+                      "Site:Location,City,41,10,1,100;\nZone,A;")
+    findings = precheck.check_set([first, second])
+    assert {f.objects[0] for f in findings} == {
+        "Timestep", "RunPeriod", "OutputControl:ReportingTolerances", "Site:Location", "Zone",
+    }
+    assert all(f.status == REVIEW and "baseline.idf" in f.message and "proposed.idf" in f.message
+               for f in findings)
+    assert [f for f in precheck.check_files([first, second]) if f.rule_id == "PRE-SET"] == findings
+
+
 def test_fix_writes_new_file_and_lists_changes(tmp_path):
     c = context(tmp_path, fan_w=7000.0)
     for b in c.baselines:

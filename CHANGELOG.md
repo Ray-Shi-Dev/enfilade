@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.9
+
+- One small figure per station shows what goes in, what happens and what comes out; on planned pages and in Whole path.
+- Rail connectors sit on one line.
+- The maker's name replaces the cube mark.
+
 ## 0.3.8
 
 - The life-cycle rail is drawn as a pipeline: order and direction, planned links dotted, links with data through them lit.

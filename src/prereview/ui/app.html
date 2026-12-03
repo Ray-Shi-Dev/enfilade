@@ -36,7 +36,7 @@ h1,h2,h3,h4,p{margin:0;font-weight:inherit}
 .logo{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;letter-spacing:-.01em;flex:none}
 .pname{color:var(--ink2);padding-left:20px;border-left:1px solid var(--hair);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;flex:none}
 /* the life cycle: nine stations on one line */
-.rail{display:flex;flex:1;min-width:0;height:100%;align-items:stretch;justify-content:center}
+.rail{display:flex;flex:1;min-width:0;height:100%;align-items:stretch;justify-content:safe center;overflow:hidden}
 .st{position:relative;display:flex;align-items:center;gap:7px;padding:0 13px;border:0;background:none;cursor:pointer;color:var(--ink2);white-space:nowrap;font-size:13.5px}
 .st:hover{color:var(--ink)}
 .st.on{color:var(--ink);font-weight:600}
@@ -150,6 +150,7 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .dlg footer{padding:12px 22px;border-top:1px solid var(--hair);display:flex;gap:8px;justify-content:flex-end}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:9px;display:none;z-index:20;max-width:80vw}
 .wait{display:grid;place-items:center;height:100%;color:var(--ink2);font-size:15px}
+@media (max-width:1420px){.pname,.local{display:none}.st{padding:0 9px}.top{gap:14px}}
 @media (max-width:1100px){.stage{grid-template-columns:1fr;grid-template-rows:56vh auto;overflow:auto}.insp{border-left:0;border-top:1px solid var(--hair)}.rail .st span{display:none}.two{grid-template-columns:1fr}.r.fact,.r.run{grid-template-columns:1fr}body{overflow:auto}}
 </style>
 </head>
@@ -177,7 +178,15 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(n,d=0)=>n==null||n===""||isNaN(n)?"":Number(n).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const DEMO=window.__DEMO__||null;   // the public preview: the same interface on sample data, with no server behind it
+function demoApi(path,body){ const p=path.split("?")[0], st=DEMO.state, pay=DEMO.payload;
+  if(p==="/api/state") return st; if(p==="/api/payload"||p==="/api/review") return pay; if(p==="/api/language") return {ok:true};
+  if(p==="/api/fact"){const f=st.facts; if(body.value===""||body.value==null) delete f[body.key]; else f[body.key]={value:body.value,state:body.state,source:body.source||"",by:"",updated:""};
+    st.open_facts=Object.keys(f).filter(k=>f[k].state!=="confirmed"); pay.assumed=st.open_facts.map(k=>({key:k,...f[k]})); return st;}
+  if(p==="/api/signoff"){const it=pay.package.signoff.find(i=>i.id===body.id); if(body.decision==="not adopted"&&!(body.reason||"").trim()) throw new Error("A reason is required when an item is not adopted."); Object.assign(it,{decision:body.decision,reason:body.reason||""}); return {ok:true,item:it};}
+  throw new Error("This is a preview on a sample building. Download prereview to use your own results.");}
 async function api(path,body){
+  if(DEMO) return demoApi(path,body);
   const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
   const j=await r.json(); if(!r.ok) throw new Error(j.error||r.statusText); return j;
 }
@@ -386,7 +395,8 @@ window.addEventListener("resize",()=>{if(S.step==="diag"&&S.pay) draw();});
   S.state=await api("/api/state"); const want=q.get("step"); let auto=false;
   if(S.state.runs.proposed){S.step=want||"diag"; if(S.state.reviewed){try{S.pay=await api("/api/payload");}catch(e){}} else auto=!!q.get("auto")||!want;}
   if(want) S.step=want; if(q.get("zone")) S.zone=q.get("zone"); if(q.get("roof")) S.roof=true;
-  if(document.fonts) await document.fonts.ready; render(); if(auto){const keep=S.step; await runDiag(); S.step=keep; render();}
+  if(DEMO&&DEMO.download) $(".tools").insertAdjacentHTML("afterbegin",`<a class="btn go" style="text-decoration:none;padding:6px 12px" target="_top" href="${esc(DEMO.download)}">Download</a>`);
+  if(document.fonts) await document.fonts.ready; render(); if(S.pay&&S.step==="diag"&&!auto) heatIn(); if(auto){const keep=S.step; await runDiag(); S.step=keep; render();}
 })();
 </script>
 </body>

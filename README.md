@@ -12,6 +12,8 @@ between "the simulation finished" and "the package went out":
 - **produces the submittal figures** as an Excel workbook and an HTML page, each figure with its
   EnergyPlus source, with a sign-off list for the person responsible.
 
+**[Try the interface in your browser](https://ray-shi-dev.github.io/prereview/)** on a sample building, then download it.
+
 It runs on your computer and **nothing is uploaded**. It is one file with no dependencies. It needs
 Python 3.9 or later, which it does not install for you (see "What you need" below).
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- The interface can run as a static preview on sample data (`tools/build_demo.py`), used on the project page.
+- The life-cycle line no longer overlaps its neighbours in narrow windows.
+
 ## 0.3.1
 
 - Interface redesigned around the building model: an open-top model on a drafting table, floors

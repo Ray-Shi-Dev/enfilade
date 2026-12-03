@@ -328,3 +328,24 @@ def test_precheck_flags_different_energy_rates(tmp_path):
     assert len(found) == 1 and "G2.1" in found[0].clause and found[0].objects == ["UtilityCost:Charge:Simple"]
     assert "3.1" in found[0].evidence[0]["Only in this file"] and "2.8" in found[0].evidence[1]["Only in this file"]
     assert not [f for f in precheck.check_set([first, third]) if f.rule_id == "PRE-SET"]
+
+
+def test_baseline_sizing_factors_g3122():
+    """G3.1.2.2: 1.25 heating and 1.15 cooling in every baseline; a zone's own factor replaces the global one."""
+    from types import SimpleNamespace
+    from enfilade.idf import Idf
+    from enfilade.rules import baseline as rb
+
+    zone = "Sizing:Zone,Z1,SupplyAirTemperature,12.8,,SupplyAirTemperature,40,,0.008,0.008,DSOA,{h},{c};\n"
+
+    def run(text):
+        ctx = SimpleNamespace(baselines=[SimpleNamespace(label="Baseline 0°", idf=Idf(text))], clause=lambda t: t["2010"])
+        return rb._sizing_factor_finding(ctx)
+
+    assert run("Sizing:Parameters,1.25,1.15,6;\n" + zone.format(h="", c="")).status == "PASS"
+    wrong = run("Sizing:Parameters,1.5,1.15,6;\n" + zone.format(h="", c=""))
+    assert wrong.status == "REVIEW" and "G3.1.2.2" in wrong.clause and wrong.evidence[0]["Heating sizing factor"] == "1.50"
+    assert run(zone.format(h="", c="")).status == "REVIEW"                      # no object: EnergyPlus sizes at 1.0
+    assert run("Sizing:Parameters,1.25,1.15,6;\n" + zone.format(h="1.25", c="1.3")).status == "REVIEW"
+    assert run("Sizing:Parameters,1,1,6;\n" + zone.format(h="1.25", c="1.15")).status == "PASS"
+    assert rb._sizing_factor_finding(SimpleNamespace(baselines=[SimpleNamespace(label="b", idf=None)], clause=str)) is None

@@ -71,6 +71,7 @@ difference.
 | BASE-WWR | 2010: baseline above-grade WWR (conditioned walls) = min(proposed, 40%) ± 0.5 points. Both editions: window share by orientation matches the proposed after rotation (± 3%) | FAIL |
 | BASE-WWR-2016 | 2016: the total WWR may come from Table G3.1.1-1 by building type | REVIEW with both targets |
 | BASE-SKYLIGHT | Skylight-to-roof ratio = min(proposed, 5% [2010] / 3% [2016]) | FAIL |
+| BASE-SIZING | Baseline sizing factors 1.25 heating and 1.15 cooling (G3.1.2.2), read from Sizing:Parameters and zone overrides | REVIEW |
 | BASE-SYSTEM | Modeled baseline system (Systems 1–10, from the HVAC topology and the IDF's reheat and heating coil types) against Table G3.1.1A/B (2010, by heating source; hybrids count as fossil) or Table G3.1.1-3 (2016, by climate zone) | FAIL when wrong and the inputs are firm (project.toml); REVIEW when the heating source or climate zone was inferred, when several types are mixed (G3.1.1 exceptions), or when coil types could not be verified |
 | LEED-PROCESS | Process share of baseline energy (site energy as a proxy for cost) | REVIEW < 25% |
 

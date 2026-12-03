@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3
+
+- **First blind test** ([docs/BLIND-TEST.md](docs/BLIND-TEST.md)): a separate process that could not see this repository planted 20 mistakes and 4 allowed changes in a set of clean models. 13 of 20 mistakes were caught and none of the 4 allowed changes was flagged. The seven misses are listed with what each needs.
+- **New check from the first miss: baseline sizing factors** (BASE-SIZING, G3.1.2.2). Each baseline model is read for 1.25 heating and 1.15 cooling, including zones that carry their own factor. Reported as REVIEW, because capacities entered by hand do not show in these factors.
+- The fault lab's reference baselines were built with other sizing factors, so they now show this finding until they are rebuilt; the lab scorecards in this folder predate the check.
+
 ## 0.4.2
 
 - **The 2016 and 2019 rule packs are compared with their text**, table by table ([docs/VERIFICATION-2016-2019.md](docs/VERIFICATION-2016-2019.md)). Findings that rest on those tables can now be reported as FAIL; before they stopped at REVIEW.

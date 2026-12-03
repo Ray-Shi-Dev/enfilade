@@ -33,6 +33,12 @@ CL_SKY = {"2010": "ASHRAE 90.1-2010 Table G3.1 #5(e) — skylights = proposed or
 CL_SYS = {"2010": "ASHRAE 90.1-2010 G3.1.1 and Tables G3.1.1A/B — baseline HVAC system type (fossil or hybrid vs "
                   "electric heat)",
           "2016": "ASHRAE 90.1-2016 G3.1.1 and Table G3.1.1-3 — baseline HVAC system type by climate zone"}
+CL_SIZE = {"2010": "ASHRAE 90.1-2010 G3.1.2.2 Equipment Capacities — baseline capacities from sizing runs, oversized "
+                  "15% for cooling and 25% for heating",
+           "2016": "ASHRAE 90.1-2016 G3.1.2.2 Equipment Capacities — baseline capacities from sizing runs, oversized "
+                   "15% for cooling and 25% for heating",
+           "2019": "ASHRAE 90.1-2019 G3.1.2.2 Equipment Capacities — baseline capacities from sizing runs, oversized "
+                   "15% for cooling and 25% for heating"}
 CL_PROC = ("LEED v4/v4.1 EA Prerequisite Minimum Energy Performance — process energy below 25% of baseline "
            "energy cost must be documented")
 
@@ -571,6 +577,54 @@ def _process_share(ctx: Context) -> Optional[Finding]:
                    clause=CL_PROC)
 
 
+def _num(text: str) -> Optional[float]:
+    try:
+        return float(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def _sizing_factor_finding(ctx: Context) -> Optional[Finding]:
+    """G3.1.2.2: the ratio between the capacities simulated and those of the sizing runs is 1.15 for cooling
+    and 1.25 for heating. Read from the model inputs (Sizing:Parameters and any Sizing:Zone override). REVIEW,
+    not FAIL: capacities can also be entered by hand, which these factors do not show."""
+    rows, bad, seen = [], False, False
+    for b in ctx.baselines:
+        if b.idf is None:
+            continue
+        seen = True
+        sp = b.idf.first("Sizing:Parameters")
+        heat = (_num(sp.get(0)) if sp else None) or 1.0     # EnergyPlus uses 1.0 when the field is blank
+        cool = (_num(sp.get(1)) if sp else None) or 1.0
+        over = []
+        for z in b.idf.by_class("Sizing:Zone"):
+            zh, zc = _num(z.get(10)), _num(z.get(11))
+            if (zh and abs(zh - 1.25) > 0.005) or (zc and abs(zc - 1.15) > 0.005):
+                over.append(z.get(0))
+            # a zone value replaces the global one for that zone
+        zone_all = [(_num(z.get(10)), _num(z.get(11))) for z in b.idf.by_class("Sizing:Zone")]
+        covered_h = zone_all and all(h for h, _ in zone_all)
+        covered_c = zone_all and all(c for _, c in zone_all)
+        ok = ((covered_h or abs(heat - 1.25) <= 0.005) and (covered_c or abs(cool - 1.15) <= 0.005) and not over)
+        bad |= not ok
+        rows.append({"Baseline run": b.label, "Heating sizing factor": f"{heat:.2f}", "Cooling sizing factor": f"{cool:.2f}",
+                     "Zones with their own factor that differs": ", ".join(over[:8]) or "none",
+                     "Required": "1.25 heating, 1.15 cooling", "OK": "yes" if ok else "NO"})
+    if not seen:
+        return None
+    clause = ctx.clause(CL_SIZE)
+    if bad:
+        return Finding("BASE-SIZING", "Baseline sizing factors", REVIEW,
+                       "The baseline sizing factors are not 1.25 for heating and 1.15 for cooling in every baseline "
+                       "model. If the capacities were entered by hand at those ratios instead, say so in the "
+                       "narrative; otherwise set the factors.",
+                       clause=clause, evidence=rows, objects=["Sizing:Parameters"],
+                       fixes=["Set Sizing:Parameters to heating 1.25 and cooling 1.15 in each baseline model, and "
+                              "clear zone-level factors that differ."])
+    return Finding("BASE-SIZING", "Baseline sizing factors", PASS,
+                   "Baseline sizing factors are 1.25 for heating and 1.15 for cooling.", clause=clause, evidence=rows)
+
+
 def check(ctx: Context) -> List[Finding]:
     if not ctx.pair_ready:
         return []
@@ -579,6 +633,9 @@ def check(ctx: Context) -> List[Finding]:
     out.extend(_wwr_findings(ctx))
     out.extend(_skylight_findings(ctx))
     out.append(_system_finding(ctx))
+    size = _sizing_factor_finding(ctx)
+    if size is not None:
+        out.append(size)
     proc = _process_share(ctx)
     if proc is not None:
         out.append(proc)

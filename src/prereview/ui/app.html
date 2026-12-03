@@ -383,7 +383,7 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
  .table canvas{position:relative;inset:auto;grid-column:1/-1;height:clamp(400px,60vh,560px)}
  #tags{position:absolute;inset:0;pointer-events:none}
  .hud.bl,.hud.br{position:static;padding:14px;grid-row:2;align-self:start} .hud.bl{grid-column:1} .hud.br{grid-column:2;justify-content:flex-end}
- .st{min-width:88px;padding-left:17px} .st b{font-size:12.5px} .st small{font-size:11px}
+ .st{flex:1 1 auto;min-width:auto;padding:0 4px 0 15px} .st b{font-size:12px;overflow:visible} .st small{font-size:11px}
  .hud.bl .panel,.hud.br .panel{background:none;backdrop-filter:none} .zl{max-height:none}
  .hud.tl{right:110px} .hud.tl .seg{flex-wrap:wrap}
  .insp{border-left:0;overflow:visible} .insp header{position:static}
@@ -433,7 +433,7 @@ async function api(path,body){
   const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
   const j=await r.json(); if(!r.ok) throw new Error(j.error||r.statusText); return j;
 }
-const STEPS=[["drawings","Drawings",1],["facts","Facts"],["model","Model",1],["baseline","Baseline",1],["sim","Results"],["diag","Diagnosis"],["options","Options",1],["submit","Submittal"],["review","Comments",1]];
+const STEPS=[["drawings","Drawings",1],["facts","Project facts"],["model","Model",1],["baseline","Baseline",1],["sim","Results"],["diag","Diagnosis"],["options","Options",1],["submit","Submittal"],["review","Comments",1]];
 const LATER={
  drawings:["Read the drawings, exactly","Equipment schedules, rooms, areas, luminaires and fan data will be read from vector PDF and DWG with their position on the sheet. Anything uncertain or contradictory becomes a question for the design team, and a new revision shows what it changes."],
  model:["Build the model from the project, not by hand","The proposed model will be generated from the project file, so changing one room regenerates only that room. Existing IDF, OpenStudio and Honeybee models can be brought in."],
@@ -466,8 +466,8 @@ const FIG={"drawings":"<rect class='wn' x='8' y='8' width='128' height='116' rx=
  "review":"<rect class='fm' x='12' y='0' width='23' height='11' rx='1.5'/><text class='ft' x='23.4' y='8' text-anchor='middle'>PDF</text><rect class='fm' x='38.8' y='0' width='78' height='11' rx='1.5'/><text class='ft' x='77.8' y='8' text-anchor='middle'>review comments</text><g class='fq0'><path class='l' d='M12 18h62v13H24l-5 5v-5h-7z'/><path class='h' d='M18 23h30M18 27h20'/></g><g class='fq1'><path class='l' d='M12 38h62v13H24l-5 5v-5h-7z'/><path class='h' d='M18 43h37M18 47h25'/></g><g class='fq2'><path class='l' d='M12 58h62v13H24l-5 5v-5h-7z'/><path class='h' d='M18 63h44M18 67h30'/></g><g class='fq3'><path class='l' d='M12 78h62v13H24l-5 5v-5h-7z'/><path class='h' d='M18 83h31M18 87h35'/></g><g class='fq4'><path class='l' d='M12 98h62v13H24l-5 5v-5h-7z'/><path class='h' d='M18 103h38M18 107h24'/></g><path class='a fw fw5' pathLength='1' d='M80 25C104 25 104 34 128 34M80 45C104 45 104 34 128 34'/><path class='a fw fw6' pathLength='1' d='M80 65C104 65 104 68 128 68M80 85C104 85 104 68 128 68'/><path class='a fw fw7' pathLength='1' d='M80 105C104 105 104 102 128 102'/><g class='fq5'><rect class='f' x='128' y='23' width='182' height='22'/><text class='t' x='138' y='37.5'>Missing drawing</text><rect class='af' x='286' y='30' width='7' height='8'/><rect class='af' x='276' y='30' width='7' height='8'/></g><g class='fq6'><rect class='f' x='128' y='57' width='182' height='22'/><text class='t' x='138' y='71.5'>Different reading</text><rect class='af' x='286' y='64' width='7' height='8'/><rect class='af' x='276' y='64' width='7' height='8'/></g><g class='fq7'><rect class='f' x='128' y='91' width='182' height='22'/><text class='t' x='138' y='105.5'>Numbers differ</text><rect class='af' x='286' y='98' width='7' height='8'/></g><g class='fq9'><text class='d' x='128' y='128'>each reply drafted with its evidence</text></g>"};
 const fig=id=>FIG[id]?`<svg class="fig" viewBox="0 0 320 132" role="img" aria-hidden="true">${FIG[id]}</svg>`:"";
 function vMap(){
-  return `<div class="sheetwrap"><div class="map"><h1>One path, from the first drawing to the last review comment</h1>
-  <p class="lead">43 things that go wrong on real LEED and Appendix G projects, each with what the program does about it. 20 work today; the rest are planned.</p>
+  return `<div class="sheetwrap"><div class="map"><h1>The whole life of a LEED energy model, on one path</h1>
+  <p class="lead">From the first drawing to the last review comment. The program drafts each step and shows where every number came from; you approve. ${MAP.reduce((a,m)=>a+m[3].length,0)} things that go wrong on real projects are listed here with what the program does about each: ${MAP.reduce((a,m)=>a+m[3].filter(x=>x[0]).length,0)} work today, the rest are planned.</p>
   <div class="key"><span><i class="pip done"></i>Works today</span><span><i class="pip" style="border-style:dotted"></i>Planned</span></div>
   <div class="flow">${MAP.map(([id,name,ask,items])=>{const n=items.filter(x=>x[0]).length; return `<div class="stn ${n===items.length?"all":n?"some":""}" data-step="${id}"><i></i><h3>${name}</h3><p class="ask">${ask}</p>${fig(id)}<ul>${items.map(([r,q,t])=>`<li class="${r?"y":""}"><em>${q}</em>${t}</li>`).join("")}</ul></div>`}).join("")}</div>
   <div class="spine"><b>One project file underneath</b><span>Values, sources, states and drawing revisions live in one place. Models and documents are produced from it, so a change recomputes only what depends on it, and every figure traces back to where it came from.</span><span>Runs on your computer. One file, nothing installed.</span></div>
@@ -485,8 +485,9 @@ function stepState(id){
 }
 function frame(){
   $("#rail").innerHTML=STEPS.map(([id,name,later])=>{const [c,n]=stepState(id);
-    const word=later?"planned":c==="fix"?n+" to fix":c==="open"?n+(id==="facts"?" to confirm":id==="submit"?" to sign off":" to review"):c==="done"?(id==="sim"?"loaded":"done"):"not started";
-    return `<button class="st ${S.step===id?"on":""} ${later?"later":""}" data-step="${id}" title="${name}: ${word}"><b>${name}</b><small class="${later?"":c}">${word}</small></button>`}).join("");
+    const part=later&&(MAP.find(m=>m[0]===id)||[0,0,0,[]])[3].some(x=>x[0]);
+    const word=later?(part?"partly today":"planned"):c==="fix"?n+" to fix":c==="open"?n+(id==="facts"?" to confirm":id==="submit"?" to sign off":" to review"):c==="done"?(id==="sim"?"loaded":"done"):"not started";
+    return `<button class="st ${S.step===id?"on":""} ${later&&!part?"later":""}" data-step="${id}" title="${name}: ${word}"><b>${name}</b><small class="${later?"":c}">${word}</small></button>`}).join("");
   {const r=$("#rail"), on=r.querySelector(".st.on"); if(on&&r.scrollWidth>r.clientWidth) r.scrollLeft=Math.max(0,on.offsetLeft-(r.clientWidth-on.offsetWidth)/2);}
   $$("#rail .st").forEach(b=>b.onclick=()=>go(b.dataset.step));
   $("#pname").textContent=S.state?.facts?.name?.value||"";

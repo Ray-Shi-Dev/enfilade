@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.21
+
+- The project describes itself by its aim: the whole life of a LEED / Appendix G energy model in one tool, with what works today stated next to it. README, package description and the interface's whole-path page say the same thing.
+
 ## 0.3.20
 
 - Submittal opens with one answer and one picture: the saving as a large figure beside the baseline and proposed costs as two bars, then what still stands before the export (to fix, to confirm, to sign off) as a row that leads to the package. Each one opens the place where it is settled.

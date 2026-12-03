@@ -1,8 +1,15 @@
 # eplus-prereview
 
-**From finished EnergyPlus runs to a submittal you can defend.** `prereview` reads the results of an
-ASHRAE 90.1 Appendix G / LEED energy model (the proposed run and the baseline runs) and does the part
-between "the simulation finished" and "the package went out":
+**The whole life of a LEED / ASHRAE 90.1 Appendix G energy model, in one tool.** The aim is one path
+from the first drawing to the reply to the last review comment: the program drafts each step, shows
+where every number came from, and you approve. Nothing enters a model or a document without a source.
+
+It is built in the open, one station at a time. Nine stations make the path: drawings, project facts,
+model, baseline, results, diagnosis, options, submittal, comments. **Six of them have working parts
+today** (project facts, model, baseline, results, diagnosis, submittal), covering 20 of the 43 things
+the path guards against. Drawings, options and comments are planned ([docs/PLAN.md](docs/PLAN.md)).
+
+What it does today, starting from finished EnergyPlus runs (the proposed run and the baseline runs):
 
 - **checks** the models the way a reviewer does, and shows the numbers, the objects and the section
   behind every finding;

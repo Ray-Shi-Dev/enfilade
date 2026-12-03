@@ -53,6 +53,9 @@ SYSTEM_NAMES = {
     8: "System 8 – VAV with PFP boxes (chilled water, electric reheat)",
     9: "System 9 – Heating and ventilation (fossil furnace)",
     10: "System 10 – Heating and ventilation (electric)",
+    11: "System 11 – Single-zone VAV (chilled water)",
+    12: "System 12 – Single-zone constant volume (chilled water, hot-water fossil boiler)",
+    13: "System 13 – Single-zone constant volume (chilled water, electric resistance)",
 }
 
 
@@ -472,6 +475,18 @@ def expected_system(edition: str, building_type: str, floors: int, area_ft2: flo
         return (1 if fossil else 2), "residential"
     if building_type == "heated_only_storage":
         return (9 if fossil else 10), "heated-only storage"
+    if edition == "2016" and building_type == "public_assembly":
+        # Table G3.1.1-3, same rows in 2016 and 2019
+        if area_ft2 < 120000:
+            return (3 if fossil else 4), "public assembly under 120,000 ft²"
+        return (12 if fossil else 13), "public assembly of 120,000 ft² or more"
+    if edition == "2016" and building_type == "hospital":
+        # Note 4 to Table G3.1.1-3: System 5 or 7 in all climate zones. The table does not say where the line
+        # between the two falls; the size rows of other nonresidential buildings are used, which is also how
+        # openstudio-standards reads it. Reported as REVIEW for that reason.
+        if floors > 5 or area_ft2 > 150000:
+            return 7, "hospital, more than 5 floors or > 150,000 ft² (System 5 or 7 in every climate zone)"
+        return 5, "hospital, 5 floors or fewer and 150,000 ft² or less (System 5 or 7 in every climate zone)"
     if edition == "2016" and building_type == "retail" and floors <= 2:
         return (3 if fossil else 4), "retail, 2 floors or fewer"
     if floors <= 3 and area_ft2 < 25000:
@@ -503,12 +518,17 @@ def _system_finding(ctx: Context) -> Finding:
                        "Needs " + " and ".join(missing) + " (project facts: the web form or project.toml)." +
                        (f" {_sentence(basis_txt)}." if basis_txt else ""), clause=clause)
     btype = (pj.building_type or "nonresidential").lower()
-    if ctx.pack.fixed_baseline and btype in ("public_assembly", "hospital"):
-        return Finding("BASE-SYSTEM", "Baseline HVAC system type", REVIEW,
-                       f"90.1-{ctx.edition} has special rows for {btype.replace('_', ' ')}; check Table G3.1.1-3 by hand.",
-                       clause=clause)
+    if not ctx.pack.fixed_baseline and btype in ("public_assembly", "hospital"):
+        btype = "nonresidential"           # the 2010 table has no rows of their own for them
     area_ft2 = area_m2 * FT2_PER_M2
     num, why = expected_system(ctx.pack.clause_family, btype, int(pj.floors_above_grade), area_ft2, heat)
+    if num in (12, 13):
+        return Finding("BASE-SYSTEM", "Baseline HVAC system type", REVIEW,
+                       f"Expected {SYSTEM_NAMES[num]} ({why}; {area_ft2:,.0f} ft² conditioned; {basis_txt}). This "
+                       "check cannot yet recognise that system in a model, so compare the baseline with it by hand.",
+                       clause=clause)
+    if btype == "hospital":
+        firm = False                       # see expected_system: the split between Systems 5 and 7 is read, not tabulated
     rows, bad, partial, unverified = [], False, False, False
     for b in ctx.baselines:
         systems = classify_systems(b)
@@ -532,7 +552,9 @@ def _system_finding(ctx: Context) -> Finding:
         status = FAIL if firm else REVIEW
         msg = f"Expected {SYSTEM_NAMES[num]} for this building ({basis})."
         if not firm:
-            msg += " The expectation rests on an inferred input; set it in project.toml to make this check firm."
+            msg += (" For a hospital the standard says System 5 or 7 without giving the dividing line; confirm which applies."
+                    if btype == "hospital" else
+                    " The expectation rests on an inferred input; set it in project.toml to make this check firm.")
         return Finding("BASE-SYSTEM", "Baseline HVAC system type", status, msg, clause=clause, evidence=rows,
                        fixes=[f"Model the baseline with {SYSTEM_NAMES[num]}.",
                               "If some zones qualify for G3.1.1 exceptions (different use, schedule or loads), "

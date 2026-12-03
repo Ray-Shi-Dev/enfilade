@@ -587,6 +587,108 @@ def _hvac_operation(ctx: Context) -> Finding:
                    "HVAC systems serving each zone run on the same hours in every model.", clause=CL_HVAC)
 
 
+_FUELS = {"electricity", "natural gas", "propane", "fueloilno1", "fueloilno2", "diesel", "gasoline", "coal",
+          "districtheating", "districtheatingwater", "districtheatingsteam", "otherfuel1", "otherfuel2", "steam"}
+CL_SWH = "ASHRAE 90.1-2010 Table G3.1 #11 Service Hot-Water Systems — the baseline uses the same energy source as the proposed"
+CL_ALL_LOADS = ("Table G3.1 #1 Design Model — every end-use load within and associated with the building is "
+                "modeled, facade and other exterior lighting included")
+
+
+def _water_heating_fuel(ctx: Context) -> Optional[Finding]:
+    """90.1-2010: the baseline water heater uses the proposed one's energy source. From 2016 the baseline
+    type comes from a table by building type, so this comparison is made for 2010 only."""
+    if ctx.pack.fixed_baseline:
+        return None
+
+    def fuels(model: ModelRun) -> Optional[List[str]]:
+        # the heater's own fuel as entered; results are the fallback, because a small heater whose losses
+        # are met by an electric parasitic load shows no energy under its own fuel
+        if model.idf is not None:
+            found = set()
+            for cls, i in (("WaterHeater:Mixed", 10), ("WaterHeater:Stratified", 16)):
+                for o in model.idf.by_class(cls):
+                    v = o.get(i).strip().lower().replace("naturalgas", "natural gas")
+                    if v in _FUELS:
+                        found.add(v)
+            if found:
+                return sorted(found)
+        row = model.end_uses_gj().get("WATER SYSTEMS")
+        if row is None:
+            return None
+        return sorted(k.strip().lower() for k, v in row.items() if v > 1e-6)
+
+    p = fuels(ctx.proposed)
+    if not p:
+        return None
+    rows, bad = [], False
+    for b in ctx.baselines:
+        f = fuels(b)
+        if f is None:
+            continue
+        same = f == p
+        bad |= not same
+        rows.append({"Baseline run": b.label, "Proposed water heating energy": ", ".join(p),
+                     "Baseline water heating energy": ", ".join(f) or "none", "Same": "yes" if same else "NO"})
+    if not rows:
+        return None
+    if bad:
+        return Finding("CONS-SWH", "Service water heating energy source the same", FAIL,
+                       "Service water heating uses a different energy source in the baseline than in the proposed "
+                       "model.", clause=CL_SWH, evidence=rows,
+                       fixes=["Give the baseline water heater the proposed one's fuel, at the minimum efficiency "
+                              "for that fuel and size."])
+    return Finding("CONS-SWH", "Service water heating energy source the same", PASS,
+                   "Service water heating uses the same energy source in both models: " + ", ".join(p) + ".",
+                   clause=CL_SWH, evidence=rows)
+
+
+def _exterior_lights(model: ModelRun) -> Optional[Dict[str, float]]:
+    if model.idf is None:
+        return None
+    out: Dict[str, float] = {}
+    for o in model.idf.by_class("Exterior:Lights"):
+        try:
+            out[o.get(0).strip().upper()] = float(o.get(2) or 0)
+        except ValueError:
+            return None
+    return out
+
+
+def _exterior_lighting(ctx: Context) -> Optional[Finding]:
+    """An exterior lighting load present in one model and absent, or set to zero, in the other. A lower
+    proposed power is a saving and is not raised here; a load that has disappeared is."""
+    p = _exterior_lights(ctx.proposed)
+    if p is None:
+        return None
+    rows, seen = [], False
+    for b in ctx.baselines:
+        e = _exterior_lights(b)
+        if e is None:
+            continue
+        seen = True
+        for name in sorted(set(p) | set(e)):
+            pw, bw = p.get(name), e.get(name)
+            if (bw or 0) > 0 and not (pw or 0) > 0:
+                rows.append({"Baseline run": b.label, "Exterior:Lights": name, "Baseline W": f"{bw:.1f}",
+                             "Proposed W": "missing" if pw is None else f"{pw:.1f}"})
+            elif (pw or 0) > 0 and not (bw or 0) > 0:
+                rows.append({"Baseline run": b.label, "Exterior:Lights": name,
+                             "Baseline W": "missing" if bw is None else f"{bw:.1f}", "Proposed W": f"{pw:.1f}"})
+    if not seen or not (p or rows):
+        return None
+    if rows:
+        names = sorted({r["Exterior:Lights"] for r in rows})
+        return Finding("CONS-EXTLIGHT", "Exterior lighting present in both models", REVIEW,
+                       f"{len(names)} exterior lighting load{'s are' if len(names) != 1 else ' is'} in one model and "
+                       "missing or zero in the other. Exterior lighting is part of both models; if the load does "
+                       "not exist in the design, remove it from both.",
+                       clause=CL_ALL_LOADS, evidence=rows, objects=names,
+                       fixes=["Model each exterior lighting load in both models: the designed power in the proposed, "
+                              "the allowance (or the same power for non-tradable surfaces) in the baseline."])
+    return Finding("CONS-EXTLIGHT", "Exterior lighting present in both models", PASS,
+                   "Every exterior lighting load appears in both models.", clause=CL_ALL_LOADS)
+
+
 def check(ctx: Context) -> List[Finding]:
     if not ctx.pair_ready:
         return []
@@ -625,4 +727,7 @@ def check(ctx: Context) -> List[Finding]:
     out.append(_infiltration(ctx))
     out.append(_lighting_schedules(ctx))
     out.append(_outdoor_air(ctx))
+    for extra in (_water_heating_fuel(ctx), _exterior_lighting(ctx)):
+        if extra is not None:
+            out.append(extra)
     return out

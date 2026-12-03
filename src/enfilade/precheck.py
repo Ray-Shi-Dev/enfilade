@@ -21,6 +21,31 @@ def _f(rule, title, status, msg, clause="", fixes=None, objects=None) -> Finding
     return Finding(rule, title, status, msg, clause=clause, fixes=fixes or [], objects=objects or [])
 
 
+def _never_on(idf: Idf) -> set:
+    """Names (upper case) of schedules whose value is zero for the whole year."""
+    names = set()
+    for o in idf.by_class("Schedule:Constant"):
+        try:
+            if float(o.get(2) or 0) == 0:
+                names.add(o.get(0).strip().upper())
+        except ValueError:
+            pass
+    for o in idf.by_class("Schedule:Compact"):
+        vals = []
+        for f in o.fields[2:]:
+            for part in f.split(","):
+                t = part.strip()
+                if not t or t.lower().startswith(("through", "for", "until", "interpolate")):
+                    continue
+                vals.append(t)
+        try:
+            if vals and all(float(v) == 0 for v in vals):
+                names.add(o.get(0).strip().upper())
+        except ValueError:
+            pass
+    return names
+
+
 def check_idf(idf: Idf, label: str = "") -> List[Finding]:
     out: List[Finding] = []
     # run period
@@ -101,6 +126,17 @@ def check_idf(idf: Idf, label: str = "") -> List[Finding]:
                           f"OutputControl:ReportingTolerances is {max(vals):.2f} K. A tolerance wider than 1.11 K "
                           f"(2 °F) hides unmet hours and draws review comments; fix the cause instead.", "",
                           ["Keep the tolerance at or below 1.11 K and use the same value in every model."]))
+    # equipment that is never available
+    off = _never_on(idf)
+    dead = [f"{o.cls} “{o.get(0)}”" for o in idf.objects
+            if (o.cls.upper().startswith("COIL:") or o.cls.upper().startswith("FAN:")) and o.get(1).strip().upper() in off]
+    if dead:
+        out.append(_f("PRE-OFF", "Equipment that is never available", REVIEW,
+                      f"{len(dead)} coil{'s' if len(dead) != 1 else ''} or fan{'s' if len(dead) != 1 else ''} "
+                      f"with an availability schedule that is zero all year: {'; '.join(dead[:6])}"
+                      f"{' and more' if len(dead) > 6 else ''}. A component switched off this way does nothing; "
+                      "the zone it serves can lose heating or cooling without passing the unmet-hours limit.", "",
+                      ["Give the component the schedule it is designed to follow, or remove it from the model."]))
     # HVACTemplate
     if idf.has_class_prefix("HVACTemplate:"):
         out.append(_f("PRE-TEMPLATE", "HVACTemplate objects", INFO,

@@ -26,12 +26,18 @@ def baseline_fan_power(cfm: float, system: int, motor_table: Dict[float, float],
                        ) -> Tuple[float, float, float, float]:
     """(watts, brake horsepower, motor size hp, motor efficiency %) for a baseline supply airflow.
 
-    Systems 1 and 2: 0.3 W per cfm. Systems 3 and 4: bhp = 0.00094 x cfm + A. Systems 5 to 8:
-    bhp = 0.0013 x cfm + A. Watts = bhp x 746 / motor efficiency, with the efficiency of the next motor
-    size above the brake horsepower. A is the pressure-drop adjustment (0 when none is claimed)."""
-    if system in (1, 2):
+    Systems 1 and 2, and the supply fan of Systems 9 and 10: 0.3 W per cfm. Brake horsepower for the others
+    (Table G3.1.2.9): 0.00094 x cfm + A for constant-volume Systems 3, 4, 12 and 13; 0.0013 x cfm + A for
+    variable-volume Systems 5 to 8; 0.00062 x cfm + A for System 11. Watts = bhp x 746 / motor efficiency,
+    with the efficiency of the next motor size above the brake horsepower. A is the pressure-drop adjustment
+    (0 when none is claimed).
+
+    Systems 11 to 13 exist from the 2016 edition. The 2016 table heads its constant-volume column "Systems 3
+    to 4" while the formula above it names Systems 12 and 13 as well; the 2019 table names all four. The
+    non-mechanical cooling fan of Systems 9 and 10 (0.054 W per cfm) is not handled here."""
+    if system in (1, 2, 9, 10):
         return 0.3 * cfm, 0.0, 0.0, 0.0
-    k = 0.00094 if system in (3, 4) else 0.0013
+    k = 0.00094 if system in (3, 4, 12, 13) else 0.00062 if system == 11 else 0.0013
     bhp = k * cfm + a_bhp
     sizes = sorted(motor_table)
     motor = next((s for s in sizes if s > bhp), sizes[-1])

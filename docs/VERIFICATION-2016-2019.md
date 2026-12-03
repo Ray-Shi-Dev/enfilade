@@ -22,9 +22,10 @@ What follows from it:
 - Climate zone 0 exists from the 2016 edition (Table 5.5-0, and Table G3.4-1 covers zones 0 and 1). The 2010
   edition has zones 1 to 8.
 
-Not encoded, so still a hand check: public assembly and hospital system rows, fan power of Systems 9 to 13,
-the semiheated envelope column, the 3 W/gpm added for a computer-room fluid economizer, and the Space-by-Space
-lighting table (Table G3.7).
+Not encoded, so still a hand check: the semiheated envelope column, the Space-by-Space lighting table
+(Table G3.7), the 3 W/gpm added for a computer-room fluid economizer, and recognising Systems 11 to 13 in a
+model. Public assembly and hospital rows and the fan power of Systems 9 to 13 were encoded in 0.4.4 after a
+second comparison with an independent source ([CROSSCHECK.md](CROSSCHECK.md)).
 
 How to redo this: `tests/test_v02.py::test_fixed_baseline_tables_as_compared_with_the_2016_and_2019_text`
 holds the numbers as they were read. Changing a table means changing that test, which means going back to

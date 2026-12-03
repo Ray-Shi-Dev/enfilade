@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.4
+
+- **The rule tables were compared with independent sources** ([docs/CROSSCHECK.md](docs/CROSSCHECK.md)): the data files and code of openstudio-standards, and the motor table of PNNL's Ruleset Checking Tool. 206 rows compared; no row where either side is wrong. The only numerical difference is rounding between the SI and I-P editions of the 2010 envelope tables, under 0.6%.
+- **Public assembly and hospital buildings get an expected baseline system** under 2016 and 2019 (Table G3.1.1-3). Hospital mismatches are REVIEW, because the standard does not say where the line between System 5 and System 7 falls.
+- **Fan power formula covers Systems 9 to 13** (0.3 W/cfm for 9 and 10; 0.00094 × cfm for 12 and 13; 0.00062 × cfm for 11).
+- **Three checks from the first blind test's misses:** service water heating energy source the same in both models under 2010 (CONS-SWH, Table G3.1 #11); an exterior lighting load present in one model and gone from the other (CONS-EXTLIGHT); a coil or fan that is never available (PRE-OFF, before simulation).
+- The 2010 text was checked for a limit on how far the proposed unmet hours may exceed the baseline's: G3.1.2.3 has none, only 300 hours for each model. No such rule is applied.
+
 ## 0.4.3
 
 - **First blind test** ([docs/BLIND-TEST.md](docs/BLIND-TEST.md)): a separate process that could not see this repository planted 20 mistakes and 4 allowed changes in a set of clean models. 13 of 20 mistakes were caught and none of the 4 allowed changes was flagged. The seven misses are listed with what each needs.

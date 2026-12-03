@@ -349,3 +349,71 @@ def test_baseline_sizing_factors_g3122():
     assert run("Sizing:Parameters,1.25,1.15,6;\n" + zone.format(h="1.25", c="1.3")).status == "REVIEW"
     assert run("Sizing:Parameters,1,1,6;\n" + zone.format(h="1.25", c="1.15")).status == "PASS"
     assert rb._sizing_factor_finding(SimpleNamespace(baselines=[SimpleNamespace(label="b", idf=None)], clause=str)) is None
+
+
+def test_public_assembly_hospital_rows_and_fan_power_of_later_systems():
+    """Table G3.1.1-3 (2016, 2019) and Table G3.1.2.9, as read in the text and as openstudio-standards has them."""
+    from enfilade.rules.baseline import expected_system as es
+    from enfilade.rules.systems import baseline_fan_power as fp
+    from enfilade.rulesets.tables import MOTOR_EFF_FIXED as M
+    assert es("2016", "public_assembly", 2, 119999, "fossil")[0] == 3
+    assert es("2016", "public_assembly", 2, 119999, "electric")[0] == 4
+    assert es("2016", "public_assembly", 9, 120000, "fossil")[0] == 12
+    assert es("2016", "public_assembly", 1, 500000, "electric")[0] == 13
+    for heat in ("fossil", "electric"):                      # hospitals: System 5 or 7 in every climate zone
+        assert es("2016", "hospital", 2, 20000, heat)[0] == 5
+        assert es("2016", "hospital", 5, 150000, heat)[0] == 5
+        assert es("2016", "hospital", 6, 20000, heat)[0] == 7
+        assert es("2016", "hospital", 3, 150001, heat)[0] == 7
+    assert fp(10000, 9, M)[0] == 3000 and fp(10000, 10, M)[0] == 3000            # 0.3 W/cfm
+    assert abs(fp(10000, 12, M)[1] - 9.4) < 1e-9 and abs(fp(10000, 13, M)[1] - 9.4) < 1e-9
+    assert abs(fp(10000, 11, M)[1] - 6.2) < 1e-9 and abs(fp(10000, 5, M)[1] - 13.0) < 1e-9
+    w, bhp, motor, eff = fp(10000, 11, M)                                         # 6.2 bhp -> 7.5 hp motor, 89.5%
+    assert (motor, eff) == (7.5, 89.5) and abs(w - 6.2 * 746 / 0.895) < 1e-6
+
+
+def _fake_ctx(proposed_idf, baseline_idfs, fixed=False):
+    from types import SimpleNamespace
+    from enfilade.idf import Idf
+    mk = lambda label, text: SimpleNamespace(label=label, idf=Idf(text), end_uses_gj=lambda: {})
+    return SimpleNamespace(proposed=mk("Proposed", proposed_idf),
+                           baselines=[mk(f"Baseline {i}", t) for i, t in enumerate(baseline_idfs)],
+                           pack=SimpleNamespace(fixed_baseline=fixed))
+
+
+def test_water_heating_fuel_same_in_2010_only():
+    """Table G3.1 #11 (2010): the baseline water heater uses the proposed one's energy source."""
+    from enfilade.rules import consistency as c
+    wh = "WaterHeater:Mixed,WH,0.15,Sch,2,82,Cycle,11000,,,,{fuel},{eff};\n"
+    same = c._water_heating_fuel(_fake_ctx(wh.format(fuel="electricity", eff=1), [wh.format(fuel="Electricity", eff=1)]))
+    assert same.status == "PASS"
+    diff = c._water_heating_fuel(_fake_ctx(wh.format(fuel="electricity", eff=1), [wh.format(fuel="NaturalGas", eff=0.8)]))
+    assert diff.status == "FAIL" and "#11" in diff.clause and diff.evidence[0]["Baseline water heating energy"] == "natural gas"
+    assert c._water_heating_fuel(_fake_ctx(wh.format(fuel="electricity", eff=1), [wh.format(fuel="NaturalGas", eff=0.8)], fixed=True)) is None
+    assert c._water_heating_fuel(_fake_ctx("Zone,Z;\n", ["Zone,Z;\n"])) is None    # no water heater: nothing to say
+
+
+def test_exterior_lighting_missing_from_one_model_is_raised_but_a_saving_is_not():
+    from enfilade.rules import consistency as c
+    el = "Exterior:Lights,Facade,Sch,{w},AstronomicalClock;\n"
+    assert c._exterior_lighting(_fake_ctx(el.format(w=300), [el.format(w=445.5)])).status == "PASS"   # lower power: a saving
+    zero = c._exterior_lighting(_fake_ctx(el.format(w=0), [el.format(w=445.5)]))
+    assert zero.status == "REVIEW" and zero.evidence[0]["Proposed W"] == "0.0" and zero.objects == ["FACADE"]
+    gone = c._exterior_lighting(_fake_ctx("Zone,Z;\n", [el.format(w=445.5)]))
+    assert gone.status == "REVIEW" and gone.evidence[0]["Proposed W"] == "missing"
+    assert c._exterior_lighting(_fake_ctx(el.format(w=300), ["Zone,Z;\n"])).status == "REVIEW"
+    assert c._exterior_lighting(_fake_ctx("Zone,Z;\n", ["Zone,Z;\n"])) is None
+
+
+def test_equipment_that_is_never_available():
+    from enfilade import precheck
+    from enfilade.idf import Idf
+    base = ("Schedule:Compact,ALWAYS_OFF,Fraction,Through: 12/31,For: AllDays,Until: 24:00,0.0;\n"
+            "Schedule:Compact,ALWAYS_ON,Fraction,Through: 12/31,For: AllDays,Until: 24:00,1.0;\n"
+            "Schedule:Compact,NIGHT_OFF,Fraction,Through: 12/31,For: AllDays,Until: 7:00,0,Until: 24:00,1;\n"
+            "Schedule:Constant,ZERO,Fraction,0;\n")
+    coil = "Coil:Heating:Fuel,{n},{s},NaturalGas,0.8,Autosize,In,Out;\n"
+    ids = lambda text: [f for f in precheck.check_idf(Idf(text), "p") if f.rule_id == "PRE-OFF"]
+    assert not ids(base + coil.format(n="A", s="ALWAYS_ON") + coil.format(n="B", s="NIGHT_OFF"))
+    hit = ids(base + coil.format(n="A", s="always_off") + "Fan:OnOff,F1,ZERO,0.6,600,Autosize,0.9,1,In,Out;\n")
+    assert len(hit) == 1 and hit[0].status == "REVIEW" and "A" in hit[0].message and "F1" in hit[0].message

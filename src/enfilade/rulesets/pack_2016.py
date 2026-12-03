@@ -39,7 +39,8 @@ PACK = RulePack(
     fixed_baseline=True,
     verified=True,
     params=PARAMS,
-    notes=("Not encoded, so left to a hand check: public assembly and hospital system rows, fan power of "
-           "Systems 9 to 13, the semiheated envelope column, and the 3 W/gpm added for a computer-room fluid "
-           "economizer.",),
+    notes=("Not encoded, so left to a hand check: the semiheated envelope column, Space-by-Space lighting "
+           "(Table G3.7), the 3 W/gpm added for a computer-room fluid economizer, and recognising Systems 11 to "
+           "13 in a model. Hospital system type is reported as REVIEW: the standard says System 5 or 7 without "
+           "giving the dividing line.",),
 )

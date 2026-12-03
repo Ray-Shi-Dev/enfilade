@@ -54,6 +54,7 @@ def project_from(path: Optional[str], args: argparse.Namespace) -> ProjectInfo:
         climate_zone=str(d["climate_zone"]) if d.get("climate_zone") is not None else None,
         rotation_exception=bool(d.get("rotation_exception", False)),
         lighting_building_type=d.get("lighting_building_type"),
+        wwr_building_type=d.get("wwr_building_type"),
         bpf=float(d["bpf"]) if d.get("bpf") is not None else None,
         rates={str(k).lower(): float(v) for k, v in (d.get("rates") or {}).items()},
         currency=str(d.get("currency", "")),

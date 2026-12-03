@@ -48,6 +48,7 @@ FACTS: Dict[str, Dict[str, Any]] = {
     "heating_source": {"kind": "choice", "choices": ["fossil", "electric"]},
     "climate_zone": {"kind": "choice", "choices": []},              # filled per edition, see climate_zones()
     "lighting_building_type": {"kind": "choice", "choices": []},   # filled from the rule pack
+    "wwr_building_type": {"kind": "choice", "choices": []},        # filled from the rule pack (2016 and later)
     "bpf": {"kind": "float"},
     "currency": {"kind": "text"},
     "rate_electricity": {"kind": "float"},
@@ -132,7 +133,8 @@ class ProjectFile:
             name=self.value("name", "Project"), edition=self.value("edition", "2010"),
             building_type=self.value("building_type"), floors_above_grade=self.value("floors_above_grade"),
             heating_source=self.value("heating_source"), climate_zone=self.value("climate_zone"),
-            lighting_building_type=self.value("lighting_building_type"), bpf=self.value("bpf"),
+            lighting_building_type=self.value("lighting_building_type"),
+            wwr_building_type=self.value("wwr_building_type"), bpf=self.value("bpf"),
             rates=rates, currency=self.value("currency", ""))
 
     # ------------------------------------------------------------------ file

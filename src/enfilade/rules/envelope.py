@@ -83,16 +83,19 @@ def check(ctx: Context) -> List[Finding]:
               f"walls (steel-framed) at the U-factor of the climate zone")
     title = "Baseline roof and wall U-factors"
     btype = (ctx.project.building_type or "nonresidential").lower()
-    if btype in ("residential", "heated_only_storage"):
+    residential = btype == "residential"
+    if btype == "heated_only_storage" or (residential and not ctx.pack.param("envelope_residential")):
         return [Finding("BASE-ENVELOPE", title, SKIPPED,
-                        "Only the nonresidential, conditioned-space values are encoded; check the residential or "
-                        "semiheated column by hand.", clause=clause)]
+                        "Only the nonresidential, conditioned-space values are encoded for this edition; check the "
+                        "residential or semiheated column by hand.", clause=clause)]
+    if residential:
+        clause += " (residential column)"
     zone = climate_zone_number(ctx.project.climate_zone)
     if zone is None:
         return [Finding("BASE-ENVELOPE", title, SKIPPED,
                         "Needs the ASHRAE climate zone as a project fact (climate_zone in project.toml, for "
                         "example \"1A\"); the baseline U-factors depend on it.", clause=clause)]
-    table = ctx.pack.param("envelope", {})
+    table = ctx.pack.param("envelope_residential" if residential else "envelope", {})
     targets = {}
     for cls in ("roof", "wall"):
         z = zone if zone in table.get(cls, {}) else ctx.pack.param("envelope_zone0_as", zone)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2
+
+- **The 2016 and 2019 rule packs are compared with their text**, table by table ([docs/VERIFICATION-2016-2019.md](docs/VERIFICATION-2016-2019.md)). Findings that rest on those tables can now be reported as FAIL; before they stopped at REVIEW.
+- **Two baseline lighting values were wrong under 2016 and 2019 and are corrected** (Table G3.8): hotel/motel 1.09 W/ft², manufacturing facility 1.17 W/ft².
+- **Purchased energy, all editions:** a loop fed by purchased heat is held to 14 W/gpm and one fed by purchased chilled water to 16 W/gpm (the exceptions to G3.1.3.5 and G3.1.3.10). Before, both were compared with the 19 and 22 W/gpm of loops with their own plant.
+- **Baseline window percentage from the building-type table** (2016 and later, Table G3.1.1-1): name the building type as a project fact and the baseline percentage is checked against the table.
+- **Residential envelope column** checked under 2016 and 2019 (Tables G3.4-1 to G3.4-8).
+
 ## 0.4.1
 
 - **Export no longer fails at random.** The interface answers each request on a new thread, and results opened by one request are read by the next. Access is serialised by the session lock and the read-only connection may be used from any thread. A test runs review, payload, export and download on separate threads 100 times, four rounds at a time, and fails without the fix.

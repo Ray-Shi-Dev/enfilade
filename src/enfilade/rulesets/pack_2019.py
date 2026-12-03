@@ -2,9 +2,12 @@
 # Copyright (C) 2026 Ray Shi
 """ASHRAE 90.1-2019 Appendix G (LEED v5 projects registered before 2028).
 
-The baseline rules that enfilade checks are the fixed-baseline rules introduced in 2016. What changes
-for a project is the Performance Cost Index target: LEED v5 publishes its own building performance
-factors, so the target is a project fact (``bpf`` in project.toml), not a table in this pack."""
+The baseline rules that enfilade checks are the fixed-baseline rules introduced in 2016. Every number the
+pack uses was compared with the I-P text of the 2019 edition as well (December 2026) and is the same as in
+2016: Tables G3.1.1-1, G3.1.1-3, G3.1.2.9, G3.9.1, G3.4-1 to G3.4-8 and G3.8, the skylight limit, and the
+pump power paragraphs. (2019 adds Systems 12 and 13 to the constant-volume fan formula; those systems are
+not checked.) What changes for a project is the Performance Cost Index target: LEED v5 publishes its own
+building performance factors, so the target is a project fact (``bpf`` in project.toml), not a table here."""
 
 from . import RulePack
 from .pack_2016 import PARAMS
@@ -15,9 +18,11 @@ PACK = RulePack(
     leed="LEED v5 (registered before 2028)",
     clause_family="2016",
     fixed_baseline=True,
-    verified=False,
+    verified=True,
     params=dict(PARAMS),
-    notes=("Uses the fixed-baseline rules of 90.1-2016; pending a line-by-line check against the 2019 text.",
+    notes=("Not encoded, so left to a hand check: public assembly and hospital system rows, fan power of "
+           "Systems 9 to 13, the semiheated envelope column, and the 3 W/gpm added for a computer-room fluid "
+           "economizer.",
            "LEED v5 replaces the standard's building performance factors with its own; enter the factor that "
            "applies to the project."),
 )

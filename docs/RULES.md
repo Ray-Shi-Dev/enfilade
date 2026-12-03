@@ -11,8 +11,8 @@ Clause references are paraphrased.
 
 Rules run for the edition named in the project file (`edition = "2010" | "2016" | "2019"`). The numbers
 and section labels each rule uses come from that edition's rule pack (`src/enfilade/rulesets/`). The
-2016 and 2019 packs are not yet verified against their text, so their table-based rules report REVIEW
-where the 2010 pack reports FAIL (see `docs/STANDARDS.md`).
+tables of all three packs have been compared with the text of their edition (see `docs/STANDARDS.md` and
+`docs/VERIFICATION-2016-2019.md`), so table-based rules report FAIL in every edition.
 
 Every FAIL and REVIEW also carries "where to change it" pointers for the EnergyPlus IDF, OpenStudio,
 DesignBuilder and Honeybee (`guidance.py`).

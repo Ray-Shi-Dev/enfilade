@@ -25,6 +25,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .. import __version__, api, package
 from ..rules.base import FAIL, REVIEW, Context, Finding
+from ..rulesets.tables import WWR_NOT_LISTED
 from . import geometry, strings
 from .project import FACTS, STATES, ProjectFile, climate_zones
 
@@ -48,8 +49,10 @@ class Session:
         defs = {k: dict(v) for k, v in FACTS.items()}
         defs["climate_zone"]["choices"] = climate_zones(p.value("edition", "2010"))
         try:
-            defs["lighting_building_type"]["choices"] = sorted(
-                get_pack(p.value("edition", "2010")).param("lpd_building", {}))
+            pack = get_pack(p.value("edition", "2010"))
+            defs["lighting_building_type"]["choices"] = sorted(pack.param("lpd_building", {}))
+            wwr = pack.param("wwr_by_type", {})
+            defs["wwr_building_type"]["choices"] = (list(wwr) + [WWR_NOT_LISTED]) if wwr else []
         except ValueError:
             pass
         return {"version": __version__, "project_path": p.path or "", "facts": {k: f.to_dict() for k, f in p.facts.items()},

@@ -53,6 +53,7 @@ class ProjectInfo:
     climate_zone: Optional[str] = None       # ASHRAE 169 zone, e.g. "2A", "4C" — 90.1-2016 system type
     rotation_exception: bool = False         # orientation dictated by site (rating authority approval)
     lighting_building_type: Optional[str] = None  # Building Area Method type, e.g. "office", "retail"
+    wwr_building_type: Optional[str] = None  # row of Table G3.1.1-1 (2016 and later), or "not listed in the table"
     bpf: Optional[float] = None              # building performance factor for the PCI target (2016 and later)
     rates: Dict[str, float] = field(default_factory=dict)  # currency per kWh by fuel, e.g. {"electricity": 0.12}
     currency: str = ""                       # label for costs, e.g. "USD", "TWD"

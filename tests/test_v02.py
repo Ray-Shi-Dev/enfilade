@@ -12,7 +12,7 @@ import pytest
 from enfilade import fix, guidance, package, precheck, xlsx
 from enfilade.idf import Idf
 from enfilade.model import ModelRun
-from enfilade.rules import envelope, lighting, systems
+from enfilade.rules import baseline as baseline_rules, envelope, lighting, systems
 from enfilade.rules.base import FAIL, INFO, PASS, REVIEW, SKIPPED, Context, Finding, ProjectInfo
 from enfilade.rulesets import editions, get_pack
 from enfilade.rulesets.tables import MOTOR_EFF_2010, MOTOR_EFF_FIXED
@@ -23,7 +23,7 @@ ABUPS = "AnnualBuildingUtilityPerformanceSummary"
 
 
 def run(tmp, name, role="baseline", north=0.0, roof_u="0.360", wall_u="0.705", lpd_w=968.75, fan_w=None,
-        elec_gj=(100.0, 50.0), attic=False):
+        elec_gj=(100.0, 50.0), attic=False, wwr=None):
     folder = os.path.join(str(tmp), name)
     os.makedirs(folder, exist_ok=True)
     s = SynthSql(os.path.join(folder, "eplusout.sql"), hours=24, timesteps=4)
@@ -47,6 +47,12 @@ def run(tmp, name, role="baseline", north=0.0, roof_u="0.360", wall_u="0.705", l
     for col, val, units in (("Zone Name", "Z1", ""), ("Lighting Power Density", f"{lpd_w / 100:.4f}", "W/m2"),
                             ("Space Area", "100.00", "m2"), ("Total Power", f"{lpd_w}", "W")):
         s.tab("LightingSummary", "Interior Lighting", "Z1 LIGHTS", col, val, units)
+    if wwr is not None:                                  # the same window share on all four sides
+        for row, val in (("Above Ground Window-Wall Ratio", wwr), ("Window Opening Area", wwr)):
+            for col in ("Total", "North (315 to 45 deg)", "East (45 to 135 deg)", "South (135 to 225 deg)",
+                        "West (225 to 315 deg)"):
+                s.tab("InputVerificationandResultsSummary", "Window-Wall Ratio", row, col,
+                      f"{wwr if col == 'Total' or row.startswith('Above') else wwr / 4}", "")
     if fan_w is not None:
         for col, val, units in (("Type", "Fan:VariableVolume", ""), ("Max Air Flow Rate", f"{10000 / 2118.88:.5f}", "m3/s"),
                                 ("Rated Electricity Rate", f"{fan_w}", "W"), ("Airloop Name", "VAV1", "")):
@@ -58,7 +64,7 @@ def run(tmp, name, role="baseline", north=0.0, roof_u="0.360", wall_u="0.705", l
 
 def context(tmp, edition="2010", **kw):
     project = {k: kw.pop(k) for k in list(kw) if k in ProjectInfo.__dataclass_fields__}
-    p = run(tmp, "proposed", role="proposed", lpd_w=700.0, elec_gj=(80.0, 50.0))
+    p = run(tmp, "proposed", role="proposed", lpd_w=700.0, elec_gj=(80.0, 50.0), wwr=kw.pop("proposed_wwr", None))
     b = [run(tmp, f"B{r:03d}", north=float(r), **kw) for r in (0, 90, 180, 270)]
     return Context(p, b, ProjectInfo(edition=edition, **project))
 
@@ -66,13 +72,22 @@ def context(tmp, edition="2010", **kw):
 # ----------------------------------------------------------------------------- rule packs
 def test_packs_and_review_cap(tmp_path):
     assert editions() == ("2010", "2016", "2019")
-    assert get_pack("2010").verified and not get_pack("2019").verified
+    assert all(get_pack(e).verified for e in editions())           # 2016 and 2019 compared with their text
     with pytest.raises(ValueError):
         get_pack("2007")
     table = {"2010": "ASHRAE 90.1-2010 X", "2016": "ASHRAE 90.1-2016 Y"}
     assert get_pack("2019").clause(table) == "ASHRAE 90.1-2019 Y"
     c10, c19 = context(tmp_path / "a"), context(tmp_path / "b", edition="2019")
-    assert c10.firm(FAIL) == FAIL and c19.firm(FAIL) == REVIEW and c19.firm(PASS) == PASS
+    assert c10.firm(FAIL) == FAIL and c19.firm(FAIL) == FAIL and c19.firm(PASS) == PASS
+    # a pack whose tables are not yet compared with its text can say REVIEW at most
+    import dataclasses
+    from enfilade import rulesets
+    real = rulesets.packs()["2019"]
+    rulesets.packs()["2019"] = dataclasses.replace(real, verified=False)
+    try:
+        assert c19.firm(FAIL) == REVIEW and c19.firm(PASS) == PASS
+    finally:
+        rulesets.packs()["2019"] = real
 
 
 # ----------------------------------------------------------------------------- fan power (hand calculations)
@@ -119,8 +134,8 @@ def test_envelope_rule(tmp_path):
     assert f.status == FAIL and f.objects == ["WALLCON"] and f.data["constructions"][0]["target_u"] == 0.705
     # zone 4 under 2010 needs U-0.365 walls and U-0.273 roofs, so the zone-1 values fail there
     assert envelope.check(context(tmp_path / "z4", climate_zone="4A"))[0].status == FAIL
-    # the same wrong wall under an unverified pack is a REVIEW, and without a climate zone nothing is claimed
-    assert envelope.check(context(tmp_path / "p19", edition="2019", climate_zone="1A", wall_u="0.300"))[0].status == REVIEW
+    # 2019, Table G3.4-1: 0.124 Btu/h-ft2-F = 0.704 W/m2-K, so 0.300 is wrong; without a climate zone nothing is claimed
+    assert envelope.check(context(tmp_path / "p19", edition="2019", climate_zone="1A", wall_u="0.300"))[0].status == FAIL
     assert envelope.check(context(tmp_path / "nocz"))[0].status == SKIPPED
 
 
@@ -134,7 +149,7 @@ def test_lighting_rule(tmp_path):
     assert lighting.check(context(tmp_path / "d", lpd_w=700.0))[0].status == REVIEW      # equals the proposed
     assert lighting.check(context(tmp_path / "e", lighting_building_type="castle"))[0].status == SKIPPED
     # 2019: office is 1.0 W/ft2 in the fixed baseline, and the pack is unverified
-    assert lighting.check(context(tmp_path / "f", edition="2019", lighting_building_type="office"))[0].status == REVIEW
+    assert lighting.check(context(tmp_path / "f", edition="2019", lighting_building_type="office"))[0].status == FAIL
 
 
 # ----------------------------------------------------------------------------- precheck and fixes
@@ -246,3 +261,57 @@ def test_package_pci_and_missing_cost(tmp_path):
     assert perf["PCI target"] == pytest.approx(0.7333, abs=1e-4)
     pkg = package.build(context(tmp_path / "b"), [])
     assert any("No energy cost" in f for f in pkg["flags"])
+
+
+# ----------------------------------------------------------------------------- 2016 and 2019 tables against their text
+def test_fixed_baseline_tables_as_compared_with_the_2016_and_2019_text():
+    """The numbers below were read from the I-P text of both editions; this test is the record of that
+    comparison. A change to a table has to change this test, which means going back to the text."""
+    from enfilade.rulesets.tables import WWR_NOT_LISTED
+    for edition in ("2016", "2019"):
+        pack = get_pack(edition)
+        lpd = pack.param("lpd_building")                                   # Table G3.8
+        assert (lpd["hotel/motel"], lpd["hotel"], lpd["manufacturing facility"], lpd["office"], lpd["retail"],
+                lpd["parking garage"], lpd["dining: family"]) == (1.09, 1.09, 1.17, 1.0, 1.5, 0.3, 1.6)
+        env = pack.param("envelope")                                       # Tables G3.4-1 to G3.4-8, I-P x 5.678263
+        assert [round(env["roof"][z] / 5.678263, 3) for z in range(9)] == [0.063] * 8 + [0.048]
+        assert [round(env["wall"][z] / 5.678263, 3) for z in range(9)] == [0.124] * 5 + [0.084] * 2 + [0.064] * 2
+        res = pack.param("envelope_residential")["wall"]
+        assert [round(res[z] / 5.678263, 3) for z in range(9)] == [0.124] * 3 + [0.084] + [0.064] * 4 + [0.055]
+        motor = pack.param("motor_efficiency")                             # Table G3.9.1
+        assert len(motor) == 19 and (motor[1], motor[10], motor[25], motor[200]) == (82.5, 89.5, 92.4, 95.0)
+        pump = pack.param("pump_w_per_gpm")                                # G3.1.3.5, G3.1.3.10, G3.1.3.11
+        assert pump == {"chilled": 22.0, "condenser": 19.0, "hot": 19.0, "purchased_chilled": 16.0, "purchased_hot": 14.0}
+        wwr = pack.param("wwr_by_type")                                    # Table G3.1.1-1
+        assert len(wwr) == 15 and wwr["office (5,000 to 50,000 ft2)"] == 31.0 and wwr["warehouse (nonrefrigerated)"] == 6.0
+        assert pack.param("skylight_cap_pct") == 3.0 and WWR_NOT_LISTED not in wwr
+    assert get_pack("2010").param("pump_w_per_gpm")["purchased_hot"] == 14.0   # the exceptions are in 2010 too
+
+
+def test_purchased_energy_loops_use_the_exception_values():
+    assert systems._loop_kind(["DISTRICTHEATING"]) == "purchased_hot"
+    assert systems._loop_kind(["DISTRICTCOOLING"]) == "purchased_chilled"
+    assert systems._loop_kind(["BOILER:HOTWATER"]) == "hot" and systems._loop_kind(["CHILLER:ELECTRIC:EIR"]) == "chilled"
+
+
+def test_residential_envelope_column_from_2016(tmp_path):
+    u = lambda ip: f"{ip * 5.678263:.3f}"
+    ok = envelope.check(context(tmp_path / "a", edition="2016", building_type="residential", climate_zone="4A",
+                                roof_u=u(0.063), wall_u=u(0.064)))[0]
+    assert ok.status == PASS and "residential column" in ok.clause
+    # the nonresidential wall of zone 4 (0.124) is wrong for a residential building
+    assert envelope.check(context(tmp_path / "b", edition="2016", building_type="residential", climate_zone="4A",
+                                  roof_u=u(0.063), wall_u=u(0.124)))[0].status == FAIL
+    assert envelope.check(context(tmp_path / "c", building_type="residential", climate_zone="4A"))[0].status == SKIPPED  # 2010
+
+
+def test_baseline_window_ratio_from_the_building_type_table(tmp_path):
+    kw = dict(edition="2016", proposed_wwr=55.0)
+    office = "office (5,000 to 50,000 ft2)"
+    def wwr(folder, baseline, **more):
+        return [f for f in baseline_rules._wwr_findings(context(tmp_path / folder, wwr=baseline, **kw, **more)) if f.rule_id.startswith("BASE-WWR")]
+    assert [f.status for f in wwr("a", 31.0)] == [REVIEW]                                   # type not given: cannot be judged
+    assert [f.status for f in wwr("b", 31.0, wwr_building_type=office)] == [PASS]
+    bad = wwr("c", 40.0, wwr_building_type=office)                                          # 40% is the rule for unlisted types
+    assert [f.status for f in bad] == [FAIL] and "31%" in bad[0].message
+    assert [f.status for f in wwr("d", 40.0, wwr_building_type="not listed in the table")] == [PASS]

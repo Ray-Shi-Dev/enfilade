@@ -163,8 +163,9 @@ from EnergyPlus's documented behaviour. See [docs/FAULTLAB.md](docs/FAULTLAB.md)
 - A pre-submission aid, not a certification. Sections are paraphrased; your rating authority's
   interpretation decides. If you read a section differently, please open a "rule reading" issue.
 - The lab proves the code does what a rule says, not that the rule reads the standard correctly.
-- 2016 and 2019: table-based rules report REVIEW, not FAIL, until the tables are checked against those
-  editions' text. The window-to-wall table by building type is not computed.
+- 2016 and 2019: the tables are compared with the text of those editions
+  ([docs/VERIFICATION-2016-2019.md](docs/VERIFICATION-2016-2019.md)). Some rows are not encoded and stay a
+  hand check: public assembly and hospital systems, fan power of Systems 9 to 13, semiheated envelope.
 - Not checked yet: fenestration U-factor and SHGC, equipment efficiencies, economizers, energy
   recovery, service water heating, boiler and chiller counts, exceptional calculations.
 - The envelope check covers nonresidential conditioned spaces; the lighting check covers the Building

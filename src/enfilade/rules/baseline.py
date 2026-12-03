@@ -16,6 +16,7 @@ from typing import Dict, List, Optional, Tuple
 
 from ..model import ModelRun
 from ..topology import air_loop_components, zone_services
+from ..rulesets.tables import WWR_NOT_LISTED
 from .base import FAIL, INFO, PASS, REVIEW, SKIPPED, Context, Finding
 
 FT2_PER_M2 = 10.7639
@@ -204,10 +205,30 @@ def _wwr_findings(ctx: Context) -> List[Finding]:
                            fixes=["Scale the proposed windows uniformly on every façade (keep their position and "
                                   "share by orientation) to reach the baseline ratio."]))
     if ctx.pack.fixed_baseline:
+        table = ctx.pack.param("wwr_by_type", {})
+        where = ctx.pack.param("wwr_table", "Table G3.1.1-1")
+        chosen = (ctx.project.wwr_building_type or "").strip().lower()
+        if chosen in table or chosen == WWR_NOT_LISTED:
+            want = table.get(chosen, target)
+            basis = (f"{where} gives {want:.0f}% for {chosen}" if chosen in table else
+                     f"the building type is not in {where}, so the proposed percentage or 40% applies: {want:.1f}%")
+            off = [r for r in rows if abs(float(r["Baseline WWR"].rstrip("%")) - want) > 0.5]
+            for r in rows:
+                r["Required"] = f"{want:.1f}%"
+            if off:
+                out.append(Finding("BASE-WWR", "Baseline window-to-wall ratio", ctx.firm(FAIL),
+                                   f"Baseline WWR is {', '.join(sorted({r['Baseline WWR'] for r in off}))}; {basis}.",
+                                   clause=clause, evidence=rows,
+                                   fixes=["Scale the baseline windows uniformly on every façade to the required "
+                                          "percentage of gross above-grade wall area."]))
+            elif not out:
+                out.append(Finding("BASE-WWR", "Baseline window-to-wall ratio", PASS,
+                                   f"Baseline WWR matches: {basis}.", clause=clause, evidence=rows))
+            return out
         msg = (f"Baseline WWR {', '.join(sorted({r['Baseline WWR'] for r in rows}))}. Under 90.1-{ctx.edition}, building types "
-               f"listed in Table G3.1.1-1 take their WWR from the table (for example offices of 5,000–50,000 ft²: "
-               f"31%); other types use the proposed or 40%, whichever is smaller ({target:.1f}% here). Confirm "
-               f"which applies.")
+               f"listed in {where} take their percentage from the table (for example offices of 5,000 to 50,000 ft²: "
+               f"31%); other types use the proposed or 40%, whichever is smaller ({target:.1f}% here). Set the "
+               f"project fact \"Window-ratio building type\" so this can be checked.")
         out.append(Finding("BASE-WWR-2016", f"Baseline WWR under 90.1-{ctx.edition}", REVIEW, msg, clause=clause,
                            evidence=rows))
     elif bad:

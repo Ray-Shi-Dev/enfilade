@@ -195,12 +195,16 @@ def _fan_finding(ctx: Context) -> Optional[Finding]:
 # ----------------------------------------------------------------------------- pumps
 def _loop_kind(supply_types: List[str]) -> Optional[str]:
     t = " ".join(supply_types)
-    if "CHILLER" in t or "DISTRICTCOOLING" in t:
+    if "CHILLER" in t:
         return "chilled"
+    if "DISTRICTCOOLING" in t:
+        return "purchased_chilled"         # exception to G3.1.3.10: purchased chilled water
     if "COOLINGTOWER" in t or "FLUIDCOOLER" in t:
         return "condenser"
-    if "BOILER" in t or "DISTRICTHEATING" in t:
+    if "BOILER" in t:
         return "hot"
+    if "DISTRICTHEATING" in t:
+        return "purchased_hot"             # exception to G3.1.3.5: purchased heat
     return None
 
 
@@ -248,8 +252,10 @@ def _pump_finding(ctx: Context) -> Optional[Finding]:
     sections = ctx.pack.param("pump_sections", {})
     clause = (f"{ctx.pack.title} " + ", ".join(sorted(set(sections.values()))) +
               " — baseline pump power per unit of design flow (chilled water 22 W/gpm, condenser water and hot "
-              "water 19 W/gpm)")
-    words = {"chilled": "chilled water", "condenser": "condenser water", "hot": "hot water"}
+              "water 19 W/gpm; purchased chilled water 16 W/gpm and purchased heat 14 W/gpm by the exceptions "
+              "to G3.1.3.10 and G3.1.3.5)")
+    words = {"chilled": "chilled water", "condenser": "condenser water", "hot": "hot water",
+             "purchased_chilled": "purchased chilled water", "purchased_hot": "purchased heat"}
     rows, bad, soft, checked = [], [], [], 0
     for b in ctx.baselines:
         for a in pump_assessment(b):

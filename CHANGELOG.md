@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.8
+
+- The life-cycle rail is drawn as a pipeline: order and direction, planned links dotted, links with data through them lit.
+- The model switch shows one proposed design against four turned baselines, each with a dial for its orientation and its own unmet-hours verdict.
+- Room list with bars on one scale, a marker on the colour scale, and the tally as one bar.
+
 ## 0.3.7
 
 - Diagnosis reads at a glance: headline, a picture of the cause, and one tab of detail at a time.

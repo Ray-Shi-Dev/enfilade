@@ -647,6 +647,119 @@ def _sizing_factor_finding(ctx: Context) -> Optional[Finding]:
                    "Baseline sizing factors are 1.25 for heating and 1.15 for cooling.", clause=clause, evidence=rows)
 
 
+CL_SAME = {"2010": "ASHRAE 90.1-2010 Table G3.1 #5(a) — the baseline is one building simulated at four orientations",
+           "2016": "ASHRAE 90.1-2016 Table G3.1 #5(a) — the baseline is one building simulated at four orientations"}
+
+
+def _same(a: str, b: str) -> bool:
+    if a.strip().lower() == b.strip().lower():
+        return True
+    try:
+        x, y = float(a), float(b)
+    except ValueError:
+        return False
+    return abs(x - y) <= 1e-6 * max(1.0, abs(x), abs(y))
+
+
+def _baselines_alike(ctx: Context) -> Optional[Finding]:
+    """The baseline models are the same building turned four ways. Apart from the north axis, and the fan
+    pressure rise that follows each orientation's sized airflow, their inputs should be identical. Anything
+    else that differs is listed. REVIEW: capacities entered by hand from each orientation's sizing run
+    differ legitimately."""
+    from ..fix import FAN_PRESSURE_FIELD
+    models = [b for b in ctx.baselines if b.idf is not None]
+    if len(models) < 2:
+        return None
+
+    def table(m):
+        out = {}
+        for o in m.idf.objects:
+            k = o.cls.upper()
+            if k.startswith("OUTPUT") or k == "VERSION":
+                continue
+            out[(k, o.get(0).strip().upper())] = o
+        return out
+
+    ref, ref_t = models[0], table(models[0])
+    rows = []
+    for m in models[1:]:
+        t = table(m)
+        for key in sorted(set(ref_t) | set(t)):
+            a, b = ref_t.get(key), t.get(key)
+            if a is None or b is None:
+                rows.append({"Object": f"{key[0].title()} “{(a or b).get(0)}”", "Field": "whole object",
+                             ref.label: "present" if a else "missing", "Other run": m.label,
+                             "Other value": "present" if b else "missing"})
+                continue
+            skip = {1} if key[0] == "BUILDING" else {FAN_PRESSURE_FIELD[key[0]]} if key[0] in FAN_PRESSURE_FIELD else set()
+            n = max(len(a.fields), len(b.fields))
+            for i in range(n):
+                if i in skip or _same(a.get(i), b.get(i)):
+                    continue
+                rows.append({"Object": f"{a.cls} “{a.get(0)}”", "Field": f"field {i + 1}", ref.label: a.get(i) or "blank",
+                             "Other run": m.label, "Other value": b.get(i) or "blank"})
+    clause = ctx.clause(CL_SAME)
+    if rows:
+        objs = sorted({r["Object"] for r in rows})
+        return Finding("BASE-SAME", "Baseline models identical apart from orientation", REVIEW,
+                       f"{len(objs)} object{'s differ' if len(objs) != 1 else ' differs'} between the baseline models "
+                       f"in something other than orientation: {'; '.join(objs[:4])}{' and more' if len(objs) > 4 else ''}. "
+                       "The four baselines are one building turned four ways; a difference is right only where a "
+                       "capacity was entered by hand from that orientation's own sizing run.",
+                       clause=clause, evidence=rows[:40], objects=objs[:40],
+                       fixes=["Make the change in every baseline model, or undo it."])
+    return Finding("BASE-SAME", "Baseline models identical apart from orientation", PASS,
+                   "The baseline models differ only in orientation and in the fan pressure that follows each "
+                   "orientation's sized airflow.", clause=clause)
+
+
+CL_ECON = {"2010": "ASHRAE 90.1-2010 G3.1.2.6 and Table G3.1.2.6A — economizers in baseline Systems 3 to 8 by climate zone",
+           "2016": "ASHRAE 90.1-2016 G3.1.2.6 and Table G3.1.2.6 — economizers in baseline Systems 3 to 8 and 11 to 13 by "
+                   "climate zone"}
+NO_ECONOMIZER_ZONES = {"1A", "1B", "2A", "3A", "4A"}      # the same in 2010, 2016 and 2019
+
+
+def _economizer_finding(ctx: Context) -> Optional[Finding]:
+    """Baseline air systems with an outdoor-air controller: no economizer in climate zones 1A, 1B, 2A, 3A and
+    4A, an economizer elsewhere. Zone 0 is left alone (not in the 2010 table). A missing economizer is
+    REVIEW because G3.1.2.6 has exceptions; an economizer where the table has none is FAIL."""
+    cz = (ctx.project.climate_zone or "").upper().strip()
+    if not cz or cz.startswith("0"):
+        return None
+    none_here = cz in NO_ECONOMIZER_ZONES
+    rows, wrong, seen = [], 0, 0
+    for b in ctx.baselines:
+        if b.idf is None:
+            continue
+        for o in b.idf.by_class("Controller:OutdoorAir"):
+            seen += 1
+            has = (o.get(7).strip() or "NoEconomizer").lower() != "noeconomizer"
+            if has == none_here:
+                wrong += 1
+                rows.append({"Baseline run": b.label, "Controller:OutdoorAir": o.get(0),
+                             "Economizer": o.get(7) or "NoEconomizer",
+                             "Required in zone " + cz: "none" if none_here else "economizer"})
+    if not seen:
+        return None
+    clause = ctx.clause(CL_ECON)
+    if wrong and none_here:
+        return Finding("BASE-ECON", "Baseline economizer", ctx.firm(FAIL),
+                       f"{wrong} baseline air system{'s have' if wrong != 1 else ' has'} an economizer; the baseline "
+                       f"has none in climate zone {cz}.", clause=clause, evidence=rows,
+                       objects=sorted({r["Controller:OutdoorAir"] for r in rows}),
+                       fixes=["Set Economizer Control Type to NoEconomizer on the baseline outdoor-air controllers."])
+    if wrong:
+        return Finding("BASE-ECON", "Baseline economizer", REVIEW,
+                       f"{wrong} baseline air system{'s have' if wrong != 1 else ' has'} no economizer; baseline "
+                       f"Systems 3 to 8 have one in climate zone {cz} unless an exception to G3.1.2.6 applies.",
+                       clause=clause, evidence=rows, objects=sorted({r["Controller:OutdoorAir"] for r in rows}),
+                       fixes=["Give the baseline system an economizer with the high-limit shutoff of the table that "
+                              "follows, or name the exception that applies."])
+    return Finding("BASE-ECON", "Baseline economizer", PASS,
+                   f"Baseline economizers are as required in climate zone {cz} "
+                   f"({'none' if none_here else 'on every air system'}).", clause=clause)
+
+
 def check(ctx: Context) -> List[Finding]:
     if not ctx.pair_ready:
         return []
@@ -658,6 +771,12 @@ def check(ctx: Context) -> List[Finding]:
     size = _sizing_factor_finding(ctx)
     if size is not None:
         out.append(size)
+    econ = _economizer_finding(ctx)
+    if econ is not None:
+        out.append(econ)
+    alike = _baselines_alike(ctx)
+    if alike is not None:
+        out.append(alike)
     proc = _process_share(ctx)
     if proc is not None:
         out.append(proc)

@@ -314,9 +314,9 @@ def faults() -> List[Fault]:
               lambda m, x: _scale_baseline_wall_insulation(m, 2.5), [Expect("BASE-ENVELOPE", "FAIL")]),
         Fault("F43", "OS", B0, "Baseline lighting power −40% in one orientation run",
               lambda m, x: M.scale_level(m, "Lights", 0.6), [Expect("BASE-LPD", "FAIL")]),
-        Fault("F44", "OS", "none", "90.1-2019 project with the baseline lighting left at the 2010 value; the "
-              "2019 pack's tables are unverified, so the finding is capped at REVIEW", None,
-              [Expect("BASE-LPD", "REVIEW")], project={"edition": "2019"}),
+        Fault("F44", "OS", "none", "90.1-2019 project with the baseline lighting left at the 2010 value (the 2019 "
+              "tables were compared with their text in 0.4.2, so the finding is firm)", None,
+              [Expect("BASE-LPD", "FAIL")], project={"edition": "2019"}),
         Fault("F45", "RS", B0, "Baseline rooftop-unit fan pressure rise −30% (System 3)",
               lambda m, x: _scale_fan_pressure(m, 0.7), [Expect("BASE-FAN", "FAIL")]),
         # -- cases taken from the standard's text (independent review): 90.1-2016 differences

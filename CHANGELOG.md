@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5
+
+- **Second blind test** ([docs/BLIND-TEST.md](docs/BLIND-TEST.md)): four more sets seeded by separate processes that could not see the checker (medium office, small office and retail in climate zone 1A, retail in 5A). With the checker frozen at 0.4.4: 29 of 40 mistakes caught, none of 8 allowed changes flagged. The eleven misses are listed by kind.
+- **Two checks from those misses.** BASE-ECON: baseline economizer by climate zone (G3.1.2.6). BASE-SAME: the four baseline models must be identical apart from orientation; every other difference is listed. Scored again on the same cases these give 38 of 40, which is not a blind result and is explained as such.
+- **Fault lab scored again** with all checks added since 0.4.2 ([docs/scorecard-0.4.5-substitute-climate.md](docs/scorecard-0.4.5-substitute-climate.md)). Detection is unchanged. The economizer check fails two of the lab's own reference sets, correctly: their baselines kept an economizer in climate zone 1A.
+
 ## 0.4.4
 
 - **The rule tables were compared with independent sources** ([docs/CROSSCHECK.md](docs/CROSSCHECK.md)): the data files and code of openstudio-standards, and the motor table of PNNL's Ruleset Checking Tool. 206 rows compared; no row where either side is wrong. The only numerical difference is rounding between the SI and I-P editions of the 2010 envelope tables, under 0.6%.

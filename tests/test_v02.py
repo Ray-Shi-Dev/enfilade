@@ -417,3 +417,50 @@ def test_equipment_that_is_never_available():
     assert not ids(base + coil.format(n="A", s="ALWAYS_ON") + coil.format(n="B", s="NIGHT_OFF"))
     hit = ids(base + coil.format(n="A", s="always_off") + "Fan:OnOff,F1,ZERO,0.6,600,Autosize,0.9,1,In,Out;\n")
     assert len(hit) == 1 and hit[0].status == "REVIEW" and "A" in hit[0].message and "F1" in hit[0].message
+
+
+def test_baseline_economizer_by_climate_zone():
+    """Table G3.1.2.6A (2010): none in 1A, 1B, 2A, 3A, 4A; an economizer elsewhere."""
+    from types import SimpleNamespace
+    from enfilade.idf import Idf
+    from enfilade.rules import baseline as rb
+    oa = "Controller:OutdoorAir,C1,Rel,Ret,Mix,Act,autosize,autosize,{t},ModulateFlow;\n"
+
+    def run(cz, kind):
+        ctx = SimpleNamespace(project=SimpleNamespace(climate_zone=cz), clause=lambda t: t["2010"], firm=lambda s: s,
+                              baselines=[SimpleNamespace(label="Baseline 0°", idf=Idf(oa.format(t=kind)))])
+        return rb._economizer_finding(ctx)
+
+    assert run("1A", "NoEconomizer").status == "PASS" and run("5A", "DifferentialDryBulb").status == "PASS"
+    hot = run("1A", "FixedDryBulb")
+    assert hot.status == "FAIL" and "G3.1.2.6" in hot.clause and hot.objects == ["C1"]
+    assert run("5A", "NoEconomizer").status == "REVIEW"          # exceptions exist, so not a FAIL
+    assert run("4A", "DifferentialEnthalpy").status == "FAIL" and run("4B", "NoEconomizer").status == "REVIEW"
+    assert run(None, "FixedDryBulb") is None and run("0A", "FixedDryBulb") is None
+    assert rb._economizer_finding(SimpleNamespace(project=SimpleNamespace(climate_zone="5A"), baselines=[
+        SimpleNamespace(label="b", idf=Idf("Zone,Z;\n"))])) is None
+
+
+def test_baselines_identical_apart_from_orientation():
+    from types import SimpleNamespace
+    from enfilade.idf import Idf
+    from enfilade.rules import baseline as rb
+    text = ("Building,B,{north},City,0.04,0.4,FullExterior,25,6;\n"
+            "Fan:OnOff,F1,On,0.6,{pa},autosize,0.9,1,In,Out;\n"
+            "Lights,L1,Z1,Sch,Watts/Area,,{lpd},,0,0.7,0.2,1;\n"
+            "Output:Variable,*,Zone Mean Air Temperature,{freq};\n")
+
+    def run(*variants):
+        bl = [SimpleNamespace(label=f"Baseline {i}", idf=Idf(text.format(**v))) for i, v in enumerate(variants)]
+        return rb._baselines_alike(SimpleNamespace(baselines=bl, clause=lambda t: t["2010"]))
+
+    a = dict(north=0, pa=600, lpd="9.6875", freq="hourly")
+    # orientation, the fan pressure that follows sizing, and output requests may differ
+    assert run(a, dict(a, north=90, pa=655.2, freq="timestep"), dict(a, north=180, lpd="9.68750")).status == "PASS"
+    hit = run(a, dict(a, north=90, lpd="10.76"))
+    assert hit.status == "REVIEW" and hit.objects == ["Lights “L1”"] and hit.evidence[0]["Other value"] == "10.76"
+    assert "#5(a)" in hit.clause
+    assert run(a) is None                                   # one baseline: nothing to compare
+    missing = rb._baselines_alike(SimpleNamespace(clause=lambda t: t["2010"], baselines=[
+        SimpleNamespace(label="b0", idf=Idf(text.format(**a))), SimpleNamespace(label="b1", idf=Idf(text.format(**a) + "Zone,Extra;\n"))]))
+    assert missing.status == "REVIEW" and missing.evidence[0]["Field"] == "whole object"

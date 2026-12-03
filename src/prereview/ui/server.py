@@ -139,6 +139,7 @@ class Session:
             models.append({"label": m.label, "role": m.role, "completed": bool(m.completed),
                            "area": m.total_area() if m.sql else None, "zones": len(m.sql.zones()) if m.sql else 0,
                            "weather": m.weather() if m.sql else "", "systems": systems,
+                           "north": _north(m),
                            "has_idf": m.idf is not None})
         assumed = [{"key": k, **p.facts[k].to_dict()} for k in p.open_facts()]
         pkg = self.pkg
@@ -186,6 +187,14 @@ class Session:
         with open(os.path.join(out, "signoff.json"), "w", encoding="utf-8") as fh:
             json.dump({"project": self.pkg["project"], "items": self.pkg["signoff"]}, fh, indent=1, ensure_ascii=False)
         return {"folder": out, "files": ["submittal.xlsx", "submittal.html", "review.html", "signoff.json"]}
+
+
+def _north(model) -> float:
+    """Degrees the model is turned clockwise from true north (the Building object's North Axis)."""
+    try:
+        return float(model.general().get("North Axis Angle") or 0.0) if model.sql else 0.0
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def is_run(path: str) -> bool:

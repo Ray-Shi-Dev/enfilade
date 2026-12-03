@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Choosing a baseline turns the building by its north axis against a fixed compass, with the angle marked.
+- Dark theme by default, in the same visual language as the project site.
+
 ## 0.3.2
 
 - The interface can run as a static preview on sample data (`tools/build_demo.py`), used on the project page.

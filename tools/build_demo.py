@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Ray Shi
-"""Build the public preview: the real interface as one static page, on a sample building.
+"""Build the public demonstration: the real interface as one static page, on a sample building.
 
     python tools/build_demo.py OUT_DIR PROPOSED_RUN BASELINE_RUN [BASELINE_RUN ...] [--download URL]
 
@@ -52,7 +52,7 @@ def main(argv):
     csp = ("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; "
            "script-src 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'\">\n"
            "<meta name=\"robots\" content=\"noindex\">\n")
-    page = page.replace("<title>prereview</title>", csp + "<title>prereview, live preview</title>")
+    page = page.replace("<title>prereview</title>", csp + "<title>prereview by Ray Shi, live demonstration</title>")
     page = page.replace('<script>\n"use strict";', "<script>window.__DEMO__=" + data.replace("</", "<\\/") + ";</script>\n<script>\n\"use strict\";", 1)
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as fh:

@@ -17,7 +17,7 @@ between "the simulation finished" and "the package went out":
 It runs on your computer and **nothing is uploaded**. It is one file with no dependencies. It needs
 Python 3.9 or later, which it does not install for you (see "What you need" below).
 
-![Diagnosis screen: unmet hours by zone on the building, with what happened, why it matters and where to change it](docs/img/diagnosis.png)
+![Diagnosis screen: unmet hours by zone on the building, with what happened, why it matters and where to change it](docs/img/diagnosis-dark.png)
 
 Works with models from EnergyPlus, OpenStudio, DesignBuilder and Honeybee (anything that leaves an
 `eplusout.sql`). Editions: 90.1-2010 (LEED v4), 2016 (LEED v4.1), 2019 (LEED v5); see
@@ -37,7 +37,7 @@ and choosing a room shows what is wrong with it, why it matters and where to cha
 from drawings to review comments is the line across the top; steps that are not built yet are marked as
 planned ([docs/PLAN.md](docs/PLAN.md), [docs/PAINPOINTS.md](docs/PAINPOINTS.md)).
 
-![The same screen in the dark theme](docs/img/diagnosis-dark.png)
+![The same screen in the light theme](docs/img/diagnosis.png)
 
 ![Submittal figures with their sources, and sign-off](docs/img/submittal.png)
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,10 +17,10 @@
   --h0:#f6dc6b; --h1:#f39a36; --h2:#e04f2f; --h3:#8e1b4f;
 }
 [data-theme="dark"]{
-  --paper:#16181d; --ink:#f1f2f4; --ink2:#a4a9b4; --ink3:#6d7380; --hair:#2a2e37; --wash:#1e2128;
-  --table-a:#262a33; --table-b:#0c0e12; --grid:#ffffff17;
-  --model:#9aa0ac; --model-dark:#434852; --floor:#5b616c; --edge:#00000099; --glass:#4f86bd;
-  --fix:#ff6f91; --check:#f0a544; --ok:#59c493; --focus:#7aa7ff;
+  --paper:#0d0e12; --ink:#f4f4f0; --ink2:#b4b7bd; --ink3:#8a8f98; --hair:#ffffff1f; --wash:#ffffff0f;
+  --table-a:#171920; --table-b:#070709; --grid:#ffffff17;
+  --model:#a9aeb9; --model-dark:#3d414b; --floor:#4f545e; --edge:#000000b8; --glass:#5b8fc4;
+  --fix:#ff6f91; --check:#e5a93c; --ok:#59c493; --focus:#e5a93c;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -28,7 +28,9 @@ body{margin:0;font:14px/1.45 var(--font);color:var(--ink);background:var(--paper
 button,input,select{font:inherit;color:inherit}
 h1,h2,h3,h4,p{margin:0;font-weight:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.num{font-stretch:78%;font-weight:600}
+.num{font-weight:600}
+.by{font-weight:400;font-size:12px;color:var(--ink3);margin-left:3px;letter-spacing:0}
+.turn{font-size:12.5px;color:var(--ink2);background:color-mix(in srgb,var(--paper) 84%,transparent);padding:5px 9px;border:1px solid var(--hair);border-radius:2px}
 .dim{color:var(--ink2)} .faint{color:var(--ink3)}
 /* ---- frame ---- */
 .frame{display:grid;grid-template-rows:56px 1fr;height:100%}
@@ -49,18 +51,18 @@ h1,h2,h3,h4,p{margin:0;font-weight:inherit}
 .tools{display:flex;align-items:center;gap:14px;flex:none}
 .local{display:flex;align-items:center;gap:7px;color:var(--ink2);font-size:12.5px}
 .local i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
-.icon{border:1px solid var(--hair);background:none;border-radius:8px;width:32px;height:32px;cursor:pointer;display:grid;place-items:center}
+.icon{border:1px solid var(--hair);background:none;border-radius:2px;width:32px;height:32px;cursor:pointer;display:grid;place-items:center}
 .icon:hover{background:var(--wash)}
 /* ---- buttons, fields ---- */
-.btn{border:1px solid var(--hair);background:var(--paper);border-radius:8px;padding:8px 14px;font-weight:550;cursor:pointer;white-space:nowrap}
+.btn{border:1px solid var(--hair);background:var(--paper);border-radius:2px;padding:8px 14px;font-weight:550;cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--wash)}
 .btn.go{background:var(--ink);border-color:var(--ink);color:var(--paper)} .btn.go:hover{opacity:.88}
 .btn.quiet{border-color:transparent;color:var(--ink2)}
 .btn[disabled]{opacity:.4;cursor:default}
-.in{width:100%;border:1px solid var(--hair);border-radius:7px;padding:7px 10px;background:var(--paper);outline:none}
+.in{width:100%;border:1px solid var(--hair);border-radius:2px;padding:7px 10px;background:var(--paper);outline:none}
 .in:hover{border-color:var(--ink3)} .in:focus{border-color:var(--focus)}
-.seg{display:inline-flex;border:1px solid var(--hair);border-radius:8px;padding:2px;gap:2px;background:var(--paper)}
-.seg button{border:0;background:none;border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--ink2);font-size:13px;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:2px;padding:2px;gap:2px;background:var(--paper)}
+.seg button{border:0;background:none;border-radius:2px;padding:4px 10px;cursor:pointer;color:var(--ink2);font-size:13px;white-space:nowrap}
 .seg button.on{background:var(--ink);color:var(--paper)}
 .seg button[disabled]{opacity:.35;cursor:default}
 /* ---- diagnosis: the model on the table, the inspector beside it ---- */
@@ -69,26 +71,26 @@ h1,h2,h3,h4,p{margin:0;font-weight:inherit}
 .table canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none} .table canvas:active{cursor:grabbing}
 .hud{position:absolute;display:flex;gap:10px;align-items:center}
 .hud.tl{left:20px;top:18px} .hud.tr{right:20px;top:18px} .hud.bl{left:20px;bottom:18px} .hud.br{right:20px;bottom:18px}
-.panel{background:color-mix(in srgb,var(--paper) 84%,transparent);backdrop-filter:blur(14px);border:1px solid var(--hair);border-radius:12px}
+.panel{background:color-mix(in srgb,var(--paper) 84%,transparent);backdrop-filter:blur(14px);border:1px solid var(--hair);border-radius:2px}
 .read{padding:14px 18px 12px}
-.read .big{font-size:56px;line-height:.95;font-stretch:75%;font-weight:600;letter-spacing:-.02em;margin-top:4px}
-.read .big small{font-size:16px;font-weight:500;color:var(--ink2);letter-spacing:0;margin-left:8px;font-stretch:100%}
+.read .big{font-size:46px;line-height:.95;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.read .big small{font-size:16px;font-weight:500;color:var(--ink2);letter-spacing:0;margin-left:8px}
 .scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:12px}
 .scale i{width:150px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--h0),var(--h1),var(--h2),var(--h3))}
 .zl{padding:6px;min-width:250px;max-height:44vh;overflow:auto}
-.zl button{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 10px;border-radius:8px;cursor:pointer;text-align:left;font-size:13px}
+.zl button{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 10px;border-radius:2px;cursor:pointer;text-align:left;font-size:13px}
 .zl button:hover,.zl button.on{background:var(--wash)}
 .zl button.on{font-weight:600}
 .zl .sw{width:10px;height:10px;border-radius:3px;border:1px solid var(--edge)}
 .tagz{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:flex;flex-direction:column;align-items:center;white-space:nowrap}
-.tagz div{background:var(--ink);color:var(--paper);border-radius:8px;padding:6px 11px 7px;text-align:left;box-shadow:0 8px 22px -8px #0000008c}
-.tagz b{display:block;font-size:21px;line-height:1.05;font-stretch:76%;font-weight:650}
+.tagz div{background:var(--ink);color:var(--paper);border-radius:2px;padding:6px 11px 7px;text-align:left;box-shadow:0 8px 22px -8px #0000008c}
+.tagz b{display:block;font-size:17px;line-height:1.05;font-weight:650}
 .tagz span{font-size:11.5px;opacity:.72}
 .tagz:after{content:"";width:1.5px;height:54px;background:var(--ink)}
 .tagz i{position:absolute;bottom:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
 .insp{border-left:1px solid var(--hair);overflow:auto;min-height:0}
 .insp header{padding:22px 24px 18px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--paper);z-index:2}
-.verdict{font-size:25px;line-height:1.15;font-stretch:84%;font-weight:600;letter-spacing:-.015em}
+.verdict{font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
 .tally{display:flex;gap:18px;margin-top:10px;color:var(--ink2);font-size:13px}
 .tally b{color:var(--ink);font-weight:650;margin-right:4px}
 .note{margin-top:12px;font-size:12.5px;color:var(--ink2);line-height:1.5}
@@ -108,7 +110,7 @@ h1,h2,h3,h4,p{margin:0;font-weight:inherit}
 .tabs{display:flex;gap:14px;margin:2px 0 6px}
 .tabs button{border:0;background:none;padding:0 0 3px;cursor:pointer;color:var(--ink3);font-size:13px;border-bottom:1.5px solid transparent}
 .tabs button.on{color:var(--ink);border-color:var(--ink)}
-.ev{overflow:auto;max-height:240px;border:1px solid var(--hair);border-radius:8px;margin-top:4px}
+.ev{overflow:auto;max-height:240px;border:1px solid var(--hair);border-radius:2px;margin-top:4px}
 table{border-collapse:collapse;width:100%;font-size:12.5px}
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
 tr:last-child td{border-bottom:0}
@@ -117,7 +119,7 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 /* ---- sheets (results, facts, submittal, planned) ---- */
 .sheetwrap{height:100%;overflow:auto}
 .sheet{max-width:980px;margin:0 auto;padding:56px 32px 96px}
-.sheet h1{font-size:44px;line-height:1.02;font-stretch:78%;font-weight:600;letter-spacing:-.02em;max-width:20ch}
+.sheet h1{font-size:38px;line-height:1.08;font-weight:600;letter-spacing:-.02em;max-width:20ch}
 .sheet .lead{font-size:16px;color:var(--ink2);max-width:60ch;margin-top:14px;line-height:1.5}
 .sheet h2{font-size:15px;font-weight:650;margin:44px 0 10px}
 .rows{border-top:1px solid var(--ink);margin-top:36px}
@@ -131,8 +133,8 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;padding:16px 0;margin-top:28px;background:linear-gradient(transparent,var(--paper) 40%)}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--hair);margin-top:36px}
 .kpi div{padding:18px 0 16px} .kpi div+div{padding-left:24px;border-left:1px solid var(--hair)}
-.kpi b{display:block;font-size:48px;line-height:1;font-stretch:75%;font-weight:600;letter-spacing:-.02em}
-.kpi b small{font-size:16px;font-weight:500;color:var(--ink2);margin-left:6px;letter-spacing:0;font-stretch:100%}
+.kpi b{display:block;font-size:40px;line-height:1;font-weight:600;letter-spacing:-.02em}
+.kpi b small{font-size:16px;font-weight:500;color:var(--ink2);margin-left:6px;letter-spacing:0}
 .kpi span{color:var(--ink2);font-size:13px;display:block;margin-top:6px}
 .two{display:grid;grid-template-columns:1.2fr 1fr;gap:48px}
 .flagl{border-left:2px solid var(--check);padding:6px 0 6px 14px;margin:8px 0;font-size:13.5px}
@@ -141,14 +143,14 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 /* ---- picker ---- */
 .modal{position:fixed;inset:0;background:#0c0e1261;display:none;place-items:center;z-index:10}
 .modal.on{display:grid}
-.dlg{width:min(620px,92vw);max-height:78vh;display:flex;flex-direction:column;background:var(--paper);border-radius:14px;border:1px solid var(--hair);box-shadow:0 30px 80px -20px #00000073}
+.dlg{width:min(620px,92vw);max-height:78vh;display:flex;flex-direction:column;background:var(--paper);border-radius:2px;border:1px solid var(--hair);box-shadow:0 30px 80px -20px #00000073}
 .dlg header{padding:18px 22px 14px;border-bottom:1px solid var(--hair)}
 .dlg header b{font-size:16px;font-weight:650}
 .dlg .list{overflow:auto;padding:6px}
-.dlg .it{display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:8px;cursor:pointer}
+.dlg .it{display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:2px;cursor:pointer}
 .dlg .it:hover{background:var(--wash)}
 .dlg footer{padding:12px 22px;border-top:1px solid var(--hair);display:flex;gap:8px;justify-content:flex-end}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:9px;display:none;z-index:20;max-width:80vw}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:2px;display:none;z-index:20;max-width:80vw}
 .wait{display:grid;place-items:center;height:100%;color:var(--ink2);font-size:15px}
 @media (max-width:1420px){.pname,.local{display:none}.st{padding:0 9px}.top{gap:14px}}
 @media (max-width:1100px){.stage{grid-template-columns:1fr;grid-template-rows:56vh auto;overflow:auto}.insp{border-left:0;border-top:1px solid var(--hair)}.rail .st span{display:none}.two{grid-template-columns:1fr}.r.fact,.r.run{grid-template-columns:1fr}body{overflow:auto}}
@@ -157,7 +159,7 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 <body>
 <div class="frame">
   <div class="top">
-    <div class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 15.5 11 20l8-4.5V7L11 2.5 3 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7l8 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 11.5 19 7v8.5L11 20z" fill="currentColor"/></svg>prereview</div>
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 15.5 11 20l8-4.5V7L11 2.5 3 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 7l8 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 11.5 19 7v8.5L11 20z" fill="currentColor"/></svg>prereview<span class="by">by Ray Shi</span></div>
     <div class="pname" id="pname"></div>
     <nav class="rail" id="rail" aria-label="Project life cycle"></nav>
     <div class="tools"><span class="local" title="Served from this computer to this computer. Nothing is uploaded."><i></i>Local only</span>
@@ -178,13 +180,13 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(n,d=0)=>n==null||n===""||isNaN(n)?"":Number(n).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const DEMO=window.__DEMO__||null;   // the public preview: the same interface on sample data, with no server behind it
+const DEMO=window.__DEMO__||null;   // the public demonstration: the same interface on sample data, with no server behind it
 function demoApi(path,body){ const p=path.split("?")[0], st=DEMO.state, pay=DEMO.payload;
   if(p==="/api/state") return st; if(p==="/api/payload"||p==="/api/review") return pay; if(p==="/api/language") return {ok:true};
   if(p==="/api/fact"){const f=st.facts; if(body.value===""||body.value==null) delete f[body.key]; else f[body.key]={value:body.value,state:body.state,source:body.source||"",by:"",updated:""};
     st.open_facts=Object.keys(f).filter(k=>f[k].state!=="confirmed"); pay.assumed=st.open_facts.map(k=>({key:k,...f[k]})); return st;}
   if(p==="/api/signoff"){const it=pay.package.signoff.find(i=>i.id===body.id); if(body.decision==="not adopted"&&!(body.reason||"").trim()) throw new Error("A reason is required when an item is not adopted."); Object.assign(it,{decision:body.decision,reason:body.reason||""}); return {ok:true,item:it};}
-  throw new Error("This is a preview on a sample building. Download prereview to use your own results.");}
+  throw new Error("This is a demonstration on a sample building. Download prereview to use your own results.");}
 async function api(path,body){
   if(DEMO) return demoApi(path,body);
   const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
@@ -202,7 +204,7 @@ const FACT={name:["Project name",""],edition:["ASHRAE 90.1 edition","2010 for LE
  lighting_building_type:["Lighting building type","To check the baseline lighting power"],bpf:["Building performance factor","From 2016: for the target index"],currency:["Currency","For example TWD or USD"],
  rate_electricity:["Electricity rate","Per kWh"],rate_natural_gas:["Natural gas rate","Per kWh"]};
 const STATE={confirmed:"Confirmed",assumed:"Assumed",to_confirm:"To confirm"};
-let S={step:"sim",state:null,pay:null,zone:null,model:null,view:{yaw:-0.62,pitch:1.0},roof:false,busy:false,passed:false,openF:null,exported:null,heat:1};
+let S={rot:0,step:"sim",state:null,pay:null,zone:null,model:null,view:{yaw:-0.62,pitch:1.0},roof:false,busy:false,passed:false,openF:null,exported:null,heat:1};
 /* ---------- frame ---------- */
 function stepState(id){
   const st=S.state,p=S.pay; if(!st) return ["",0];
@@ -254,6 +256,9 @@ function heat(h){ if(!(h>0)) return null; const s=["--h0","--h1","--h2","--h3"].
   const x=Math.min(1,h/300)*3, i=Math.min(2,Math.floor(x)), k=x-i; return s[i].map((v,j)=>Math.round(v+(s[i+1][j]-v)*k));}
 const rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
 const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+function northOf(m){const x=(S.pay.models||[]).find(v=>v.label===m); if(x&&x.north!=null&&x.north!=="") return +x.north||0; const g=/(\d+)\s*°/.exec(m||""); return g?+g[1]:0;}
+function spin(){const to=northOf(S.model); cancelAnimationFrame(spin.id); const still=matchMedia("(prefers-reduced-motion: reduce)").matches||new URLSearchParams(location.search).get("still");
+  const tick=()=>{let d=((to-S.rot+540)%360)-180; if(still||Math.abs(d)<.4){S.rot=to; if($("#cv")) draw(); return;} S.rot+=d*.14; if($("#cv")) draw(); spin.id=requestAnimationFrame(tick);}; tick();}
 const order={FAIL:0,REVIEW:1,INFO:2,SKIPPED:3,PASS:4};
 function finding(f){
   const tools=Object.keys(f.where||{}), open=S.openF===f.id;
@@ -277,7 +282,7 @@ function vDiag(){
   const verdict=s.FAIL?`Not ready to submit. ${s.FAIL} ${s.FAIL>1?"things":"thing"} must be fixed.`:(s.REVIEW?`No blocking problem. ${s.REVIEW} ${s.REVIEW>1?"items":"item"} to check.`:"Nothing a reviewer would send back.");
   const zones=Object.entries(zh).sort((a,b)=>b[1]-a[1]), worst=zones[0]||["",0];
   return `<div class="stage"><div class="table"><canvas id="cv"></canvas><div id="tags"></div>
-   <div class="hud tl">${models.length>1?`<div class="seg">${models.map(m=>`<button data-model="${esc(m)}" class="${m===S.model?"on":""}">${esc(m.replace("Baseline ","Baseline "))}</button>`).join("")}</div>`:""}</div>
+   <div class="hud tl" style="flex-direction:column;align-items:flex-start;gap:8px">${models.length>1?`<div class="seg">${models.map(m=>`<button data-model="${esc(m)}" class="${m===S.model?"on":""}">${esc(m)}</button>`).join("")}</div>`:""}${northOf(S.model)?`<div class="turn">Turned ${fmt(northOf(S.model))}° clockwise from the design orientation</div>`:""}</div>
    <div class="hud tr"><div class="seg"><button id="roof" class="${S.roof?"on":""}">Roof on</button></div></div>
    <div class="hud bl"><div class="panel read"><div class="dim" style="font-size:12.5px">${S.zone?esc(S.zone):"Worst zone, "+esc(worst[0])}</div><div class="big">${fmt(S.zone?zh[S.zone]||0:worst[1])}<small>hours outside setpoint</small></div><div class="scale">0<i></i>300 and over</div></div></div>
    <div class="hud br"><div class="panel zl">${zones.map(([z,h])=>{const c=heat(h); return `<button data-zone="${esc(z)}" class="${S.zone===z?"on":""}"><i class="sw" style="background:${c?rgb(mix(hex("--floor"),c,Math.min(1,.22+.78*h/300))):"var(--floor)"}"></i><span>${esc(z)}</span><span class="num">${fmt(h)}</span></button>`}).join("")}</div></div>
@@ -301,13 +306,19 @@ function draw(){
   const surf=g.surfaces.filter(s=>(S.roof||(s.kind!=="roof"&&s.kind!=="ceiling"))&&!hidden.has(s.zone.toUpperCase()));
   const all=[...surf.map(s=>({...s})),...g.windows.filter(w=>!hidden.has(w.zone.toUpperCase())).map(s=>({...s,kind:"window"}))];
   let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9]; all.forEach(s=>s.pts.forEach(p=>p.forEach((v,i)=>{mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)})));
-  const ctr=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,mn[2]], cy=Math.cos(S.view.yaw),sy=Math.sin(S.view.yaw),cp=Math.cos(S.view.pitch),sp=Math.sin(S.view.pitch);
+  const c0=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2]; if(S.rot){const a=-S.rot*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a); all.forEach(s=>{s.pts=s.pts.map(p=>{const x=p[0]-c0[0],y=p[1]-c0[1]; return [c0[0]+x*ca-y*sa,c0[1]+x*sa+y*ca,p[2]];});});}
+  const ctr=[c0[0],c0[1],mn[2]], cy=Math.cos(S.view.yaw),sy=Math.sin(S.view.yaw),cp=Math.cos(S.view.pitch),sp=Math.sin(S.view.pitch);
   const P=p=>{const x=p[0]-ctr[0],y=p[1]-ctr[1],z=p[2]-ctr[2], x1=x*cy-y*sy,y1=x*sy+y*cy; return [x1,-(y1*cp+z*sp),y1*sp-z*cp];};
-  const span=Math.hypot(mx[0]-mn[0],mx[1]-mn[1]), tall=mx[2]-mn[2], k=Math.min((W-120)/span,(H-260)/(span*cp+tall*sp))*0.9, ox=W/2, oy=H/2-20+tall*sp*k/2;
+  const span=Math.hypot(mx[0]-mn[0],mx[1]-mn[1]), tall=mx[2]-mn[2], k=Math.min((W-120)/span,(H-260)/(span*cp+tall*sp))*0.78, ox=W/2, oy=H/2-20+tall*sp*k/2;
   const S2=v=>[v[0]*k+ox,v[1]*k+oy];
   // the table: a drafting grid that fades out, then the model's soft shadow
   const step=span>120?20:span>50?10:5, R=Math.ceil(span*1.3/step)*step, gc=css("--grid"); c.lineWidth=1;
   for(let a=-R;a<=R;a+=step){ for(const [p,q] of [[[ctr[0]+a,ctr[1]-R,mn[2]],[ctr[0]+a,ctr[1]+R,mn[2]]],[[ctr[0]-R,ctr[1]+a,mn[2]],[ctr[0]+R,ctr[1]+a,mn[2]]]]){const u=S2(P(p)),v=S2(P(q)), gr=c.createLinearGradient(u[0],u[1],v[0],v[1]); gr.addColorStop(0,"transparent"); gr.addColorStop(.5,gc); gr.addColorStop(1,"transparent"); c.globalAlpha=Math.max(0,1-Math.abs(a)/R); c.strokeStyle=gr; c.beginPath(); c.moveTo(u[0],u[1]); c.lineTo(v[0],v[1]); c.stroke();}}
+  // compass on the table: true north stays put, the arc shows how far this model is turned
+  c.globalAlpha=1; const r0=span*.6, ring=(a0,a1)=>{c.beginPath(); for(let i=0;i<=48;i++){const a=a0+(a1-a0)*i/48, v=S2(P([ctr[0]+Math.sin(a)*r0,ctr[1]+Math.cos(a)*r0,mn[2]])); i?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]);} c.stroke();};
+  c.strokeStyle=css("--ink3"); c.globalAlpha=.5; c.lineWidth=1; ring(0,Math.PI*2); c.globalAlpha=1;
+  const mark=(deg,len,col,label)=>{const a=deg*Math.PI/180, u=S2(P([ctr[0]+Math.sin(a)*r0,ctr[1]+Math.cos(a)*r0,mn[2]])), v=S2(P([ctr[0]+Math.sin(a)*r0*len,ctr[1]+Math.cos(a)*r0*len,mn[2]])); c.strokeStyle=col; c.lineWidth=2; c.beginPath(); c.moveTo(u[0],u[1]); c.lineTo(v[0],v[1]); c.stroke(); if(label){const t=S2(P([ctr[0]+Math.sin(a)*r0*(len+.07),ctr[1]+Math.cos(a)*r0*(len+.07),mn[2]])); c.fillStyle=col; c.font="600 13px "+css("--font"); c.textAlign="center"; c.textBaseline="middle"; c.fillText(label,t[0],t[1]);}};
+  mark(0,1.09,css("--ink"),"N"); if(Math.abs(S.rot)>.5){c.strokeStyle=css("--check"); c.lineWidth=3; ring(0,S.rot*Math.PI/180); mark(S.rot,1.09,css("--check"),Math.round(S.rot)+"°");}
   c.globalAlpha=1; c.save(); c.filter="blur(14px)"; c.fillStyle=document.documentElement.dataset.theme==="dark"?"#000000a6":"#28304247";
   all.filter(s=>s.kind==="floor"||s.kind==="wall").forEach(s=>{c.beginPath(); s.pts.forEach((p,i)=>{const z=p[2]-mn[2], v=S2(P([p[0]+z*.55,p[1]-z*.4,mn[2]])); i?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]);}); c.closePath(); c.fill();}); c.restore();
   // faces, lit from one lamp
@@ -367,7 +378,7 @@ function bind(){
   $$(".f>button").forEach(h=>h.onclick=()=>{const id=h.parentElement.dataset.id; S.openF=S.openF===id?"":id; const y=$(".insp").scrollTop; render(); $(".insp").scrollTop=y;});
   $$("[data-tool]").forEach(b=>b.onclick=()=>{const box=b.closest(".more"); $$("[data-tool]",box).forEach(x=>x.classList.toggle("on",x===b)); $$("[data-toolp]",box).forEach(x=>x.hidden=x.dataset.toolp!==b.dataset.tool);});
   $$("[data-zone]").forEach(d=>d.onclick=()=>{S.zone=S.zone===d.dataset.zone?null:d.dataset.zone; S.openF=null; render();});
-  $$("[data-model]").forEach(d=>d.onclick=()=>{S.model=d.dataset.model; render();});
+  $$("[data-model]").forEach(d=>d.onclick=()=>{S.model=d.dataset.model; render(); spin();});
   const on=(id,fn)=>{const e=$(id); if(e) e.onclick=fn;};
   on("#run",runDiag); on("#allz",()=>{S.zone=null; S.openF=null; render();}); on("#tp",()=>{S.passed=!S.passed; render();}); on("#roof",()=>{S.roof=!S.roof; render();});
   const save=async(k,patch)=>{const cur=S.state.facts[k]||{value:"",state:"to_confirm",source:""}, f={key:k,...cur,...patch}; $("#e-"+k).textContent="";
@@ -391,7 +402,7 @@ $("#theme").onclick=()=>{const d=document.documentElement; d.dataset.theme=d.dat
 window.addEventListener("resize",()=>{if(S.step==="diag"&&S.pay) draw();});
 (async()=>{
   const q=new URLSearchParams(location.search);
-  try{document.documentElement.dataset.theme=q.get("theme")||localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch(e){}
+  try{document.documentElement.dataset.theme=q.get("theme")||localStorage.getItem("theme")||"dark";}catch(e){}
   S.state=await api("/api/state"); const want=q.get("step"); let auto=false;
   if(S.state.runs.proposed){S.step=want||"diag"; if(S.state.reviewed){try{S.pay=await api("/api/payload");}catch(e){}} else auto=!!q.get("auto")||!want;}
   if(want) S.step=want; if(q.get("zone")) S.zone=q.get("zone"); if(q.get("roof")) S.roof=true;

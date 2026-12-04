@@ -10,3 +10,8 @@ licence of the program does not apply to them.
 
 Commercial licence: to include this software in a closed-source product or service, contact the
 copyright holder through https://github.com/Ray-Shi-Dev.
+
+Name and logo: "enfilade" and the enfilade logo are trademarks of Ray Shi and are NOT covered by the GNU
+Affero General Public License. The files in brand/, tools/brand/ and src/enfilade/brandmark.py are
+Copyright (C) 2026 Ray Shi, all rights reserved (brand/LICENSE). A modified version that is distributed
+must use another name and remove the logo. See TRADEMARKS.md.

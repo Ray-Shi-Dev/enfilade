@@ -17,7 +17,7 @@ import html as _html
 import json
 from typing import Any, Dict, List, Optional, Tuple
 
-from . import __version__, xlsx
+from . import __version__, brandmark, xlsx
 from .rules.base import FAIL, REVIEW, Context, Finding
 
 KWH_PER_GJ = 277.7778
@@ -319,7 +319,8 @@ def build(ctx: Context, findings: List[Finding]) -> Dict[str, Any]:
 def to_xlsx(pkg: Dict[str, Any], path_or_file) -> None:
     S = xlsx.Sheet
     sheets = []
-    s = S("Read me", [110]).title(f"{pkg['project']} — submittal package")
+    s = S("Read me", [110]).image(brandmark.LOCKUP_PNG, *brandmark.LOCKUP_PNG_SIZE).blank().blank().blank()
+    s.title(f"{pkg['project']} — submittal package")
     s.note(f"{pkg['edition']} ({pkg['leed']}) · enfilade {pkg['enfilade']} · {pkg['created']}")
     s.blank().note("What this is: the figures an energy submittal needs, each with its EnergyPlus source. Enter them "
                    "in the rating system's calculator; this workbook does not replace it.")
@@ -383,7 +384,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 22px 60px}h1{font-size:25px;mar
 th{background:#f9fafb;color:#475467}tr.flag td{background:#fef3f2}.flags{background:#fffaeb;border:1px solid #fedf89;border-radius:10px;padding:10px 14px 10px 30px}
 .ok{background:#ecfdf3;border:1px solid #abefc6;border-radius:10px;padding:10px 14px}details{background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:8px 12px;margin:8px 0}
 summary{cursor:pointer;font-weight:600}select,input{font:inherit;padding:2px 4px;max-width:100%}input.reason{width:100%}button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer}
-.scroll{overflow-x:auto}"""
+.scroll{overflow-x:auto}.made{margin:0 0 22px}.made svg{height:22px;width:auto;display:block}"""
 
 _JS = """function exportSignoff(){var rows=[].slice.call(document.querySelectorAll('tr[data-id]')).map(function(tr){
 return {id:tr.dataset.id,kind:tr.dataset.kind,ref:tr.dataset.ref,what:tr.dataset.what,decision:tr.querySelector('select').value,
@@ -416,6 +417,7 @@ def _tbl(rows: List[Dict[str, Any]], flag=lambda r: False) -> str:
 def to_html(pkg: Dict[str, Any]) -> str:
     o = [f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,"
          f"initial-scale=1'><title>{_e(pkg['project'])} — submittal package</title><style>{_CSS}</style></head><body><main>"
+         f"<div class='made' title='Drafted with enfilade'>{brandmark.LOCKUP_ON_LIGHT}</div>"
          f"<h1>{_e(pkg['project'])}</h1><p class='sub'>Submittal package · {_e(pkg['edition'])} ({_e(pkg['leed'])}) · "
          f"enfilade {_e(pkg['enfilade'])} · {_e(pkg['created'])}</p>"]
     if pkg["flags"]:

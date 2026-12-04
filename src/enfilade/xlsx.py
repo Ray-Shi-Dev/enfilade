@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Ray Shi
 """A minimal .xlsx writer on the standard library (zipfile), so the package also works in the browser
 build and on machines where nothing can be installed. Supports several sheets, text and numbers, a bold
-header row, column widths, and three cell styles: plain, header, flagged (red) and input (yellow)."""
+header row, column widths, three cell styles (plain, header, flagged (red) and input (yellow)), and one PNG
+picture per sheet, anchored at its top left."""
 
 from __future__ import annotations
 
@@ -60,6 +61,12 @@ class Sheet:
         self.name = "".join(ch for ch in name if ch not in "[]:*?/\\")[:31]
         self.rows: List[Tuple[Sequence[Any], int]] = []
         self.widths = list(widths or [])
+        self.picture: Optional[Tuple[bytes, int, int]] = None
+
+    def image(self, png: bytes, width_px: int, height_px: int) -> "Sheet":
+        """A picture at the top left of the sheet. Leave rows free for it with blank()."""
+        self.picture = (png, width_px, height_px)
+        return self
 
     def title(self, text: str) -> "Sheet":
         self.rows.append(([text], TITLE))
@@ -100,8 +107,13 @@ class Sheet:
         for r, (cells, style) in enumerate(self.rows, 1):
             body = "".join(_cell(f"{_col(c)}{r}", v, style) for c, v in enumerate(cells))
             out.append(f'<row r="{r}">{body}</row>')
-        out.append("</sheetData></worksheet>")
-        return "".join(out)
+        out.append("</sheetData>" + ('<drawing r:id="rId1"/>' if self.picture else "") + "</worksheet>")
+        text = "".join(out)
+        if self.picture:
+            text = text.replace('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
+                                '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+                                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">', 1)
+        return text
 
 
 def write(path_or_file, sheets: List[Sheet]) -> None:
@@ -109,6 +121,7 @@ def write(path_or_file, sheets: List[Sheet]) -> None:
           '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
           '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
           '<Default Extension="xml" ContentType="application/xml"/>'
+          '<Default Extension="png" ContentType="image/png"/>'
           '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
           '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>']
     wb = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -127,6 +140,25 @@ def write(path_or_file, sheets: List[Sheet]) -> None:
             wb.append(f'<sheet name="{escape(name, {chr(34): "&quot;"})}" sheetId="{i}" r:id="rId{i}"/>')
             rels.append(f'<Relationship Id="rId{i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{i}.xml"/>')
             z.writestr(f"xl/worksheets/sheet{i}.xml", s.xml())
+            if s.picture:
+                png, w, h = s.picture
+                emu = 9525                                   # English Metric Units per pixel
+                R = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                ct.append(f'<Override PartName="/xl/drawings/drawing{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>')
+                z.writestr(f"xl/media/image{i}.png", png)
+                z.writestr(f"xl/worksheets/_rels/sheet{i}.xml.rels", R + f'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing{i}.xml"/></Relationships>')
+                z.writestr(f"xl/drawings/_rels/drawing{i}.xml.rels", R + f'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image{i}.png"/></Relationships>')
+                z.writestr(f"xl/drawings/drawing{i}.xml",
+                           '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                           '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" '
+                           'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+                           'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+                           '<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>57150</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>57150</xdr:rowOff></xdr:from>'
+                           f'<xdr:ext cx="{w * emu}" cy="{h * emu}"/>'
+                           '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="enfilade"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
+                           '<xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
+                           f'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{w * emu}" cy="{h * emu}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>'
+                           '</xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>')
         n = len(sheets) + 1
         rels.append(f'<Relationship Id="rId{n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')
         z.writestr("[Content_Types].xml", "".join(ct) + "</Types>")

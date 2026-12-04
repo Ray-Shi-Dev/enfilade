@@ -48,7 +48,7 @@ def main() -> None:
         z.write(pyz, "enfilade/enfilade.pyz")
         for name in sorted(os.listdir(os.path.join(ROOT, "launch"))):
             z.write(os.path.join(ROOT, "launch", name), "enfilade/" + name)
-        for name in ("LICENSE", "NOTICE"):
+        for name in ("LICENSE", "NOTICE", "TRADEMARKS.md"):
             z.write(os.path.join(ROOT, name), "enfilade/" + name)
     print(pyz, os.path.getsize(pyz), "bytes")
 

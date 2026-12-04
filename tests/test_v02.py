@@ -464,3 +464,23 @@ def test_baselines_identical_apart_from_orientation():
     missing = rb._baselines_alike(SimpleNamespace(clause=lambda t: t["2010"], baselines=[
         SimpleNamespace(label="b0", idf=Idf(text.format(**a))), SimpleNamespace(label="b1", idf=Idf(text.format(**a) + "Zone,Extra;\n"))]))
     assert missing.status == "REVIEW" and missing.evidence[0]["Field"] == "whole object"
+
+
+def test_workbook_carries_a_picture_and_the_brand_module_is_whole():
+    import io
+    import zipfile
+    from enfilade import brandmark, xlsx
+    assert brandmark.LOCKUP_PNG[:8] == b"\x89PNG\r\n\x1a\n" and "<text" not in brandmark.LOCKUP_ON_LIGHT
+    assert all("#E5A93C" in s for s in (brandmark.MARK, brandmark.MARK_SMALL, brandmark.LOCKUP_ON_LIGHT))
+    buf = io.BytesIO()
+    xlsx.write(buf, [xlsx.Sheet("A").image(brandmark.LOCKUP_PNG, 264, 40).blank().title("t"), xlsx.Sheet("B").title("no picture")])
+    z = zipfile.ZipFile(buf)
+    names = set(z.namelist())
+    assert {"xl/media/image1.png", "xl/drawings/drawing1.xml", "xl/worksheets/_rels/sheet1.xml.rels",
+            "xl/drawings/_rels/drawing1.xml.rels"} <= names and "xl/drawings/drawing2.xml" not in names
+    assert b'<drawing r:id="rId1"/>' in z.read("xl/worksheets/sheet1.xml") and b"<drawing" not in z.read("xl/worksheets/sheet2.xml")
+    assert b'Extension="png"' in z.read("[Content_Types].xml") and z.read("xl/media/image1.png") == brandmark.LOCKUP_PNG
+    import xml.dom.minidom
+    for n in names:
+        if n.endswith((".xml", ".rels")):
+            xml.dom.minidom.parseString(z.read(n))

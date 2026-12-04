@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- **enfilade has a logo.** Three door frames on one floor line, seen from the first room, and a small gold square at the far end: the row of aligned doors the name means. It is in the program (browser tab, top of the window, the screen shown while it starts), at the top of the submittal workbook and of both HTML reports, and on the website. What it means, how to use it and how it was chosen: [docs/BRAND.md](docs/BRAND.md).
+- **A desktop shortcut on Windows.** The download now has `Add a desktop shortcut (Windows).bat` and `enfilade.ico`; double-clicking the first puts a shortcut with the enfilade icon on the desktop. Nothing is installed.
+- **The name and the logo are not part of the open-source licence.** The code stays under the AGPL. "enfilade" and the logo are trademarks of Ray Shi; the files in `brand/` are all rights reserved. You can say "based on enfilade"; a modified version must be distributed under another name and without the logo. See [TRADEMARKS.md](TRADEMARKS.md).
+- The workbook writer can place a picture on a sheet.
+
 ## 0.4.6
 
 - **Project facts opens with what each value decides.** Three groups (the baseline HVAC system; baseline envelope, windows and lighting; energy cost and the target) list their values with their state, and say whether the group rests on anything not yet confirmed. Clicking a value goes to it. Below, the values are grouped by state: those that need you first, then not given, then confirmed.

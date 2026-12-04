@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/svg/enfilade-lockup-by-ray-shi-on-dark.svg">
+    <img src="brand/svg/enfilade-lockup-by-ray-shi-on-light.svg" alt="enfilade, by Ray Shi" height="84">
+  </picture>
+</p>
+
 # enfilade
 
 **The program drafts, you approve.** enfilade is a tool for LEED / ASHRAE 90.1 Appendix G energy models.
@@ -189,3 +196,8 @@ consulting firm, read the section about employers before sending code.
 [AGPL-3.0-or-later](LICENSE), © Ray Shi. Using the tool, including inside a company, places no
 obligation on your models or reports. To include it in a closed-source product or service, a commercial
 licence is available: contact the maintainer through <https://github.com/Ray-Shi-Dev>.
+
+**The name and the logo are not part of that licence.** "enfilade" and its logo are trademarks of Ray Shi;
+the files in [brand/](brand/) are all rights reserved. You can say "based on enfilade", but a modified
+version has to be distributed under another name and without the logo. See [TRADEMARKS.md](TRADEMARKS.md)
+and [docs/BRAND.md](docs/BRAND.md).

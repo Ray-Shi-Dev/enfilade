@@ -1,0 +1,26 @@
+enfilade brand assets
+
+Copyright (C) 2026 Ray Shi. All rights reserved.
+Not covered by the AGPL license of this repository.
+
+This applies to everything in this folder (the enfilade mark, wordmark, lockups, icons and social images, in
+every format), to tools/brand/ (the files that draw them), to src/enfilade/brandmark.py, and to the copies
+of the mark that appear inside the program's interface and its reports.
+
+You may:
+- keep these files when you run, copy or redistribute enfilade unchanged;
+- show the enfilade name and logo to refer to enfilade itself, for example in an article, a talk, a
+  comparison or a list of tools you use, without altering them.
+
+You may not, without written permission from Ray Shi:
+- use the enfilade name or logo for a modified version of the program, or for any other product or service;
+- alter the logo, or make a logo that could be confused with it;
+- use them in a way that suggests Ray Shi endorses or is the source of something he is not.
+
+If you distribute a modified version of enfilade, remove these assets and give it another name.
+TRADEMARKS.md at the top of the repository says the same in more words.
+
+The wordmark is drawn from Instrument Sans (SIL Open Font License 1.1) and converted to outlines. The
+font itself keeps its own licence: src/enfilade/ui/InstrumentSans-OFL.txt.
+
+Questions and permission: through https://github.com/Ray-Shi-Dev

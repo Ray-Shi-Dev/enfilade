@@ -8,7 +8,7 @@ import datetime as _dt
 import html
 from typing import Dict, List, Optional
 
-from .. import __version__
+from .. import __version__, brandmark
 from ..rules.base import FAIL, INFO, PASS, REVIEW, SKIPPED, STATUS_ORDER, Context, Finding
 
 SECTIONS = [
@@ -337,6 +337,7 @@ def render(ctx: Context, findings: List[Finding], title: Optional[str] = None) -
     out = [f"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" "
            f"content=\"width=device-width,initial-scale=1\"><title>{_e(name)} — enfilade</title>"
            f"<style>{CSS}</style></head><body><main>"]
+    out.append(f"<div class=\"made\" title=\"Drafted with enfilade\" style=\"margin:0 0 20px\">{brandmark.LOCKUP_ON_LIGHT.replace('<svg ', '<svg style=\"height:22px;width:auto;display:block\" ', 1)}</div>")
     out.append(f"<h1>{_e(name)}</h1><p class=\"sub\">EnergyPlus pre-submission review · "
                f"{_e(edition.get(ctx.edition, ctx.edition))} · enfilade {__version__} · {now}</p>")
     out.append(f'<div class="verdict {verdict[0]}">{_e(verdict[1])}</div>')

@@ -27,7 +27,7 @@ FACTS = [("name", "Sample office", "confirmed", "Sample project"),
 
 
 def main(argv):
-    download = "https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest/download/enfilade.zip"
+    download = "https://github.com/Ray-Shi-Dev/enfilade/releases/latest/download/enfilade.zip"
     if "--download" in argv:
         i = argv.index("--download")
         download = argv[i + 1]

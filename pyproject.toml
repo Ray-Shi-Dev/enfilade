@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "enfilade"
-version = "0.4.5"
+version = "0.4.6"
 description = "The whole life of a LEED / ASHRAE 90.1 Appendix G energy model in one tool, from drawings to review comments. Working today: checks with evidence and causes on finished EnergyPlus runs, and the figures to submit. Offline, no dependencies."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -22,8 +22,8 @@ dependencies = []
 dev = ["pytest>=7"]
 
 [project.urls]
-Homepage = "https://github.com/Ray-Shi-Dev/eplus-prereview"
-Issues = "https://github.com/Ray-Shi-Dev/eplus-prereview/issues"
+Homepage = "https://github.com/Ray-Shi-Dev/enfilade"
+Issues = "https://github.com/Ray-Shi-Dev/enfilade/issues"
 
 [project.scripts]
 enfilade = "enfilade.cli:main"

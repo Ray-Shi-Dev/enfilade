@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.6
+
+- **Project facts opens with what each value decides.** Three groups (the baseline HVAC system; baseline envelope, windows and lighting; energy cost and the target) list their values with their state, and say whether the group rests on anything not yet confirmed. Clicking a value goes to it. Below, the values are grouped by state: those that need you first, then not given, then confirmed.
+- **Outside reading on findings.** An opened finding ends with up to three small links to where practitioners discuss the same problem (Unmet Hours, LEEDuser). The Comments page has the same. They open in your browser only when clicked; the program itself still makes no outbound connection, and nothing about a model is sent.
+- The repository is now github.com/Ray-Shi-Dev/enfilade; links in the documents, the package and the contributor-agreement check follow it. The old address redirects.
+
 ## 0.4.5
 
 - **Second blind test** ([docs/BLIND-TEST.md](docs/BLIND-TEST.md)): four more sets seeded by separate processes that could not see the checker (medium office, small office and retail in climate zone 1A, retail in 5A). With the checker frozen at 0.4.4: 29 of 40 mistakes caught, none of 8 allowed changes flagged. The eleven misses are listed by kind.

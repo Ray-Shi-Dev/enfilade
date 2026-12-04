@@ -39,7 +39,7 @@ Works with models from EnergyPlus, OpenStudio, DesignBuilder and Honeybee (anyth
 
 ## Start
 
-1. Download `enfilade.zip` from the [latest release](https://github.com/Ray-Shi-Dev/eplus-prereview/releases/latest) and unzip it anywhere. No administrator rights are needed.
+1. Download `enfilade.zip` from the [latest release](https://github.com/Ray-Shi-Dev/enfilade/releases/latest) and unzip it anywhere. No administrator rights are needed.
 2. Double-click **Start enfilade (Windows).bat** (or `start-enfilade.command` on macOS and Linux). The
    interface opens in your browser. It is served from your own computer to your own computer only.
 3. Choose the folders of your finished runs (proposed and baselines), confirm the project facts, and

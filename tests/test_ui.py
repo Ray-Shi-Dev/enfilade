@@ -68,7 +68,15 @@ def test_every_rule_has_bilingual_title_and_reason():
 
 def test_page_is_self_contained():
     page = pkgutil.get_data("enfilade.ui", "app.html").decode("utf-8")
-    assert not re.search(r"""(src|href)\s*=\s*["']https?://""", page) and "@import" not in page
+    # Nothing is loaded from the network: no outside src, stylesheet, import or fetch target.
+    assert not re.search(r"""src\s*=\s*["']https?://""", page) and "@import" not in page
+    assert not re.search(r"""<link[^>]+href\s*=\s*["']https?://""", page)
+    # The only outside addresses are reading links a person has to click, opened in a new tab without a referrer.
+    for m in re.finditer(r"""<a\b[^>]*href\s*=\s*["']https?://[^>]*>""", page):
+        assert 'target="_blank"' in m.group(0) and 'rel="noopener noreferrer"' in m.group(0), m.group(0)
+    outside = set(re.findall(r"""https?://[^\s"'`<>)\]]+""", page))
+    assert all(u.startswith(("https://unmethours.com/", "https://leeduser.buildinggreen.com/", "https://www.buildinggreen.com/",
+                             "http://www.w3.org/")) for u in outside), outside
     assert re.findall(r"url\(([^)]*)\)", page) == ['"/font.woff2"']          # the only fetch is the bundled typeface
     assert len(pkgutil.get_data("enfilade.ui", "InstrumentSans.woff2")) > 20000
     assert b"Open Font License" in pkgutil.get_data("enfilade.ui", "InstrumentSans-OFL.txt")

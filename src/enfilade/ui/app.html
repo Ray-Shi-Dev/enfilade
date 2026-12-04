@@ -142,6 +142,28 @@ th{font-weight:600;color:var(--ink2);background:var(--wash);position:sticky;top:
 .r.fact{grid-template-columns:230px 190px auto 1fr;position:relative;padding-left:16px}
 .r.fact:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--ink2)} .r.fact.s-empty:before{background:var(--hair)} .r.fact.s-confirmed:before{background:var(--ok)} .r.fact.s-assumed:before{background:var(--check)}
 .r.fact.s-confirmed{opacity:.72} .r.fact.s-confirmed:hover,.r.fact.s-confirmed:focus-within{opacity:1}
+/* project facts: what each value decides, then the values by how settled they are */
+.fboard{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+.fgrp{display:flex;flex-direction:column;border:1px solid var(--hair);border-top:3px solid var(--ok);background:var(--wash);padding:14px 14px 10px}
+.fgrp.shaky{border-top-color:var(--check)}
+.fgrp>small{font-size:11.5px;color:var(--ink3)} .fgrp>b{font-size:16px;font-weight:600;line-height:1.25;margin-top:2px;min-height:40px}
+.fgrp .fst{font-size:12.5px;margin:6px 0 10px;color:var(--ok)} .fgrp.shaky .fst{color:var(--check)}
+.fchip{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-top:1px solid var(--hair);background:none;padding:8px 2px;cursor:pointer;color:var(--ink);font-size:13px}
+.fchip:hover{background:var(--paper)} .fchip:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.fchip i,.fkey i{width:9px;height:9px;border-radius:50%;background:var(--ink2);display:inline-block}
+.fchip.s-confirmed i,.fkey i.s-confirmed{background:var(--ok)} .fchip.s-assumed i,.fkey i.s-assumed{background:var(--check)}
+.fchip.s-empty i,.fkey i.s-empty,.fchip.s-na i{background:none;border:1.5px solid var(--ink3)}
+.fchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fchip em{font-style:normal;font-weight:600;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.fchip.s-empty em,.fchip.s-na em{font-weight:400;color:var(--ink3)} .fchip.s-na span{color:var(--ink3)}
+.fkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px;color:var(--ink2)} .fkey span{display:flex;align-items:center;gap:7px}
+.fh{font-size:17px;font-weight:600;margin:38px 0 0;display:flex;align-items:baseline;gap:12px} .fh span{font-size:13px;font-weight:400;color:var(--ink2)}
+.fh+.rows{margin-top:12px}
+.r.fact.flash{animation:fflash 1.2s ease-out} @keyframes fflash{from{background:var(--wash);box-shadow:0 0 0 2px var(--focus)}to{background:none;box-shadow:0 0 0 2px transparent}}
+@media (max-width:880px){.fboard{grid-template-columns:1fr} .fgrp>b{min-height:0}}
+@media (prefers-reduced-motion:reduce){.r.fact.flash{animation:none}}
+.readm{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:14px;padding-top:10px;border-top:1px dashed var(--hair);font-size:12.5px}
+.readm span{color:var(--ink3)} .readm a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink3);text-underline-offset:3px} .readm a:hover{text-decoration-color:var(--ink)}
+.readm a small{margin-left:6px;color:var(--ink3);font-size:11.5px;white-space:nowrap}
 .fsum{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;margin-top:26px;padding:18px 22px;border:1px solid var(--hair);background:var(--wash)}
 .fsum .big{display:flex;align-items:center;gap:12px} .fsum .big b{font-size:52px;line-height:.9;font-weight:650;letter-spacing:-.03em} .fsum .big span{font-size:13px;color:var(--ink2);line-height:1.35}
 .fsum .mix{margin-top:0;height:8px} .fsum .tally{margin-top:10px;flex-wrap:wrap;gap:6px 18px}
@@ -513,7 +535,7 @@ function footer(){const n=nextAction(); return n&&n[0]!==S.step?`<div class="foo
 function render(){
   frame(); tour(); const m=$("#main"), id=S.step;
   if(LATER[id]){const st=MAP.find(x=>x[0]===id)||[id,"","",[]];
-   m.innerHTML=`<div class="sheetwrap"><div class="sheet"><span class="tagp">Planned, not built yet</span><h1>${esc(LATER[id][0])}</h1><div class="figbox">${fig(id)}</div><p class="lead" style="margin-top:18px">${esc(LATER[id][1])}</p>
+   m.innerHTML=`<div class="sheetwrap"><div class="sheet"><span class="tagp">Planned, not built yet</span><h1>${esc(LATER[id][0])}</h1><div class="figbox">${fig(id)}</div><p class="lead" style="margin-top:18px">${esc(LATER[id][1])}</p>${id==="review"?`<p class="readm" style="margin-top:14px"><span>Where review comments are discussed today</span><a href="https://leeduser.buildinggreen.com/forum/ea-optimize-energy-performance" target="_blank" rel="noopener noreferrer" title="Opens LEEDuser in your browser.">Optimize Energy Performance: forum<small>LEEDuser ↗</small></a><a href="https://leeduser.buildinggreen.com/node/58479" target="_blank" rel="noopener noreferrer" title="Opens LEEDuser in your browser.">Review comments on documenting efficiency measures<small>LEEDuser ↗</small></a><a href="https://unmethours.com/question/359/what-are-your-techniques-for-reducing-unmet-hours/" target="_blank" rel="noopener noreferrer" title="Opens Unmet Hours in your browser.">Techniques for reducing unmet hours<small>Unmet Hours ↗</small></a></p>`:""}
    <div class="loop"><div><small>First</small><b>enfilade drafts it</b><span>From the project file and the drawings, not from a blank page.</span></div><div><small>Then</small><b>It shows what it did</b><span>Every value with its source, every change against the version before.</span></div><div><small>Last</small><b>You approve or decline</b><span>Nothing is changed without your decision, and declining needs a reason.</span></div></div>
    <ul class="planl">${st[3].map(([r,q,t])=>`<li><em>${q}</em><span>${t}</span></li>`).join("")}</ul>${footer()}</div></div>`;}
   else if(id==="map") m.innerHTML=vMap();
@@ -544,19 +566,28 @@ function vRuns(){const r=S.state.runs;
   ${runsFig()}<div class="rows">${runRow("Proposed design",r.proposed,"p")}${r.baselines.map((b,i)=>runRow("Baseline run "+(i+1),b,"b",i)).join("")}${runRow(r.baselines.length?"Another baseline":"Baseline run","","b",r.baselines.length)}</div>
   ${S.state.project_path?`<p class="faint" style="margin-top:14px;font-size:12.5px">Project file ${esc(S.state.project_path)}</p>`:""}${footer()}</div></div>`;}
 /* ---------- facts ---------- */
+const FGROUPS=[["The baseline HVAC system",["building_type","floors_above_grade","heating_source","climate_zone"]],
+ ["Baseline envelope, windows and lighting",["edition","climate_zone","lighting_building_type","wwr_building_type"]],
+ ["Energy cost and the target",["currency","rate_electricity","rate_natural_gas","bpf"]]];
 function vFacts(){const st=S.state, ks=Object.keys(st.fact_defs);
-  const stOf=k=>{const f=st.facts[k]; return f&&f.value!==""&&f.value!=null?f.state:"empty";};
-  const n={confirmed:0,assumed:0,to_confirm:0,empty:0}; ks.forEach(k=>n[stOf(k)]++); const open=n.assumed+n.to_confirm, only=S.ff==="open";
-  const rows=Object.entries(st.fact_defs).filter(([k])=>!only||stOf(k)==="assumed"||stOf(k)==="to_confirm").map(([k,d])=>{const f=st.facts[k]||{value:"",state:"to_confirm",source:""}, has=f.value!==""&&f.value!=null, L=FACT[k]||[k,""];
+  const val=k=>{const f=st.facts[k]; return f&&f.value!==""&&f.value!=null?f.value:null;};
+  const stOf=k=>val(k)!=null?st.facts[k].state:"empty";
+  const na=k=>/^From 2016/.test((FACT[k]||["",""])[1])&&String(val("edition")||"")==="2010"&&val(k)==null;
+  const open=ks.filter(k=>["assumed","to_confirm"].includes(stOf(k))), done=ks.filter(k=>stOf(k)==="confirmed"), none=ks.filter(k=>stOf(k)==="empty");
+  const WORD={confirmed:"confirmed",assumed:"assumed",to_confirm:"to confirm",empty:"not given"};
+  const row=k=>{const d=st.fact_defs[k], f=st.facts[k]||{value:"",state:"to_confirm",source:""}, has=val(k)!=null, L=FACT[k]||[k,""];
     const input=d.kind==="choice"?`<select class="in" data-f="${k}" data-p="value"><option value=""></option>${d.choices.map(c=>`<option ${String(f.value)===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`:`<input class="in" data-f="${k}" data-p="value" value="${esc(f.value??"")}">`;
-    return `<div class="r fact s-${stOf(k)}"><div><b>${L[0]}</b><small>${L[1]}</small></div>${input}<div class="seg" data-f="${k}">${st.states.map(s=>`<button data-s="${s}" class="${has&&f.state===s?"on":""}" ${has?"":"disabled"}>${STATE[s]}</button>`).join("")}</div><div><input class="in" data-f="${k}" data-p="source" placeholder="Source: drawing, sheet, revision, clause or calculation" value="${esc(f.source||"")}"><div class="err" id="e-${k}"></div></div></div>`}).join("");
-  return `<div class="sheetwrap"><div class="sheet"><h1>What the models cannot tell</h1>
-  <div class="fsum"><div class="big"><b>${open}</b><span>of ${ks.length} values<br>still need you</span></div>
-   <div class="bars"><div class="mix">${[["ok",n.confirmed],["check",n.assumed],["ink2",n.to_confirm],["hair",n.empty]].filter(x=>x[1]).map(([c,v])=>`<i style="flex:${v} 0 10px;background:var(--${c})"></i>`).join("")}</div>
-    <div class="tally"><span><i style="background:var(--ok)"></i><b>${n.confirmed}</b>confirmed, with a source</span><span><i style="background:var(--check)"></i><b>${n.assumed}</b>assumed for now</span><span><i style="background:var(--ink2)"></i><b>${n.to_confirm}</b>to confirm</span>${n.empty?`<span><i style="background:var(--hair)"></i><b>${n.empty}</b>not given</span>`:""}</div></div>
-   <div class="seg"><button data-ff="all" class="${only?"":"on"}">All ${ks.length}</button><button data-ff="open" class="${only?"on":""}">Open ${open}</button></div></div>
-  <p class="lead" style="font-size:14px;margin-top:14px">A value counts as confirmed only with a source. Until then every result that uses it says so.</p>
-  <div class="rows">${rows}</div>${footer()}</div></div>`;}
+    return `<div class="r fact s-${stOf(k)}" id="fr-${k}"><div><b>${L[0]}</b><small>${L[1]}</small></div>${input}<div class="seg" data-f="${k}">${st.states.map(x=>`<button data-s="${x}" class="${has&&f.state===x?"on":""}" ${has?"":"disabled"}>${STATE[x]}</button>`).join("")}</div><div><input class="in" data-f="${k}" data-p="source" placeholder="Source: drawing, sheet, revision, clause or calculation" value="${esc(f.source||"")}"><div class="err" id="e-${k}"></div></div></div>`;};
+  const board=FGROUPS.map(([title,keys])=>{const mine=keys.filter(k=>st.fact_defs[k]), shaky=mine.filter(k=>!na(k)&&stOf(k)!=="confirmed");
+    return `<div class="fgrp ${shaky.length?"shaky":"firm"}"><small>These decide</small><b>${title}</b>
+     <span class="fst">${shaky.length?`rests on ${shaky.length} value${shaky.length>1?"s":""} not confirmed`:"every value confirmed"}</span>
+     ${mine.map(k=>`<button class="fchip s-${na(k)?"na":stOf(k)}" data-jump="${k}" title="${(FACT[k]||[k])[0]}: ${na(k)?"not needed for the 2010 edition":WORD[stOf(k)]}"><i></i><span>${(FACT[k]||[k])[0]}</span><em>${na(k)?"not needed for 2010":val(k)!=null?esc(val(k)):"not given"}</em></button>`).join("")}</div>`}).join("");
+  const sec=(title,note,keys)=>keys.length?`<h2 class="fh">${title}<span>${note}</span></h2><div class="rows">${keys.map(row).join("")}</div>`:"";
+  return `<div class="sheetwrap"><div class="sheet"><h1 style="max-width:none">${open.length?`${open.length} value${open.length>1?"s":""} still need${open.length>1?"":"s"} you`:"Every value given is confirmed"}</h1>
+  <p class="lead" style="margin-top:10px">What the models cannot tell, and what each value decides. A value counts as confirmed only with a source; until then every result that rests on it says so.</p>
+  <div class="fboard">${board}</div>
+  <div class="fkey"><span><i class="s-confirmed"></i>confirmed, with a source</span><span><i class="s-assumed"></i>assumed for now</span><span><i class="s-to_confirm"></i>to confirm</span><span><i class="s-empty"></i>not given</span></div>
+  ${sec("Need you","give a source, or mark as assumed for now",open)}${sec("Not given","fill in when a check asks for it",none)}${sec("Confirmed","each with its source",done)}${footer()}</div></div>`;}
 /* ---------- diagnosis ---------- */
 const hex=n=>{const c=css(n); return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16));};
 function heat(h){ if(!(h>0)) return null; const s=["--h0","--h1","--h2","--h3"].map(hex);
@@ -579,8 +610,13 @@ function finding(f){
    ["on","Basis",f.clause?`<p class="dim">${esc(f.clause)}</p>`:""]].filter(t=>t[2]);
   return `<div class="f ${open?"open":""}" data-id="${f.id}"><button><i class="mk ${f.status}"></i><h3>${esc(f.title)}<span>${esc(f.model||"")}</span></h3><span class="code">${esc(f.rule_id)}</span></button>
   <div class="more"><p class="first">${esc((ps[0]||"").replace(/: time with.*$/,""))}</p>${ps[1]?`<p class="then">${esc(ps[1])}</p>`:""}${pic||ps.slice(2).map(x=>`<p class="then">${esc(x)}</p>`).join("")}
-   ${tabs.length?`<div class="ftabs">${tabs.map((t,i)=>`<button class="${i?"":"on"}" data-ft="${t[0]}">${t[1]}</button>`).join("")}</div>${tabs.map((t,i)=>`<div data-ftp="${t[0]}" ${i?"hidden":""}>${t[2]}</div>`).join("")}`:""}
+   ${tabs.length?`<div class="ftabs">${tabs.map((t,i)=>`<button class="${i?"":"on"}" data-ft="${t[0]}">${t[1]}</button>`).join("")}</div>${tabs.map((t,i)=>`<div data-ftp="${t[0]}" ${i?"hidden":""}>${t[2]}</div>`).join("")}`:""}${readMore(f.rule_id)}
   </div></div>`;}
+/* Places where practitioners discuss the same problem. They open a website only when clicked; nothing about the model is sent. */
+const READ=[[/^UMLH|^PRE-OFF|^BASE-SIZING/,[["Techniques for reducing unmet hours","https://unmethours.com/question/359/what-are-your-techniques-for-reducing-unmet-hours/","Unmet Hours"],["Questions on unmet hours, most voted","https://unmethours.com/questions/scope:all/sort:votes-desc/tags:unmet-hours/page:1/","Unmet Hours"]]],
+ [/^BASE-FAN/,[["Extracting baseline fan power","https://leeduser.buildinggreen.com/node/56085","LEEDuser"]]],
+ [/^BASE-|^CONS-|^LEED-/,[["Optimize Energy Performance: forum","https://leeduser.buildinggreen.com/forum/ea-optimize-energy-performance","LEEDuser"],["NC-v4 EAc2: credit page and viewpoint","https://www.buildinggreen.com/credit/NC-v4/EAc2","LEEDuser"]]]];
+const readMore=id=>{const hit=READ.filter(r=>r[0].test(id)).flatMap(r=>r[1]).slice(0,3); return hit.length?`<p class="readm"><span>Discussed elsewhere</span>${hit.map(([t,u,w])=>`<a href="${u}" target="_blank" rel="noopener noreferrer" title="Opens ${w} in your browser. Nothing about your model is sent.">${t}<small>${w} ↗</small></a>`).join("")}</p>`:"";};
 function tbl(rows){const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))]; return `<table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${rows.slice(0,60).map(r=>`<tr>${cols.map(c=>`<td>${esc(Array.isArray(r[c])?r[c][0]:r[c])}</td>`).join("")}</tr>`).join("")}</table>`;}
 function modelBar(models){
   const um=m=>{const f=S.pay.findings.find(x=>x.rule_id==="UMLH-300"&&x.model===m); return f?[f.status==="FAIL"?"fix":f.status==="PASS"?"done":"open",(/^([\d,.]+)/.exec(f.message)||[])[1]]:["",""];};
@@ -721,6 +757,7 @@ function bind(){
   $$(".f>button").forEach(h=>h.onclick=()=>{const id=h.parentElement.dataset.id; S.openF=S.openF===id?"":id; const y=$(".insp").scrollTop; render(); $(".insp").scrollTop=y;});
   $$("[data-sheet]").forEach(b=>b.onclick=()=>{S.sheet=b.dataset.sheet; const y=$(".sheetwrap")&&$(".sheetwrap").scrollTop; render(); if($(".sheetwrap")) $(".sheetwrap").scrollTop=y;});
   $$("[data-ff]").forEach(b=>b.onclick=()=>{S.ff=b.dataset.ff; render();});
+  $$("[data-jump]").forEach(b=>b.onclick=()=>{const r=document.getElementById("fr-"+b.dataset.jump); if(!r) return; r.scrollIntoView({block:"center",behavior:"smooth"}); r.classList.remove("flash"); void r.offsetWidth; r.classList.add("flash"); const i=r.querySelector(".in"); if(i) setTimeout(()=>i.focus({preventScroll:true}),350);});
   $$("[data-press]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.press); if(t) t.click();});
   $$("[data-scroll]").forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.scroll); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});});
   $$("[data-ft]").forEach(b=>b.onclick=()=>{const box=b.closest(".more"); $$("[data-ft]",box).forEach(x=>x.classList.toggle("on",x===b)); $$("[data-ftp]",box).forEach(x=>x.hidden=x.dataset.ftp!==b.dataset.ft);});

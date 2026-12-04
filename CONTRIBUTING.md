@@ -32,7 +32,7 @@ can sign [CLA-corporate.md](CLA-corporate.md).
 ## Set up
 
 ```bash
-git clone https://github.com/Ray-Shi-Dev/eplus-prereview && cd eplus-prereview
+git clone https://github.com/Ray-Shi-Dev/enfilade && cd enfilade
 pip install -e ".[dev]"      # Python 3.9 or later; the tool itself has no dependencies
 pytest -q
 ```

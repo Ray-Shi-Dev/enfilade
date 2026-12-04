@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- **A new logo.** A lowercase e whose crossbar passes out through the opening and ends in a gold square: the line of sight the name means, arriving at one point. It replaces the door frames of 0.5.0 everywhere: the program (browser tab, top of the window, the screen shown while it starts, the Windows shortcut icon), the submittal workbook, both HTML reports, and the website. Icons at 16, 24 and 32 pixels are drawn separately for those sizes. How it is drawn, how to use it, and the blind comparisons that settled the drawing: [docs/BRAND.md](docs/BRAND.md).
+- The licence split is unchanged: the code is AGPL; the name and logo are not ([TRADEMARKS.md](TRADEMARKS.md)).
+
 ## 0.5.0
 
 - **enfilade has a logo.** Three door frames on one floor line, seen from the first room, and a small gold square at the far end: the row of aligned doors the name means. It is in the program (browser tab, top of the window, the screen shown while it starts), at the top of the submittal workbook and of both HTML reports, and on the website. What it means, how to use it and how it was chosen: [docs/BRAND.md](docs/BRAND.md).

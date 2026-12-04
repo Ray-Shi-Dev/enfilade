@@ -1,19 +1,20 @@
 # The enfilade logo
 
-<p><img src="../brand/png/enfilade-lockup-by-ray-shi-on-dark.png" alt="enfilade, by Ray Shi" height="96"></p>
+<p><img src="../brand/png/enfilade-lockup-by-ray-shi-on-dark.png" alt="enfilade, by Ray Shi" height="110"></p>
 
 ## What it is
 
-Three door frames, one inside the next, standing on one floor line, and a small gold square on the floor of
-the last room.
+A lowercase **e** whose crossbar passes out through the opening and ends in a gold square. Nothing else.
 
-- **The frames are an enfilade seen from the first room.** Each frame is thinner and closer to the next
-  than the one before it (bands 4 : 3 : 2, gaps 3 : 2 : 2), which is what distance does to a row of doors.
-- **The gold square is the thing you can see all the way through to.** In the tool that is the submitted
-  number, traced back through the outputs and inputs to the clause. It is also the gold square of
-  ray-shi-dev.github.io: the same mark that sits at the centre of that site's crosshair sits at the end
-  of this row of rooms, which is how the product says whose it is.
-- **Nothing else.** No leaf, no sun, no lightning, no building silhouette, no letter.
+- **The line that passes through.** An enfilade is a row of rooms whose doors line up, so that from the
+  first you can see through to the last. The crossbar is that line of sight: it starts inside the letter and
+  leaves through the one opening the letter has.
+- **The gold square is where it arrives.** In the tool that is the submitted number, traced back through
+  the outputs and inputs to the clause. It is also the gold square of ray-shi-dev.github.io, which is how
+  the product says whose it is. It is the only colour accent the brand has.
+- **e is the first and the last letter of the name.**
+
+The name is always set in lowercase, in Instrument Sans Medium.
 
 ## The files
 
@@ -21,111 +22,94 @@ Everything is in [brand/](../brand/) and is written by `python tools/brand/build
 
 | Use | File |
 |---|---|
-| Mark, 48 px and larger | `svg/enfilade-mark-on-dark.svg`, `-on-light`, `-black`, `-white` |
-| Mark, under 48 px | `svg/enfilade-mark-small-…svg`: two frames and the square, drawn so every edge falls on a whole pixel at 16 px |
+| Mark | `svg/enfilade-mark-on-dark.svg`, `-on-light`, `-black`, `-white` |
 | Name alone | `svg/enfilade-wordmark-…svg` |
-| Mark and name | `svg/enfilade-lockup-…svg` (and `-small-` under 48 px of mark height) |
-| With the author | `svg/enfilade-lockup-by-ray-shi-…svg`, for About pages, the README and the site |
+| Mark and name | `svg/enfilade-lockup-…svg` |
+| With the author | `svg/enfilade-lockup-by-ray-shi-…svg`, for the README and About pages |
 | Icons | `icons/` (favicon, Windows .ico, Mac .icns, web-app icons), `png/enfilade-icon-16…1024.png` |
 | Sharing | `social/github-social-preview-1280x640.png`, `social/open-graph-1200x630.png` |
+| Backup logo | `backup/enfilade-tittle-…svg`: the name alone, with the dot of the i a gold square. Kept as drawn; not in use |
 
-The wordmark is Instrument Sans Medium (SIL Open Font License), letter-spaced 1.2%, converted to outlines.
-In a lockup the mark is exactly as tall as the ascenders, stands on the baseline, and is one third of its
-own width away from the name.
+## How it is drawn
+
+On a grid 16 units high:
+
+- The bowl is a ring 13 across with a stroke of 3. Its lower end is cut on a radius, 40 degrees below the bar.
+- The bar is 3 thick, the same as the stroke, and runs **1.5** past the bowl.
+- The square is **3.6** on a side, a fifth larger than the bar is thick, centred on the bar.
+- In one colour the square takes the colour of the letter; the step from bar to square keeps it readable.
+
+**Icons at 16, 24 and 32 pixels are separate drawings**, fitted so that every edge lies on a whole pixel
+(strokes of 2, 3 and 4 pixels; the square the same size as the bar; one to three pixels of margin). Scaling
+the main drawing down blurs it. From 48 pixels up, the main drawing is used on a rounded dark tile.
+
+**Beside the name**, measured in ems of the wordmark: the bowl stands from just under the baseline to 0.59 em
+above it (1.14 x-heights), and the name starts 0.26 em (half an x-height) after the square.
 
 ## Rules
 
-- **Colour.** Frames in off-white `#F4F4F0` on near-black `#070709`, or near-black `#0B0B0D` on off-white.
-  The square is gold `#E5A93C` in both. In one colour everything, the square included, is black or white.
-- **Clear space.** Keep an empty margin of one outer-frame thickness (a tenth of the mark's width) on
-  every side; twice that around a lockup.
-- **Smallest size.** Full mark: 48 px. Small mark: 16 px. Lockup: 16 px of mark height, with the small mark.
-- **Do not** recolour the frames or the square, add a fourth frame or remove one, round the corners, tilt,
-  stretch, outline, add a shadow or a gradient, put the mark on a photograph, set the name in another
-  typeface, or build another logo around it.
+- **Colour.** Letter in off-white `#F4F4F0` on near-black `#070709`, or near-black `#0B0B0D` on off-white.
+  The square is gold `#E5A93C` on both. In one colour everything is black or white.
+- **Clear space.** Keep an empty margin of one bar-thickness-and-a-half (a quarter of the bowl's height) on
+  every side of the mark or lockup.
+- **Smallest size.** Mark: 16 px high as an icon (use the icon files), 20 px otherwise. Lockup: name at 14 px.
+- **Do not** add anything to it, recolour the letter or the square, use a second accent colour, move or
+  resize the square, lengthen or shorten the bar, close the gap between bowl and square, set the name in
+  capitals or another typeface, put the mark in place of the name's first letter, tilt, stretch, outline,
+  add a shadow or a gradient, or place it on a photograph.
 - **Who may use it** is in [TRADEMARKS.md](../TRADEMARKS.md). The files are not under the AGPL.
 
 ## How it was chosen
 
-**What the best identity systems share** (looked at: the published work of Pentagram, Collins and Koto,
-and the marks of Linear, Stripe, Figma, Vercel and Notion): the mark comes from one idea that belongs to
-the name, not to the category; it is drawn on a grid coarse enough to survive 16 px; it works as a single
-flat shape before any colour is added; and the system (small variant, lockup rules, one accent) is decided
-with the mark, not after it. The category's habits were avoided on purpose: energy tools use suns, leaves,
-flames, lightning and insects; AI-era developer tools use gradients, sparkles and abstract knots.
+**Idea.** Twenty-odd directions were drawn over four passes: door frames in perspective, floor plans,
+solid blocks with one cut, converging squares, a wedge of sight, nested circles, and versions built into
+the wordmark. Each was mocked up on the website, the program's header, a browser tab and an app icon. Two
+survived: this one, and the wordmark with a gold dot on its i (kept as the backup). Attempts to develop
+either further by adding to it made it worse every time, so the idea was frozen and only the drawing was
+refined.
 
-**Twenty directions** were written down and scored 1 to 5 on recognition, legibility at 16 px,
-originality, meaning, one-colour performance and fit with the personal site (30 possible):
+**Drawing.** The first drawing was the control. Each trial changed one thing, was set beside the control
+under shuffled letters, and was scored by a reviewer that was not told which was which or what had
+changed. A change was kept only if it clearly beat the control. Three rounds, then stop.
 
-| # | Direction | Score | Why it stopped or went on |
+| Round | What was varied | Blind result (weighted score out of 10) | Kept |
 |---|---|---|---|
-| 1 | Nested door frames on one floor line, lit end room | 26 | **Finalist A** |
-| 2 | Floor plan as a letter E: three walls, one cut through their openings | 22 | **Finalist B** |
-| 3 | Plan of three pierced walls with a sightline through them | 21 | **Finalist C** |
-| 4 | Concentric squares | 17 | The generic tunnel icon; no floor, so no doors |
-| 5 | Row of arches | 16 | Reads as a viaduct or a rainbow; arches are not this name |
-| 6 | One door ajar with light spilling | 15 | A "login" or "exit" pictogram |
-| 7 | Keyhole | 13 | Security products |
-| 8 | Lowercase e with its bar extended as a line | 18 | A monogram anyone could own |
-| 9 | Chain links | 12 | Blockchain; and literal |
-| 10 | Arrow through boxes | 11 | A flowchart icon |
-| 11 | One-point perspective corridor with floor tiles | 16 | Too much detail for 16 px |
-| 12 | Section through stacked floors | 14 | A building icon, like every property product |
-| 13 | Dotted line through three gaps | 17 | Dots vanish at 16 px |
-| 14 | Crosshair from the personal site with doors on its axis | 19 | Family fit high, meaning low |
-| 15 | Nine squares (the nine stations) in a row | 15 | A loading indicator |
-| 16 | Title-block corner | 13 | Only drafters would read it |
-| 17 | Telescope of rectangles offset to one side | 20 | Close to A, less calm, harder on the pixel grid |
-| 18 | Ink line (the carpenter's snapped line) | 16 | A single stroke is not ownable |
-| 19 | Lens or eye | 9 | Surveillance; and common |
-| 20 | Wordmark only, with the i's dot in gold | 18 | No icon for 16 px |
+| 1 | Bar length past the bowl: 0 (first drawing), 1.5, 3 | 5.8, **7.5**, 7.3. With no run of bar the square reads as a plug on the letter | 1.5 |
+| 1 | Bar thinner than the stroke (2.6) | 4.9 against 5.8: the step looks like a mistake | No |
+| 1 | Lower terminal cut flat, not on a radius | 4.7 against 5.8: closes the letter | No |
+| 1 | Square larger (3.8) with no run of bar | 4.9 against 5.8: a blob at small sizes | No |
+| 2 | Bar length 1.5 against 2.25 | 6.4–6.6 against 6.5–6.9, not separable; 1.5 is calmer large, 2.25 clearer small | 1.5, with separate small icons |
+| 2 | Icons at 16/24/32 fitted to the pixel grid | **7.5** against 5.2: only version with a clean square, but touching the tile edges and closing the counters at 16 | Yes, then refined |
+| 3 | Square size with the 1.5 bar: 3.0, 3.6, 4.2 | 5.9, **7.0**, **7.5**. 4.2 is best small and in one colour, 3.6 best large | 3.6 (small sizes have their own icons) |
+| 3 | Pixel icons with margins and thinner strokes | **8.6** against 6.8 (round 2 icons) and 4.6 (first drawing) | Yes |
+| 3 | Mark's size beside the name: x-height, 1.14 x-heights (first), ascender height | 4.7, 7.0, 7.5. The reviewer would not call the largest a decisive winner | First setting kept |
+| 3 | Gap to the name: 0.30, 0.50 (first), 0.70 x-heights | 4.5, **7.0**, 5.8 | First setting kept |
 
-**The three finalists** were drawn in full (all sizes, both backgrounds, one colour, lockups) and given,
-without any of the above, to a reviewer that had seen none of the process. Its scores out of 10, with the
-weights it was given:
+What changed from the first drawing, in the end: the bar runs 1.5 units past the bowl before the square,
+the square is a fifth larger than the bar, and icons at 16, 24 and 32 pixels are drawn for those sizes.
+What stayed: the bowl, the stroke, the terminal, the bar's thickness, and the setting beside the name.
+The first drawing is kept as `svg/enfilade-mark-original-drawing.svg`, and
+`python tools/brand/preview.py out.html` sets the two side by side.
 
-| Criterion | Weight | A doors | C pierced walls | B plan E |
-|---|---|---|---|---|
-| Recognition | 20% | 8 | 5 | 6 |
-| Legibility at 16 px | 20% | 7 | 6 | 4 |
-| Originality | 20% | 5 | 4 | 5 |
-| Meaning without explanation | 15% | 9 | 4 | 5 |
-| One colour | 10% | 7 | 5 | 3 |
-| Fit with the personal site | 15% | 7 | 6 | 6 |
-| **Weighted** | | **7.1** | **5.0** | **4.95** |
-
-Its main objection to A was right and was acted on: equal bands and gaps read as a flat pattern or a
-letter M, and the gold bar was a slab, not the site's square. The frames were tapered, the gold became a
-small square on the floor, a two-frame drawing was made for small sizes, the wordmark went one weight
-lighter and was aligned to the mark as described above. Originality (5 of 10 before the changes) is the
-criterion to keep watching: a doorway is a common picture, and what is particular here is the taper, the
-shared floor line and the square.
-
-The other two finalists are kept in `tools/brand/brand.py`. `python tools/brand/build.py plan` (or
-`sightline`) rewrites every file and the mark inside the program.
+Known weak points, from the same reviews: the mark is centred on its outline, so the bowl sits a little
+left of centre in a square tile; and in one colour the square survives only as a step, not as a separate shape.
 
 ## Compared with other marks
 
-Looked at one by one, from what is publicly known of each, for shape, colour and idea:
+From what is publicly known of each, for shape, colour and idea. This is a comparison by eye, not a
+registered-design search.
 
 | Mark | What it is | Resemblance |
 |---|---|---|
-| EnergyPlus | A plus sign with a lightning motif | None |
-| OpenStudio | A stylised letter form with a sun-like figure | None |
-| Ladybug Tools, Honeybee | Insects | None |
-| IES VE | Letters | None |
-| DesignBuilder | Letters with a cube | None |
-| Arup | A wordmark | None |
-| USGBC / LEED | A leaf in a circle | None; no leaf, no circle, no green |
-| ASHRAE | Letters in a hexagonal figure | None |
-| Linear | A sphere cut by diagonal lines | None |
-| Vercel | A triangle | None |
-| Figma | Five rounded shapes | None |
-| Notion | A letter N on a cube | None |
-| GitHub | A cat silhouette | None |
+| EnergyPlus, OpenStudio, Ladybug Tools, Honeybee, IES VE, DesignBuilder | A plus with lightning; a letter form with a sun; insects; letters; letters with a cube | None |
+| Arup, USGBC / LEED, ASHRAE | A wordmark; a leaf in a circle; letters in a hexagonal figure | None |
+| Linear, Vercel, Figma, Notion, GitHub | A cut sphere; a triangle; five rounded shapes; an N on a cube; a cat | None |
+| Internet Explorer, Microsoft Edge | A lowercase e with an orbit ring or a wave, in blue | Same letter. No bar leaving the letter, no square, different colour |
+| eBay, Etsy, Expedia, ESPN, Epson and other names beginning with E | Wordmarks, or a capital E | Same initial only |
+| Marks built on a lowercase e in general | Common: the letter alone is not distinctive | What is particular here is the bar passing out of the letter and the gold square it ends in |
 
-This is a comparison by eye, not a registered-design search. Nested door or arch shapes exist in the
-world (gateway and portal pictograms); none of the marks above is one.
+A lowercase e is one of the most used letters in logos, so this mark's distinctiveness rests on the bar and
+the square, not on the letter. That is the thing to check first in any formal search.
 
 ## The name as a trademark
 

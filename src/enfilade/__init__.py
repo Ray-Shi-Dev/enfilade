@@ -8,4 +8,4 @@ finished EnergyPlus runs: it reports what a reviewer is likely to flag, with evi
 fixes, and produces the figures to submit. docs/PLAN.md lists what is built and what is planned.
 """
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"

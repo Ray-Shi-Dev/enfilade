@@ -46,6 +46,17 @@ the main drawing down blurs it. From 48 pixels up, the main drawing is used on a
 **Beside the name**, measured in ems of the wordmark: the bowl stands from just under the baseline to 0.59 em
 above it (1.14 x-heights), and the name starts 0.26 em (half an x-height) after the square.
 
+## Where the mark goes and where it does not
+
+The mark is itself a letter e, so set large in front of the name it can be read as "e- enfilade".
+
+- **On a page that already shows the mark** (the website, where it is in the browser tab and the navigation):
+  the large heading is the **name alone**.
+- **On anything that travels by itself** (share image, README, reports, the workbook): **mark and name**
+  together, because the name alone in a common typeface does not say whose it is.
+- **Small** (navigation, the program's header): mark and name. **No room for the name** (browser tab, app
+  icon, shortcut): the mark alone.
+
 ## Rules
 
 - **Colour.** Letter in off-white `#F4F4F0` on near-black `#070709`, or near-black `#0B0B0D` on off-white.
@@ -84,6 +95,8 @@ changed. A change was kept only if it clearly beat the control. Three rounds, th
 | 3 | Pixel icons with margins and thinner strokes | **8.6** against 6.8 (round 2 icons) and 4.6 (first drawing) | Yes |
 | 3 | Mark's size beside the name: x-height, 1.14 x-heights (first), ascender height | 4.7, 7.0, 7.5. The reviewer would not call the largest a decisive winner | First setting kept |
 | 3 | Gap to the name: 0.30, 0.50 (first), 0.70 x-heights | 4.5, **7.0**, 5.8 | First setting kept |
+| 4 | At large sizes, bar length 1.5 (in use) against 0.75 and 0 | 6.5, 6.9, 6.0. 0.75 and 1.5 not separable; with no run of bar the square is a plug again | 1.5 kept |
+| 4 | Large headings: mark and name against the name alone | 6.4 against 7.0, and the reviewer called it marginal. The name alone reads cleanly (9.5 against 5.5) but is anonymous on pieces seen by themselves (4.5 against 7.0) | Split by place; see "Where the mark goes" |
 
 What changed from the first drawing, in the end: the bar runs 1.5 units past the bowl before the square,
 the square is a fifth larger than the bar, and icons at 16, 24 and 32 pixels are drawn for those sizes.

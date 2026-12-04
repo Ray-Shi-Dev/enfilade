@@ -138,10 +138,13 @@ def tittle_svg(ink=INK, gold=GOLD, em=160.0):
             f'<path d="{d}" transform="translate(0 {base:.2f})" fill="{ink}"/><rect x="{x:.2f}" y="{base - 0.720 * em:.2f}" width="{s:.2f}" height="{s:.2f}" fill="{gold}"/></svg>')
 
 def wordmark_svg(ink=INK, h=64):
-    d, w, xh, cap = outline("enfilade", WORD_WEIGHT, h, WORD_TRACK)
-    asc = h * 0.78
+    """The name alone, cropped like the lockup: h is the height from just under the baseline to the top of
+    the tall letters, so a wordmark and a lockup of the same height have letters of the same size."""
+    em = h / (ASC + 0.02)
+    d, w, xh, cap = outline("enfilade", WORD_WEIGHT, em, WORD_TRACK)
+    w -= 0.066 * em
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.2f} {h:.2f}" width="{w:.0f}" height="{h:.0f}">'
-            f'<path d="{d}" transform="translate(0 {asc:.2f})" fill="{ink}"/></svg>')
+            f'<path d="{d}" transform="translate({-0.033 * em:.2f} {ASC * em:.2f})" fill="{ink}"/></svg>')
 
 def png(svg, path, w, h=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)

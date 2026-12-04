@@ -484,3 +484,18 @@ def test_workbook_carries_a_picture_and_the_brand_module_is_whole():
     for n in names:
         if n.endswith((".xml", ".rels")):
             xml.dom.minidom.parseString(z.read(n))
+
+
+def test_source_parses_on_the_oldest_supported_python():
+    """Newer Pythons accept f-strings that 3.9 to 3.11 reject; the program promises 3.9."""
+    import ast
+    from pathlib import Path
+    import enfilade
+    for path in Path(enfilade.__file__).parent.rglob("*.py"):
+        src = path.read_text(encoding="utf-8")
+        ast.parse(src, feature_version=(3, 9))
+        for node in ast.walk(ast.parse(src)):
+            if isinstance(node, ast.JoinedStr):
+                for part in node.values:
+                    if isinstance(part, ast.FormattedValue):
+                        assert "\\" not in (ast.get_source_segment(src, part.value) or ""), f"{path.name}:{node.lineno}"

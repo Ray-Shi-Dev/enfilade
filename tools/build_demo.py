@@ -52,7 +52,7 @@ def main(argv):
     csp = ("<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; "
            "script-src 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'\">\n"
            "<meta name=\"robots\" content=\"noindex\">\n")
-    page = page.replace("<title>enfilade</title>", csp + "<title>enfilade by Ray Shi: the whole life of a LEED energy model, live demonstration</title>")
+    page = page.replace("<title>enfilade</title>", csp + "<title>enfilade by Ray Shi: live demonstration on a sample office</title>")
     page = page.replace('<script>\n"use strict";', "<script>window.__DEMO__=" + data.replace("</", "<\\/") + ";</script>\n<script>\n\"use strict\";", 1)
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as fh:

@@ -5,8 +5,6 @@
   </picture>
 </p>
 
-# enfilade
-
 **The program drafts, you approve.** enfilade is a tool for LEED / ASHRAE 90.1 Appendix G energy models.
 Today it drafts three things from finished EnergyPlus runs: the findings a reviewer would raise, a
 corrected baseline file where the standard leaves one answer, and the figures to submit, each with its

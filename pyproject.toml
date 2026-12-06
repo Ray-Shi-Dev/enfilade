@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "enfilade"
 version = "0.5.1"
-description = "The whole life of a LEED / ASHRAE 90.1 Appendix G energy model in one tool, from drawings to review comments. Working today: checks with evidence and causes on finished EnergyPlus runs, and the figures to submit. Offline, no dependencies."
+description = "Checks the finished EnergyPlus runs of a LEED / ASHRAE 90.1 Appendix G energy model, with evidence and causes, and drafts the figures to submit. Offline, no dependencies."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "AGPL-3.0-or-later" }

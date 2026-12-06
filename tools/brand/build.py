@@ -45,7 +45,7 @@ write(R + "icons/site.webmanifest", '{"name":"enfilade","short_name":"enfilade",
 def card(Wd, Hd):
     em = 150; lw, lh = lockup_size(em, True); lock = lockup_svg(em=em, byline=True)
     inner = lock[lock.index(">") + 1:-6]
-    td, tw, _, _ = outline("The whole life of a LEED energy model, in one tool.", 400, 34, 0.005)
+    td, tw, _, _ = outline("The program drafts. You approve.", 400, 34, 0.005)
     grid = "".join(f'<path d="M{x} 0V{Hd}" stroke="#F4F4F0" stroke-opacity=".045"/>' for x in range(80, Wd, 160)) + "".join(f'<path d="M0 {y}H{Wd}" stroke="#F4F4F0" stroke-opacity=".045"/>' for y in range(80, Hd, 160))
     x0 = (Wd - lw) / 2; y0 = (Hd - lh) / 2 - 56
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {Wd} {Hd}" width="{Wd}" height="{Hd}"><rect width="{Wd}" height="{Hd}" fill="{BG}"/>{grid}'

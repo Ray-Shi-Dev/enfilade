@@ -18,7 +18,7 @@ first room you can see through to the last. Here the rooms are the nine stations
 
 It is built in the open, one station at a time. Nine stations make the path: drawings, project facts,
 model, baseline, results, diagnosis, options, submittal, comments. **Six of them have working parts
-today** (project facts, model, baseline, results, diagnosis, submittal): of the 43 things the path
+today** (project facts, model, baseline, results, diagnosis, submittal): of the 42 things the path
 guards against, 19 work today and 1 works in part. Drawings, options and comments are planned ([docs/PLAN.md](docs/PLAN.md)).
 
 What it does today, starting from finished EnergyPlus runs (the proposed run and the baseline runs):

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+- **A new logo.** A solid disc and a solid arch, the e and the n that begin the name, with one thin slit through both at the same height: the line of sight through a row of aligned doors that the name means. A second slit splits the arch's legs. The slits are holes, so the mark works on any ground. It replaces the gold-square e of 0.5.0 and 0.5.1 everywhere: the program (browser tab, top of the window, the screen shown while it starts, the Windows shortcut icon), the submittal workbook, both HTML reports, and the website. How it is drawn and how it was chosen: [docs/BRAND.md](docs/BRAND.md).
+- The licence split is unchanged: the code is AGPL; the name and logo are not ([TRADEMARKS.md](TRADEMARKS.md)).
+
 ## 0.5.1
 
 - **A new logo.** A lowercase e whose crossbar passes out through the opening and ends in a gold square: the line of sight the name means, arriving at one point. It replaces the door frames of 0.5.0 everywhere: the program (browser tab, top of the window, the screen shown while it starts, the Windows shortcut icon), the submittal workbook, both HTML reports, and the website. Icons at 16, 24 and 32 pixels are drawn separately for those sizes. How it is drawn, how to use it, and the blind comparisons that settled the drawing: [docs/BRAND.md](docs/BRAND.md).

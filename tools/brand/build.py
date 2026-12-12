@@ -16,13 +16,12 @@ for tag, kw in TONES:
     W(f"svg/enfilade-wordmark-{tag}.svg", wordmark_svg(kw.get("ink", INK), 120))
     W(f"svg/enfilade-lockup-{tag}.svg", lockup_svg(em=160, **kw))
     W(f"svg/enfilade-lockup-by-ray-shi-{tag}.svg", lockup_svg(em=160, byline=True, **kw))
-W("svg/enfilade-mark-original-drawing.svg", mark_svg(ORIGINAL, h=512))
 W("backup/enfilade-tittle-on-dark.svg", tittle_svg()); W("backup/enfilade-tittle-on-light.svg", tittle_svg(ink=DARKINK))
 
-# icons: hand-fitted drawings at 16, 24 and 32; the mark on a rounded tile from 48 up
+# icons: the mark on a rounded tile; at 48 px and under it is set larger so the slit keeps about a pixel
 def icon_svg(px, maskable=False):
-    if px in PIXEL and not maskable: return tile_svg(px)
-    return tile_svg(px, pad=0.25 if maskable else 0.19, radius=0.0 if maskable else 0.225)
+    if maskable: return tile_svg(px, pad=0.22, radius=0.0)
+    return tile_svg(px)
 W("icons/favicon.svg", tile_svg(32)); W("icons/app-icon.svg", icon_svg(1024))
 sizes = (16, 24, 32, 48, 64, 128, 256, 512, 1024); imgs = {}
 for px in sizes:
@@ -39,7 +38,7 @@ imgs[48].save(R + "icons/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], app
 imgs[1024].save(R + "icons/enfilade.icns", append_images=[imgs[s] for s in (16, 32, 64, 128, 256, 512)])
 png(icon_svg(180, True), R + "icons/apple-touch-icon.png", 180); png(icon_svg(192), R + "icons/webapp-192.png", 192)
 png(icon_svg(512), R + "icons/webapp-512.png", 512); png(icon_svg(512, True), R + "icons/webapp-maskable-512.png", 512)
-write(R + "icons/site.webmanifest", '{"name":"enfilade","short_name":"enfilade","icons":[{"src":"webapp-192.png","sizes":"192x192","type":"image/png"},{"src":"webapp-512.png","sizes":"512x512","type":"image/png"},{"src":"webapp-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],"theme_color":"#070709","background_color":"#070709","display":"standalone"}')
+write(R + "icons/site.webmanifest", '{"name":"enfilade","short_name":"enfilade","icons":[{"src":"webapp-192.png","sizes":"192x192","type":"image/png"},{"src":"webapp-512.png","sizes":"512x512","type":"image/png"},{"src":"webapp-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],"theme_color":"#0E0E0E","background_color":"#0E0E0E","display":"standalone"}')
 
 # social cards
 def card(Wd, Hd):
@@ -58,7 +57,6 @@ EM = 34; w, h = lockup_size(EM)
 tmp = os.path.join(R, "png", "_lockup.png"); png(lockup_svg(ink=DARKINK, em=EM), tmp, int(w * 2), int(h * 2))
 b64 = base64.b64encode(open(tmp, "rb").read()).decode(); os.remove(tmp)
 strip = lambda svg: re.sub(r' width="[\d.]+" height="[\d.]+"', "", svg, count=1)
-q24, _ = PIXEL[24]
 mod = f'''# Copyright (C) 2026 Ray Shi. All rights reserved.
 # The enfilade name and logo are not covered by the AGPL licence of this repository. See brand/LICENSE and
 # TRADEMARKS.md. A modified version that is distributed must remove them and use another name.
@@ -66,8 +64,8 @@ mod = f'''# Copyright (C) 2026 Ray Shi. All rights reserved.
 """The enfilade mark and lockup as text, so the interface and the reports can show them without a file."""
 import base64
 
-# the drawing fitted to the pixel grid for small use (about 24 px and under); the full drawing above that
-MARK_SMALL = {strip(mark_svg(q24, ink="currentColor"))!r}
+# the mark in the colour of the text around it (MARK_SMALL is the same drawing, kept for callers)
+MARK_SMALL = {strip(mark_svg(ink="currentColor"))!r}
 MARK = {strip(mark_svg(ink="currentColor"))!r}
 FAVICON = {tile_svg(32)!r}
 # mark and wordmark for a light page; the text is outlines, so no font is needed
@@ -82,7 +80,7 @@ open(os.path.join(ROOT, "src", "enfilade", "brandmark.py"), "w", encoding="utf-8
 page_path = os.path.join(ROOT, "src", "enfilade", "ui", "app.html"); page = open(page_path, encoding="utf-8").read()
 inline = lambda svg: strip(svg).replace("<svg ", '<svg class="mk" aria-hidden="true" ', 1)
 icon = "data:image/svg+xml," + urllib.parse.quote(tile_svg(32), safe="/:=,' ").replace('"', "'")
-for tag, text in (("icon", f'<link rel="icon" type="image/svg+xml" href="{icon}">'), ("small", inline(mark_svg(q24, ink="currentColor"))), ("full", inline(mark_svg(ink="currentColor")))):
+for tag, text in (("icon", f'<link rel="icon" type="image/svg+xml" href="{icon}">'), ("small", inline(mark_svg(ink="currentColor"))), ("full", inline(mark_svg(ink="currentColor")))):
     page, n = re.subn(f"<!--brand:{tag}-->.*?<!--/brand:{tag}-->", lambda _: f"<!--brand:{tag}-->{text}<!--/brand:{tag}-->", page, flags=re.S)
     assert n == 1, tag
 open(page_path, "w", encoding="utf-8").write(page)

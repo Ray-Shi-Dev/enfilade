@@ -471,7 +471,7 @@ def test_workbook_carries_a_picture_and_the_brand_module_is_whole():
     import zipfile
     from enfilade import brandmark, xlsx
     assert brandmark.LOCKUP_PNG[:8] == b"\x89PNG\r\n\x1a\n" and "<text" not in brandmark.LOCKUP_ON_LIGHT
-    assert all("#E5A93C" in s for s in (brandmark.MARK, brandmark.MARK_SMALL, brandmark.LOCKUP_ON_LIGHT))
+    assert all("M4.0534 48.4A24 24" in s for s in (brandmark.MARK, brandmark.MARK_SMALL, brandmark.LOCKUP_ON_LIGHT))
     buf = io.BytesIO()
     xlsx.write(buf, [xlsx.Sheet("A").image(brandmark.LOCKUP_PNG, 264, 40).blank().title("t"), xlsx.Sheet("B").title("no picture")])
     z = zipfile.ZipFile(buf)

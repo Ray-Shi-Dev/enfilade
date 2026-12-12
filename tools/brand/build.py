@@ -16,6 +16,8 @@ for tag, kw in TONES:
     W(f"svg/enfilade-wordmark-{tag}.svg", wordmark_svg(kw.get("ink", INK), 120))
     W(f"svg/enfilade-lockup-{tag}.svg", lockup_svg(em=160, **kw))
     W(f"svg/enfilade-lockup-by-ray-shi-{tag}.svg", lockup_svg(em=160, byline=True, **kw))
+    W(f"svg/enfilade-lockup-display-{tag}.svg", lockup_svg(em=110, display=True, **kw))
+    W(f"svg/enfilade-lockup-display-by-ray-shi-{tag}.svg", lockup_svg(em=110, byline=True, display=True, **kw))
 W("backup/enfilade-tittle-on-dark.svg", tittle_svg()); W("backup/enfilade-tittle-on-light.svg", tittle_svg(ink=DARKINK))
 
 # icons: the mark on a rounded tile; at 48 px and under it is set larger so the slit keeps about a pixel
@@ -33,6 +35,7 @@ for px in (256, 512, 1024):
 for tag, kw in TONES[:2]:
     for by in (False, True):
         w, h = lockup_size(320, by); png(lockup_svg(em=320, byline=by, **kw), R + f"png/enfilade-lockup-{'by-ray-shi-' if by else ''}{tag}.png", int(w), int(h))
+        w, h = lockup_size(220, by, display=True); png(lockup_svg(em=220, byline=by, display=True, **kw), R + f"png/enfilade-lockup-display-{'by-ray-shi-' if by else ''}{tag}.png", int(w), int(h))
 imgs[256].save(R + "icons/enfilade.ico", sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)], append_images=[imgs[s] for s in (16, 24, 32, 48, 64, 128)])
 imgs[48].save(R + "icons/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=[imgs[16], imgs[32]])
 imgs[1024].save(R + "icons/enfilade.icns", append_images=[imgs[s] for s in (16, 32, 64, 128, 256, 512)])
@@ -42,7 +45,7 @@ write(R + "icons/site.webmanifest", '{"name":"enfilade","short_name":"enfilade",
 
 # social cards
 def card(Wd, Hd):
-    em = 150; lw, lh = lockup_size(em, True); lock = lockup_svg(em=em, byline=True)
+    em = 96; lw, lh = lockup_size(em, True, display=True); lock = lockup_svg(em=em, byline=True, display=True)
     inner = lock[lock.index(">") + 1:-6]
     td, tw, _, _ = outline("The program drafts. You approve.", 400, 34, 0.005)
     grid = "".join(f'<path d="M{x} 0V{Hd}" stroke="#F4F4F0" stroke-opacity=".045"/>' for x in range(80, Wd, 160)) + "".join(f'<path d="M0 {y}H{Wd}" stroke="#F4F4F0" stroke-opacity=".045"/>' for y in range(80, Hd, 160))

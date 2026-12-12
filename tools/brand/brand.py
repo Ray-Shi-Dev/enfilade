@@ -89,15 +89,20 @@ TITTLE_WEIGHT, TITTLE_TRACK = 500, 0.012          # the backup logo keeps its ow
 
 # The lockup: the word sits on the mark's foot line, its x-height is 52% of the mark's height, and five
 # slit-widths separate them. `em` is the word's type size in pixels.
-def _lockup_parts(em):
+# The display lockup, for large uses (headings, the film's closing card, share images): the mark leads and the
+# name is small. The tall letters of the name stop exactly at the lower edge of the slit, so the whole word sits
+# under the line of sight; four slit-widths separate them. Its x-height is then 33% of the mark's height.
+DISPLAY_XH = (FOOT - SL1) * 510 / 720 / (BOX[3] - BOX[1])
+
+def _lockup_parts(em, display=False):
     d, w, xh, cap = outline("enfilade", WORD_WEIGHT, em, WORD_TRACK)
-    x0, y0, x1, y1 = BOX; s = xh / (0.52 * (y1 - y0))          # pixels per mark unit
-    mark_w, mark_h = (x1 - x0) * s, (y1 - y0) * s; gap = 5 * U * s
+    x0, y0, x1, y1 = BOX; s = xh / ((DISPLAY_XH if display else 0.52) * (y1 - y0))          # pixels per mark unit
+    mark_w, mark_h = (x1 - x0) * s, (y1 - y0) * s; gap = (4 if display else 5) * U * s
     return d, w, s, mark_w, mark_h, mark_w + gap
 
-def lockup_svg(p=None, ink=INK, gold=GOLD, mono=False, byline=False, bg=None, em=160.0):
-    """Mark, then the name. With byline, "by Ray Shi" sits small under the name."""
-    d, w, s, mark_w, mark_h, wx = _lockup_parts(em)
+def lockup_svg(p=None, ink=INK, gold=GOLD, mono=False, byline=False, bg=None, em=160.0, display=False):
+    """Mark, then the name. With byline, "by Ray Shi" sits small under the name. `em` is the name's type size."""
+    d, w, s, mark_w, mark_h, wx = _lockup_parts(em, display)
     x0, y0, _, _ = BOX; width, height, by = wx + w, mark_h, ""
     if byline:
         bs = em * 0.19
@@ -112,14 +117,14 @@ def lockup_svg(p=None, ink=INK, gold=GOLD, mono=False, byline=False, bg=None, em
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" width="{W:.0f}" height="{H:.0f}">'
             f'{rect}<g transform="translate({pad:g} {pad:g})">{inner}</g></svg>')
 
-def lockup_size(em, byline=False, p=None):
+def lockup_size(em, byline=False, p=None, display=False):
     import re
-    m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', lockup_svg(p, em=em, byline=byline))
+    m = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', lockup_svg(p, em=em, byline=byline, display=display))
     return float(m.group(1)), float(m.group(2))
 
-def word_offset(p=None):
+def word_offset(p=None, display=False):
     """Where the name starts, as a fraction of the lockup's height (for aligning text under the name)."""
-    _, _, _, _, mark_h, wx = _lockup_parts(160.0)
+    _, _, _, _, mark_h, wx = _lockup_parts(160.0, display)
     return wx / mark_h
 
 def tittle_svg(ink="#F4F4F0", gold="#E5A93C", em=160.0):

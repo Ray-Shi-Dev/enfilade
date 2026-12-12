@@ -26,7 +26,7 @@ Everything is in [brand/](../brand/) and is written by `python tools/brand/build
 |---|---|
 | Mark | `svg/enfilade-mark-on-dark.svg`, `-on-light`, `-black`, `-white` |
 | Name alone | `svg/enfilade-wordmark-…svg` |
-| Mark and name | `svg/enfilade-lockup-…svg` |
+| Mark and name | `svg/enfilade-lockup-…svg`; for large uses, `svg/enfilade-lockup-display-…svg` |
 | With the author | `svg/enfilade-lockup-by-ray-shi-…svg`, for the README and About pages |
 | Icons | `icons/` (favicon, Windows .ico, Mac .icns, web-app icons), `png/enfilade-icon-16…1024.png` |
 | Sharing | `social/github-social-preview-1280x640.png`, `social/open-graph-1200x630.png` |
@@ -46,6 +46,13 @@ The shape was taken exactly from the chosen sketch and has not been redrawn.
 
 **Beside the name:** the name sits on the mark's foot line, its x-height is 52% of the mark's height, and
 five slit-widths separate them.
+
+**The display lockup**, for large uses (website headings, the films' closing card, share images): the mark
+leads and the name is small. The tall letters of the name stop exactly at the lower edge of the slit, so the
+whole word sits under the line of sight; four slit-widths separate them. The name's x-height is then 33% of the
+mark's height. Files: `svg/enfilade-lockup-display-…svg`, `svg/enfilade-lockup-display-by-ray-shi-…svg`,
+`png/enfilade-lockup-display-…png`. Below about 120 px of mark height, use the regular lockup, where the name
+stays readable.
 
 **Icons:** the mark on a rounded near-black tile. At 48 pixels and under it is set larger in the tile
 (86% of the width instead of 62%) so the slit keeps about a pixel.

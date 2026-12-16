@@ -158,6 +158,13 @@ class ZoneModeDiagnosis:
     hard_sizing: List[Dict[str, object]] = field(default_factory=list)
     mean_miss_k: Optional[float] = None
     served_by: List[str] = field(default_factory=list)
+    unavailable_cooling: str = ""
+
+
+def _diagnosis_text(d: ZoneModeDiagnosis) -> str:
+    if d.unavailable_cooling:
+        return f"The sole mechanical cooling coil ({d.unavailable_cooling}) is scheduled off all year."
+    return _cause_text(d.cause, d.mode)
 
 
 @dataclass
@@ -418,6 +425,36 @@ def _loop_outlet_nodes(model: ModelRun) -> Dict[str, str]:
     return out
 
 
+def _always_unavailable_dx(idf, service, loops) -> str:
+    """Return the sole cooling coil only when a constant-off schedule proves unavailability."""
+    if idf is None or service is None or len(service.air_loops) != 1:
+        return ""
+    # A direct no-reheat terminal may have an air-distribution wrapper, but no second source.
+    if not service.terminals or {t.upper() for t in service.component_types} - {
+        "AIRTERMINAL:SINGLEDUCT:CONSTANTVOLUME:NOREHEAT", "ZONEHVAC:AIRDISTRIBUTIONUNIT",
+    }:
+        return ""
+    coil_type = "COIL:COOLING:DX:SINGLESPEED"
+    passive_or_heating = {
+        "AIRLOOPHVAC:OUTDOORAIRSYSTEM", "OUTDOORAIR:MIXER", "AIRLOOPHVAC:UNITARYHEATPUMP:AIRTOAIR",
+        "FAN:ONOFF", "COIL:HEATING:DX:SINGLESPEED", "COIL:HEATING:FUEL",
+    }
+    components = loops.get(next(iter(service.air_loops)).upper(), ())
+    if any(c["type"].upper() not in passive_or_heating | {coil_type} for c in components):
+        return ""
+    names = {c["name"].upper() for c in components if c["type"].upper() == coil_type}
+    if len(names) != 1:
+        return ""
+    coil = idf.find(coil_type, next(iter(names)))
+    schedule = idf.find("Schedule:Constant", coil.get(1)) if coil and coil.get(1).strip() else None
+    try:
+        if schedule and float(schedule.get(2)) == 0:
+            return coil.name
+    except ValueError:
+        pass
+    return ""
+
+
 def _diagnose(model: ModelRun, stats: UnmetStats, top_n: int) -> List[ZoneModeDiagnosis]:
     s = model.sql
     stamps = s.time_stamps()
@@ -473,8 +510,12 @@ def _diagnose(model: ModelRun, stats: UnmetStats, top_n: int) -> List[ZoneModeDi
         qmax = max(q) if q else 0.0
         dload = design_load.get((z.upper(), mode), 0.0)
         never = qmax <= 1.0 or (dload > 0 and qmax < 0.1 * dload)
+        if mode == "cooling":
+            d.unavailable_cooling = _always_unavailable_dx(model.idf, svc, loops)
         for i in idx:
-            if q is None:
+            if d.unavailable_cooling:
+                counts[NO_DELIVERY] += 1
+            elif q is None:
                 counts["unknown"] += 1
             elif never:
                 counts[NO_DELIVERY] += 1
@@ -604,6 +645,9 @@ def _diagnose(model: ModelRun, stats: UnmetStats, top_n: int) -> List[ZoneModeDi
             d.cause = PARTIAL
 
         ev = [f"{d.hours:.1f} occupied {mode} unmet hours ({d.share:.0%} of the building's {total:.0f})."]
+        if d.unavailable_cooling:
+            ev.append(f"The cooling coil {d.unavailable_cooling} has a constant availability of 0. "
+                      "Sensible cooling reported at the zone does not establish that the coil ran.")
         for key, label in ((AT_CAPACITY, f"with the zone receiving ≥90% of its annual peak {mode}"),
                            (SYSTEM_OFF, f"with no {mode} delivered to the zone"),
                            (NO_DELIVERY, f"with no {mode} delivered all year"),
@@ -613,7 +657,7 @@ def _diagnose(model: ModelRun, stats: UnmetStats, top_n: int) -> List[ZoneModeDi
                            (PLANT_LIMITED, f"with {plant_desc} missing its supply-water setpoint by >0.5 K"),
                            (RECOVERY, "in the first two occupied hours of the day"),
                            (DESIGN_BASIS, f"when outdoor conditions exceed {dd_desc}")):
-            if d.counts.get(key):
+            if d.counts.get(key) and not (key == NO_DELIVERY and d.unavailable_cooling):
                 ev.append(f"{d.counts[key] / n_idx:.0%} of those hours {label}.")
         if d.mean_miss_k is not None:
             ev.append(f"Average miss: {d.mean_miss_k:.2f} K from the {mode} setpoint.")
@@ -623,7 +667,8 @@ def _diagnose(model: ModelRun, stats: UnmetStats, top_n: int) -> List[ZoneModeDi
             if zsat < sys_sat - 1.0:
                 ev.append(f"Zone airflow was sized for {zsat:.1f} °C supply air (Sizing:Zone), but the system "
                           f"supplies {sys_sat:.1f} °C — the zone's design airflow is too small for the air it gets.")
-                if d.cause in (AT_CAPACITY, PARTIAL, MARGINAL) or frac(AIRFLOW_LIMITED) >= 0.3:
+                if not d.unavailable_cooling and (d.cause in (AT_CAPACITY, PARTIAL, MARGINAL)
+                                                 or frac(AIRFLOW_LIMITED) >= 0.3):
                     d.cause = AIRFLOW_LIMITED
         for hz in hard[:3]:
             ev.append(f"{hz['type']} “{hz['component']}”: {hz['field']} user-specified "
@@ -693,7 +738,7 @@ def _model_finding(model: ModelRun, stats: UnmetStats, edition: str) -> Finding:
     if stats.diagnosis and status != PASS:
         top = stats.diagnosis[0]
         msg += f" Main contributor: {top.zone} ({top.mode}, {top.hours:.0f} h) — " \
-               f"{_cause_text(top.cause, top.mode)}"
+               f"{_diagnosis_text(top)}"
         if top.cause == HARD_SIZED and top.hard_sizing:
             hz = top.hard_sizing[0]
             msg += (f" {hz['type']} “{hz['component']}” {hz['field']} is {hz['user']:,.4g} {hz['units']}, "
@@ -701,7 +746,7 @@ def _model_finding(model: ModelRun, stats: UnmetStats, edition: str) -> Finding:
         others = [d for d in stats.diagnosis[1:] if d.share >= 0.1]
         if others:
             msg += " Also: " + "; ".join(f"{d.zone} ({d.mode}, {d.hours:.0f} h, "
-                                         f"{_cause_text(d.cause, d.mode).rstrip('.').lower()})"
+                                         f"{_diagnosis_text(d).rstrip('.').lower()})"
                                          for d in others[:3]) + "."
         seen = set()
         for dg in [top] + others:
